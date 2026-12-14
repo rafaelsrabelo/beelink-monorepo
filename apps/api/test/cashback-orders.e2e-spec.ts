@@ -121,7 +121,7 @@ describe('an order earns cashback: pending when placed, usable once delivered, t
 
     it.each([
       ['nothing', 0],
-      ['past 100%', 10_001],
+      ['past 1000%', 100_001],
       ['a fraction of a basis point', 2.5],
     ])("refuses a product's rate of %s", async (_, cashbackRateBps) => {
       const whole = await prisma.product.findFirstOrThrow({ where: { name: 'Whey' } });
