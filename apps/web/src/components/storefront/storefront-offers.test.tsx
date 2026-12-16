@@ -33,7 +33,7 @@ const shop = { slug: "loja", type: "ECOMMERCE", routeWords, colors } as Paramete
 const benefit = { kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null } as const
 const NOTHING: Headline = { firstPurchase: null, firstOrder: null, popup: null }
 const PROMOTION: Headline = { firstPurchase: { ...benefit, source: "PROMOTION", wholeCart: true }, firstOrder: { ...benefit, source: "PROMOTION", wholeCart: true }, popup: null }
-const COUPON: Headline = { firstPurchase: { ...benefit, source: "COUPON", wholeCart: true }, firstOrder: { ...benefit, source: "COUPON", code: "PRIMEIRA10" }, popup: null }
+const COUPON: Headline = { firstPurchase: { ...benefit, source: "COUPON", wholeCart: true }, firstOrder: { ...benefit, source: "COUPON", code: "PRIMEIRA10", wholeCart: true }, popup: null }
 const never: CustomerOffers = { hasOrder: false, firstPurchase: null, coupons: [] }
 const bia = { id: "c1", name: "Bia" }
 
@@ -51,7 +51,7 @@ function cookiesWritten(): string[] {
   vi.spyOn(document, "cookie", "set").mockImplementation((value) => void written.push(value))
   return written
 }
-const withCoupon: CustomerOffers = { hasOrder: false, firstPurchase: { ...benefit, source: "COUPON", code: "PRIMEIRA10" }, coupons: [] }
+const withCoupon: CustomerOffers = { hasOrder: false, firstPurchase: { ...benefit, source: "COUPON", code: "PRIMEIRA10", wholeCart: true }, coupons: [] }
 const withPromotion: CustomerOffers = { hasOrder: false, firstPurchase: { ...benefit, source: "PROMOTION", wholeCart: true }, coupons: [] }
 
 /** The page's strip for whoever it is drawn for, and what the shop offers. */

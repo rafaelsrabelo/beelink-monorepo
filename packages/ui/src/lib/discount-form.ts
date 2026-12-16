@@ -13,7 +13,7 @@ export type DiscountStatusValue = "ACTIVE" | "SCHEDULED" | "PAUSED" | "ENDED" | 
 /** Mirrors the wire's `DiscountAudience`: everyone, or only a customer with no order at the shop that stands. */
 export type DiscountAudienceValue = "EVERYONE" | "FIRST_PURCHASE"
 
-/** A product or a category chosen for a promotion, by the name the list shows. */
+/** A product or a category chosen for a promotion or a coupon, by the name the list shows. */
 export interface DiscountTargetOption {
   id: string
   name: string
@@ -43,6 +43,10 @@ export interface CouponFormValues {
   kind: CouponKindValue
   percent: string
   amount: string
+  /** Always `CART` on a free delivery, whatever is kept here: the screen sends it so. */
+  scope: PromotionScopeValue
+  products: DiscountTargetOption[]
+  categoryIds: string[]
   /** Reais; empty asks for none. */
   minSubtotal: string
   audience: DiscountAudienceValue
@@ -55,9 +59,9 @@ export interface CouponFormValues {
   maxUsesPerCustomer: string
 }
 
-export type CouponFormIssues = Partial<Record<"code" | "percent" | "amount" | "minSubtotal" | "startsAt" | "endsAt" | "maxUses" | "maxUsesPerCustomer", string>>
+export type CouponFormIssues = Partial<Record<"code" | "percent" | "amount" | "minSubtotal" | "startsAt" | "endsAt" | "maxUses" | "maxUsesPerCustomer" | "products" | "categories", string>>
 
-/** The API's ceiling on what one promotion names. */
+/** The API's ceiling on what one promotion or one coupon names. */
 export const PROMOTION_TARGETS_MAX = 200
 
 /** Which of a form's two date fields hold a value the browser cannot read yet. */

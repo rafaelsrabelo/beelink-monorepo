@@ -3,7 +3,7 @@ import type { OrderCouponRefusedDetails, OrderFulfillment } from '@harness-monor
 import type { CouponModel } from '../../generated/prisma/models.js';
 
 // App
-import { couponDiscountOf } from './discount-pricing.js';
+import { couponBaseOf, couponDiscountOf, type CouponLine, type DiscountReach } from './discount-pricing.js';
 import { couponStatusOf } from './promotion-status.js';
 import { COUPON_CODE } from './promotions.constants.js';
 
@@ -16,8 +16,11 @@ import { COUPON_CODE } from './promotions.constants.js';
 export interface CouponContext {
   /** When the order is placed: the instant the coupon's period is read at. */
   at: Date;
-  /** What is left of the products after the promotions: what the minimum is held against. */
-  baseCents: number;
+  /**
+   * The cart's lines, each with what it costs after its promotion. What the coupon reaches among
+   * them (`couponBaseOf`) is what its minimum is held against and what it is taken off.
+   */
+  lines: readonly CouponLine[];
   fulfillment: OrderFulfillment;
   /** The fee the order will have: null while a delivery's is not agreed, zero on a pick-up. */
   deliveryFeeCents: number | null;
@@ -31,10 +34,10 @@ export interface CouponContext {
   firstPurchase: boolean | null;
 }
 
-export type VerdictCoupon = Pick<
-  CouponModel,
-  'kind' | 'percentBps' | 'amountCents' | 'minSubtotalCents' | 'startsAt' | 'endsAt' | 'isActive' | 'maxUses' | 'maxUsesPerCustomer' | 'usedCount' | 'audience'
->;
+/** What a coupon's standing is read from, whatever the cart. */
+export type StandingCoupon = Pick<CouponModel, 'startsAt' | 'endsAt' | 'isActive' | 'maxUses' | 'maxUsesPerCustomer' | 'usedCount' | 'audience'>;
+
+export type VerdictCoupon = StandingCoupon & Pick<CouponModel, 'kind' | 'percentBps' | 'amountCents' | 'minSubtotalCents'> & DiscountReach;
 
 /** What is read of whoever asks, apart from any cart: the instant, their uses of the coupon and whether they are on a first purchase. */
 export type CouponStanding = Pick<CouponContext, 'at' | 'customerUses' | 'firstPurchase'>;
@@ -47,7 +50,7 @@ type StandingRefusal = Exclude<OrderCouponRefusedDetails['reason'], 'NOT_APPLICA
  * `couponRefusalOf`, and the same lines: what the shop window reads to say a code to a customer
  * (`CustomerOffers`) is what a quote reads to take it.
  */
-export function couponStandingRefusalOf(coupon: VerdictCoupon | null, standing: CouponStanding): { reason: StandingRefusal } | null {
+export function couponStandingRefusalOf(coupon: StandingCoupon | null, standing: CouponStanding): { reason: StandingRefusal } | null {
   if (!coupon) return { reason: 'NOT_FOUND' };
 
   const status = couponStatusOf(coupon, standing.at);
@@ -66,8 +69,9 @@ export function couponRefusalOf(coupon: VerdictCoupon | null, context: CouponCon
   const standing = couponStandingRefusalOf(coupon, context);
   if (standing || !coupon) return standing;
 
-  if (takesNothing(coupon, context)) return { reason: 'NOT_APPLICABLE' };
-  if (context.baseCents < coupon.minSubtotalCents) return { reason: 'BELOW_MINIMUM', minSubtotalCents: coupon.minSubtotalCents };
+  const baseCents = couponBaseOf(coupon, context.lines);
+  if (takesNothing(coupon, baseCents, context)) return { reason: 'NOT_APPLICABLE' };
+  if (baseCents < coupon.minSubtotalCents) return { reason: 'BELOW_MINIMUM', minSubtotalCents: coupon.minSubtotalCents };
   return null;
 }
 
@@ -75,11 +79,12 @@ export function couponRefusalOf(coupon: VerdictCoupon | null, context: CouponCon
  * A coupon that would take nothing off is refused rather than spent: a use for no discount is a use
  * the customer lost. A free delivery has nothing to waive on a pick-up, nor on a delivery already
  * free; one whose fee is not agreed yet is taken, and its discount follows the fee. A share or an
- * amount takes nothing when the promotions left nothing of the products.
+ * amount takes nothing when the cart holds none of the products it names, or the promotions left
+ * nothing of them.
  */
-function takesNothing(coupon: VerdictCoupon, context: CouponContext): boolean {
+function takesNothing(coupon: VerdictCoupon, baseCents: number, context: CouponContext): boolean {
   if (coupon.kind === 'FREE_SHIPPING') return context.fulfillment === 'PICKUP' || context.deliveryFeeCents === 0;
-  return couponDiscountOf(coupon, context.baseCents, context.deliveryFeeCents) === 0;
+  return couponDiscountOf(coupon, baseCents, context.deliveryFeeCents) === 0;
 }
 
 /**

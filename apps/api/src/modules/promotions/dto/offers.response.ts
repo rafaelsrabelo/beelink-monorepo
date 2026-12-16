@@ -16,11 +16,11 @@ class OfferBenefitResponse implements OfferBenefit {
   @ApiProperty({ nullable: true, type: Number, description: 'Whole cents, on a FIXED.' }) amountCents!: number | null;
   @ApiProperty({ description: 'What the products have to add up to; zero asks for none.' }) minSubtotalCents!: number;
   @ApiProperty({ nullable: true, type: String, format: 'date-time', description: 'Null has no end.' }) endsAt!: string | null;
+  @ApiProperty({ description: 'False on a promotion or a coupon over named products or categories.' }) wholeCart!: boolean;
 }
 
 export class FirstPurchaseHeadlineResponse extends OfferBenefitResponse implements FirstPurchaseHeadline {
   @ApiProperty({ enum: HEADLINE_SOURCES, description: 'PROMOTION applies by itself; COUPON is a code an identified customer is shown — never carried here.' }) source!: FirstPurchaseHeadline['source'];
-  @ApiProperty({ description: 'False on a promotion over named products or categories.' }) wholeCart!: boolean;
 }
 
 /** What a pop-up says and when it opens: the part its owner's read and a visitor's share (BEELINK-306). */
@@ -46,11 +46,10 @@ export class OfferedCouponResponse extends OfferBenefitResponse implements Offer
   @ApiProperty({ description: 'Zero: applying it to the cart sent is taken. More: what the products are below its minimum by.' }) missingCents!: number;
 }
 
-/** Both arms of `CustomerFirstPurchaseOffer` in one schema: `code` on a COUPON, `wholeCart` on a PROMOTION. */
+/** Both arms of `CustomerFirstPurchaseOffer` in one schema: `code` on a COUPON. */
 export class CustomerFirstPurchaseOfferResponse extends OfferBenefitResponse {
   @ApiProperty({ enum: HEADLINE_SOURCES }) source!: CustomerFirstPurchaseOffer['source'];
   @ApiProperty({ required: false, description: 'On a COUPON: the code to apply.' }) code?: string;
-  @ApiProperty({ required: false, description: 'On a PROMOTION: false when it is over named products or categories.' }) wholeCart?: boolean;
 }
 
 /** Declared after the customer's offer it repeats: a decorator reads its type when the class is defined. */

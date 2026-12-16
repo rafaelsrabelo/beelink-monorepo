@@ -14,6 +14,8 @@ export interface OfferBenefitValue {
   amountCents: number | null
   /** What the products have to add up to; zero asks for none. */
   minSubtotalCents: number
+  /** False on a promotion or a coupon over named products or categories. */
+  wholeCart: boolean
 }
 
 type Text = UiMessages["storefront"]["offers"]
@@ -37,6 +39,15 @@ export function offerBenefitWords(benefit: OfferBenefitValue, locale: string, te
   const value = valueOf(benefit, locale)
   if (value === null) return form === "row" ? text.cartBenefitFreeShipping : text.benefitFreeShipping
   return format(form === "row" ? text.cartBenefitDiscount : text.benefitDiscount, { value })
+}
+
+/**
+ * A coupon's benefit inside a sentence: `offerBenefitWords`, and "em produtos selecionados" when it is
+ * over named products or categories — a coupon has no sentence of its own for that, as a promotion has.
+ */
+export function couponBenefitWords(benefit: OfferBenefitValue, locale: string, text: Text): string {
+  const words = offerBenefitWords(benefit, locale, text)
+  return benefit.wholeCart ? words : format(text.benefitSelected, { benefit: words })
 }
 
 /** "Em compras a partir de R$ 50,00." — a sentence of its own; null when the offer asks for no minimum. */
@@ -84,7 +95,7 @@ export interface CartCouponCall {
 export function cartCouponCallOf(coupons: readonly OfferedCouponValue[], locale: string, text: Text): CartCouponCall | null {
   const coupon = highlightedCouponOf(coupons)
   if (!coupon) return null
-  return { message: format(coupon.audience === "FIRST_PURCHASE" ? text.cartCallFirstOrder : text.cartCall, { benefit: offerBenefitWords(coupon, locale, text) }), code: coupon.code }
+  return { message: format(coupon.audience === "FIRST_PURCHASE" ? text.cartCallFirstOrder : text.cartCall, { benefit: couponBenefitWords(coupon, locale, text) }), code: coupon.code }
 }
 
 /** The cart's coupons as rows, in the API's order: every amount in them is one it sent. */
@@ -94,6 +105,7 @@ export function cartCouponRowsOf(coupons: readonly OfferedCouponValue[], locale:
     benefit: offerBenefitWords(coupon, locale, text, "row"),
     conditions: [
       ...(coupon.minSubtotalCents > 0 ? [format(text.cartMinimum, { amount: money(coupon.minSubtotalCents, locale) })] : []),
+      ...(coupon.wholeCart ? [] : [text.cartSelected]),
       ...(coupon.audience === "FIRST_PURCHASE" ? [text.cartFirstPurchase] : []),
     ],
     missing: coupon.missingCents > 0 ? format(text.cartMissing, { amount: money(coupon.missingCents, locale) }) : null,

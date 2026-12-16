@@ -10,7 +10,7 @@ import { decodePopupSeen, type NoticeSurface, type PopupNotice, type PopupSeen }
 
 const ON = { revision: 3, keepReminder: true }
 const NO_REMINDER = { revision: 3, keepReminder: false }
-const offer: CustomerFirstPurchaseOffer = { source: "COUPON", code: "PRIMEIRA10", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null }
+const offer: CustomerFirstPurchaseOffer = { source: "COUPON", code: "PRIMEIRA10", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, wholeCart: true }
 const closed = (notice: PopupNotice, surface: NoticeSurface, revision = 3): PopupSeen => ({ notice, surface, revision })
 /** What a browser kept from before: the invitation to open an account, which no page says any more. */
 const oldInvitationClosed = closed("VISITOR", "DIALOG")

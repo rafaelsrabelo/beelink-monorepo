@@ -3,7 +3,7 @@ import type { CustomerFirstPurchaseOffer, CustomerOffers } from "@harness-monore
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // UI
-import { offerBenefitWords, offerMinimumSentence } from "@harness-monorepo/ui/lib/shop-offers"
+import { couponBenefitWords, offerBenefitWords, offerMinimumSentence } from "@harness-monorepo/ui/lib/shop-offers"
 import { format } from "@harness-monorepo/ui/locales/index"
 
 // App
@@ -53,10 +53,10 @@ export function offerStripOf({ offer, cartHref, locale, messages }: OfferStripAs
   const text = messages.storefront.offers
   if (!offer) return null
 
-  const benefit = offerBenefitWords(offer, locale, text)
   if (offer.source === "COUPON") {
-    return { message: format(text.firstOrderCoupon, { benefit }), detail: offerMinimumSentence(offer, locale, text), code: offer.code, action: { label: text.useInCart, href: pathWithCoupon(cartHref, offer.code) } }
+    return { message: format(text.firstOrderCoupon, { benefit: couponBenefitWords(offer, locale, text) }), detail: offerMinimumSentence(offer, locale, text), code: offer.code, action: { label: text.useInCart, href: pathWithCoupon(cartHref, offer.code) } }
   }
+  const benefit = offerBenefitWords(offer, locale, text)
   return { message: format(offer.wholeCart ? text.firstOrderPromotion : text.firstOrderPromotionSelected, { benefit }), detail: null, code: null, action: null }
 }
 
@@ -69,7 +69,7 @@ export function cartFirstOrderOf(offer: CustomerFirstPurchaseOffer | null, local
   if (offer?.source !== "COUPON") return null
   const text = messages.storefront.offers
   const minimum = offerMinimumSentence(offer, locale, text)
-  return `${format(text.firstOrderCoupon, { benefit: offerBenefitWords(offer, locale, text) })} ${offer.code}.${minimum ? ` ${minimum}` : ""}`
+  return `${format(text.firstOrderCoupon, { benefit: couponBenefitWords(offer, locale, text) })} ${offer.code}.${minimum ? ` ${minimum}` : ""}`
 }
 
 /** A page's own address with the query it was asked with — the way back a sign-up returns by. */

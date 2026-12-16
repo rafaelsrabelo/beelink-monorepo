@@ -9,17 +9,13 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { StoresService } from '../stores/stores.service.js';
 import type { PromotionDto, PromotionListDto, SetDiscountActiveDto } from './dto/promotion.dto.js';
+import { isForeignKeyViolation, targetRowsOf, targetsAreTheShops } from './discount-targets.js';
 import { discountOf, periodOf, targetsOf } from './promotion-rules.js';
 import { promotionWhereOf } from './promotion-status.js';
 import { DISCOUNTS_PAGE_SIZE, promotionError, UUID } from './promotions.constants.js';
 import { promotionInclude, toPromotion } from './promotions.mapper.js';
 
 const NEWEST: Prisma.PromotionOrderByWithRelationInput[] = [{ createdAt: 'desc' }, { id: 'desc' }];
-
-/** A product or a category named was deleted between being checked and being written. */
-function isForeignKeyViolation(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2003';
-}
 
 /**
  * A shop's promotions as its owner keeps them (BEELINK-190): the records, and where each stands.
@@ -74,17 +70,11 @@ export class PromotionsService {
 
   async create(storeSlug: string, userId: string, dto: PromotionDto): Promise<Promotion> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);
-    const { fields, productIds, categoryIds } = await this.writeOf(storeId, dto);
+    const { fields, targets } = await this.writeOf(storeId, dto);
 
     const row = await this.prisma.promotion
       .create({
-        data: {
-          storeId,
-          ...fields,
-          isActive: dto.active ?? true,
-          products: { createMany: { data: productIds.map((productId) => ({ productId })) } },
-          categories: { createMany: { data: categoryIds.map((categoryId) => ({ categoryId })) } },
-        },
+        data: { storeId, ...fields, isActive: dto.active ?? true, ...targetRowsOf(targets) },
         include: promotionInclude,
       })
       .catch(this.refuseGoneTarget);
@@ -99,7 +89,8 @@ export class PromotionsService {
   async replace(storeSlug: string, userId: string, promotionId: string, dto: PromotionDto): Promise<Promotion> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);
     const id = await this.idOf(storeId, promotionId);
-    const { fields, productIds, categoryIds } = await this.writeOf(storeId, dto);
+    const { fields, targets } = await this.writeOf(storeId, dto);
+    const rows = targetRowsOf(targets);
 
     const row = await this.prisma.promotion
       .update({
@@ -107,8 +98,8 @@ export class PromotionsService {
         data: {
           ...fields,
           ...(dto.active === undefined ? {} : { isActive: dto.active }),
-          products: { deleteMany: {}, createMany: { data: productIds.map((productId) => ({ productId })) } },
-          categories: { deleteMany: {}, createMany: { data: categoryIds.map((categoryId) => ({ categoryId })) } },
+          products: { deleteMany: {}, ...rows.products },
+          categories: { deleteMany: {}, ...rows.categories },
         },
         include: promotionInclude,
       })
@@ -135,13 +126,8 @@ export class PromotionsService {
   private async writeOf(storeId: string, dto: PromotionDto) {
     const discount = discountOf(dto.discountKind, dto.percentBps, dto.amountCents, 'PROMOTION_DISCOUNT_INVALID');
     const period = periodOf(dto.startsAt, dto.endsAt, 'PROMOTION_PERIOD_INVALID');
-    const { productIds, categoryIds } = targetsOf(dto.scope, dto.productIds, dto.categoryIds);
-
-    const [products, categories] = await Promise.all([
-      productIds.length > 0 ? this.prisma.product.count({ where: { storeId, id: { in: productIds } } }) : 0,
-      categoryIds.length > 0 ? this.prisma.productCategory.count({ where: { storeId, id: { in: categoryIds } } }) : 0,
-    ]);
-    if (products !== productIds.length || categories !== categoryIds.length) throw this.targetNotFound();
+    const targets = targetsOf(dto.scope, dto.productIds, dto.categoryIds);
+    if (!(await targetsAreTheShops(this.prisma, storeId, targets))) throw this.targetNotFound();
 
     const fields = {
       name: dto.name,
@@ -151,7 +137,7 @@ export class PromotionsService {
       ...period,
       audience: dto.audience ?? 'EVERYONE',
     } satisfies Prisma.PromotionUpdateInput;
-    return { fields, productIds, categoryIds };
+    return { fields, targets };
   }
 
   private targetNotFound(): NotFoundException {

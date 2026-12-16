@@ -115,7 +115,13 @@ model Coupon {
   percentBps  Int?
   amountCents Int?
 
-  /// The cart's subtotal the coupon asks for. Zero asks for none: the two are one fact.
+  /// What it discounts: every product of the cart, or only the products or categories it names.
+  /// The discount is taken off what those lines cost after their promotions — a coupon stacks on a
+  /// promotion. A FREE_SHIPPING one is CART, by a CHECK: a delivery is no product's.
+  scope PromotionScope @default(CART)
+
+  /// The cart's subtotal the coupon asks for — of the products it reaches, after their promotions.
+  /// Zero asks for none: the two are one fact.
   minSubtotalCents Int @default(0)
 
   startsAt DateTime
@@ -147,11 +153,39 @@ model Coupon {
   redemptions CouponRedemption[]
   /// The shop's pop-up, when it names this coupon as what it announces (BEELINK-306).
   popups      StorePopup[]
+  /// The products of a PRODUCTS scope and the categories of a CATEGORIES one. One left with none —
+  /// every product it named was deleted — applies to nothing.
+  products    CouponProduct[]
+  categories  CouponCategory[]
 
   @@unique([storeId, code])
   /// The panel's list, the newest first.
   @@index([storeId, createdAt(sort: Desc)])
   @@map("coupons")
+}
+
+/// A product a coupon names. Cascade both ways: deleting the product narrows the coupon.
+model CouponProduct {
+  couponId  String  @db.Uuid
+  coupon    Coupon  @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([couponId, productId])
+  @@index([productId])
+  @@map("coupon_products")
+}
+
+/// A category a coupon names.
+model CouponCategory {
+  couponId   String          @db.Uuid
+  coupon     Coupon          @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  categoryId String          @db.Uuid
+  category   ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([couponId, categoryId])
+  @@index([categoryId])
+  @@map("coupon_categories")
 }
 
 /// One use of a coupon: the order it went into and what it took off. One per order — an order takes

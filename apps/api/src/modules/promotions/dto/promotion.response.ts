@@ -69,7 +69,10 @@ export class CouponResponse implements Coupon {
   @ApiProperty({ enum: COUPON_KINDS }) kind!: CouponKind;
   @ApiProperty({ nullable: true, type: Number, example: 1000 }) percentBps!: number | null;
   @ApiProperty({ nullable: true, type: Number }) amountCents!: number | null;
-  @ApiProperty({ description: 'Zero asks for none.' }) minSubtotalCents!: number;
+  @ApiProperty({ enum: PROMOTION_SCOPES, description: 'What it discounts, after the promotions: always CART on a FREE_SHIPPING.' }) scope!: PromotionScope;
+  @ApiProperty({ type: [PromotionTargetResponse] }) products!: PromotionTargetResponse[];
+  @ApiProperty({ type: [PromotionTargetResponse] }) categories!: PromotionTargetResponse[];
+  @ApiProperty({ description: 'Of the products it reaches, after their promotions; zero asks for none.' }) minSubtotalCents!: number;
   @ApiProperty({ format: 'date-time' }) startsAt!: string;
   @ApiProperty({ nullable: true, type: String, format: 'date-time', description: 'Null never expires.' }) endsAt!: string | null;
   @ApiProperty({ nullable: true, type: Number, description: 'Null is no limit.' }) maxUses!: number | null;

@@ -136,6 +136,7 @@ export function couponRowsOf(coupons: readonly Coupon[], text: Text): CouponList
     active: coupon.active,
     audience: coupon.audience,
     shownInStore: coupon.shownInStore,
+    scope: coupon.scope,
   }))
 }
 

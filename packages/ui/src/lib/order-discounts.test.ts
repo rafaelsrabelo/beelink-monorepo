@@ -91,7 +91,7 @@ describe("why a coupon is not taken", () => {
   })
 
   it("adds the one remedy there is to a coupon that does not apply to a pick-up", () => {
-    expect(couponRefusalTextOf({ reason: "NOT_APPLICABLE" }, delivery, text)).toBe("Esse cupom não se aplica a este pedido.")
-    expect(couponRefusalTextOf({ reason: "NOT_APPLICABLE" }, { pickup: true, money }, text)).toBe("Esse cupom não se aplica a este pedido. Cupom de frete grátis vale só para entrega.")
+    expect(couponRefusalTextOf({ reason: "NOT_APPLICABLE" }, delivery, text)).toBe("Esse cupom não se aplica aos produtos deste pedido.")
+    expect(couponRefusalTextOf({ reason: "NOT_APPLICABLE" }, { pickup: true, money }, text)).toBe("Esse cupom não se aplica aos produtos deste pedido. Cupom de frete grátis vale só para entrega.")
   })
 })

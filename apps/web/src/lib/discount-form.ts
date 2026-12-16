@@ -138,7 +138,22 @@ export function promotionPayloadOf(value: PromotionFormValues, text: Issues, hal
 
 /** A new coupon: a percentage, for everyone, starting now, with no minimum and no limits — and not shown in the shop. */
 export function emptyCoupon(now: Date): CouponFormValues {
-  return { code: "", kind: "PERCENT", percent: "", amount: "", minSubtotal: "", audience: "EVERYONE", shownInStore: false, startsAt: shopInputOf(now), endsAt: "", maxUses: "", maxUsesPerCustomer: "" }
+  return {
+    code: "",
+    kind: "PERCENT",
+    percent: "",
+    amount: "",
+    scope: "CART",
+    products: [],
+    categoryIds: [],
+    minSubtotal: "",
+    audience: "EVERYONE",
+    shownInStore: false,
+    startsAt: shopInputOf(now),
+    endsAt: "",
+    maxUses: "",
+    maxUsesPerCustomer: "",
+  }
 }
 
 export function couponFormOf(coupon: Coupon): CouponFormValues {
@@ -147,6 +162,9 @@ export function couponFormOf(coupon: Coupon): CouponFormValues {
     kind: coupon.kind,
     percent: percentFrom(coupon.percentBps),
     amount: reaisFrom(coupon.amountCents),
+    scope: coupon.scope,
+    products: coupon.products.map((product) => ({ id: product.id, name: product.name })),
+    categoryIds: coupon.categories.map((category) => category.id),
     minSubtotal: coupon.minSubtotalCents > 0 ? reaisFrom(coupon.minSubtotalCents) : "",
     audience: coupon.audience,
     shownInStore: coupon.shownInStore,
@@ -166,6 +184,8 @@ export function couponPayloadOf(value: CouponFormValues, text: Issues, halfTyped
   const maxUses = limitFrom(value.maxUses, 1_000_000)
   const maxUsesPerCustomer = limitFrom(value.maxUsesPerCustomer, 1000)
   const period = periodOf(value, halfTyped, text)
+  // A free delivery is over the whole cart, whatever was chosen before its kind was.
+  const scope = value.kind === "FREE_SHIPPING" ? "CART" : value.scope
 
   const issues: CouponFormIssues = {
     ...(code === "" ? { code: text.required } : COUPON_CODE.test(code) ? {} : { code: text.code }),
@@ -174,12 +194,30 @@ export function couponPayloadOf(value: CouponFormValues, text: Issues, halfTyped
     ...(minSubtotalCents === null || minSubtotalCents > AMOUNT_MAX_CENTS ? { minSubtotal: text.amount } : {}),
     ...(maxUses === "invalid" ? { maxUses: text.limit } : {}),
     ...(maxUsesPerCustomer === "invalid" ? { maxUsesPerCustomer: text.limit } : {}),
+    ...(scope === "PRODUCTS" && value.products.length === 0 ? { products: text.products } : {}),
+    ...(scope === "CATEGORIES" && value.categoryIds.length === 0 ? { categories: text.categories } : {}),
     ...period.issues,
   }
   if (Object.keys(issues).length > 0 || minSubtotalCents === null || maxUses === "invalid" || maxUsesPerCustomer === "invalid") return { issues }
 
   return {
     // The switch always travels: left out, the API reads it as off.
-    payload: { code, kind: value.kind, percentBps, amountCents, minSubtotalCents, audience: value.audience, shownInStore: value.shownInStore, startsAt: period.startsAt, endsAt: period.endsAt, maxUses, maxUsesPerCustomer },
+    payload: {
+      code,
+      kind: value.kind,
+      percentBps,
+      amountCents,
+      scope,
+      // Only the list its scope asks for, as a promotion's.
+      productIds: scope === "PRODUCTS" ? value.products.map((product) => product.id) : [],
+      categoryIds: scope === "CATEGORIES" ? value.categoryIds : [],
+      minSubtotalCents,
+      audience: value.audience,
+      shownInStore: value.shownInStore,
+      startsAt: period.startsAt,
+      endsAt: period.endsAt,
+      maxUses,
+      maxUsesPerCustomer,
+    },
   }
 }

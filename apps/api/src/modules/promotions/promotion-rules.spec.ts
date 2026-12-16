@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 // App
-import { discountOf, periodOf, targetsOf } from './promotion-rules.js';
+import { couponTargetsOf, discountOf, periodOf, targetsOf } from './promotion-rules.js';
 
 /** The `errorCode` a refusal answers. */
 function codeOf(run: () => unknown): string | undefined {
@@ -67,5 +67,19 @@ describe('targetsOf', () => {
     expect(codeOf(() => targetsOf('PRODUCTS', [A], [B]))).toBe('PROMOTION_TARGETS_INVALID');
     expect(codeOf(() => targetsOf('CART', [A], undefined))).toBe('PROMOTION_TARGETS_INVALID');
     expect(codeOf(() => targetsOf('CART', undefined, [B]))).toBe('PROMOTION_TARGETS_INVALID');
+  });
+});
+
+describe('couponTargetsOf', () => {
+  const A = '0199a1b2-0000-7000-8000-00000000000a';
+
+  it('reads a coupon’s lists as a promotion’s, answering with the coupon’s code', () => {
+    expect(couponTargetsOf('PERCENT', 'PRODUCTS', [A], undefined)).toEqual({ productIds: [A], categoryIds: [] });
+    expect(codeOf(() => couponTargetsOf('PERCENT', 'PRODUCTS', [], undefined))).toBe('COUPON_TARGETS_INVALID');
+  });
+
+  it('keeps a free delivery over the whole cart', () => {
+    expect(couponTargetsOf('FREE_SHIPPING', 'CART', undefined, undefined)).toEqual({ productIds: [], categoryIds: [] });
+    expect(codeOf(() => couponTargetsOf('FREE_SHIPPING', 'PRODUCTS', [A], undefined))).toBe('COUPON_TARGETS_INVALID');
   });
 });

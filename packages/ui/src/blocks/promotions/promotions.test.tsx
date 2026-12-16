@@ -124,7 +124,7 @@ describe("PromotionForm", () => {
     const { rerender } = render(<PromotionForm {...props} />)
 
     expect(screen.getByRole("checkbox", { name: "Proteínas" })).toBeChecked()
-    expect(screen.getByText("A promoção de uma categoria vale também para as subcategorias dela.")).toBeInTheDocument()
+    expect(screen.getByText("Uma categoria escolhida inclui as subcategorias dela.")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("checkbox", { name: "Whey" }))
     expect(props.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ categoryIds: ["k1", "k2"] }))
     await userEvent.click(screen.getByRole("checkbox", { name: "Proteínas" }))
@@ -155,7 +155,7 @@ describe("PromotionForm", () => {
     const products = Array.from({ length: 200 }, (_, index) => ({ id: `p${index}`, name: `Produto ${index}` }))
     render(<PromotionForm {...formProps({ value: { ...promotionValues, products }, productResults: [{ id: "novo", name: "Mais um" }] })} />)
     expect(screen.getByRole("button", { name: "Escolher Mais um" })).toBeDisabled()
-    expect(screen.getByText("Uma promoção vale para até 200 produtos.")).toBeInTheDocument()
+    expect(screen.getByText("Vale para até 200 produtos.")).toBeInTheDocument()
   })
 
   it("asks for the one value its kind carries, and says what a fixed amount comes off", async () => {

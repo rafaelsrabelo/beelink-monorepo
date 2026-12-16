@@ -24,6 +24,11 @@ export interface OfferBenefit {
   minSubtotalCents: number;
   /** ISO-8601; null has no end. */
   endsAt: string | null;
+  /**
+   * False on a promotion or a coupon over named products or categories: the benefit is not over the
+   * whole cart, and a page says "em produtos selecionados".
+   */
+  wholeCart: boolean;
 }
 
 /**
@@ -33,8 +38,6 @@ export interface OfferBenefit {
  */
 export interface FirstPurchaseHeadline extends OfferBenefit {
   source: "PROMOTION" | "COUPON";
-  /** False on a promotion over named products or categories: the benefit is not over the whole cart. */
-  wholeCart: boolean;
 }
 
 /**
@@ -85,7 +88,7 @@ export interface OfferedCoupon extends OfferBenefit {
 }
 
 /** The first-order benefit to show a customer with no order that stands: a shown coupon with its code, else a promotion. */
-export type CustomerFirstPurchaseOffer = (OfferBenefit & { source: "COUPON"; code: string }) | (OfferBenefit & { source: "PROMOTION"; wholeCart: boolean });
+export type CustomerFirstPurchaseOffer = (OfferBenefit & { source: "COUPON"; code: string }) | (OfferBenefit & { source: "PROMOTION" });
 
 /**
  * `POST /stores/:storeSlug/customer/offers` — a shopper's own. A POST because the cart travels in

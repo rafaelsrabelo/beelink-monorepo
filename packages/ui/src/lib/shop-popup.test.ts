@@ -67,11 +67,15 @@ describe("typedDiscountIn", () => {
 })
 
 describe("customerPopupWordsOf (BEELINK-310)", () => {
-  const theirs: CustomerPopupOfferValue = { source: "COUPON", code: "SEJAMUTANTE", kind: "PERCENT", percentBps: 1500, amountCents: null, minSubtotalCents: 0 }
+  const theirs: CustomerPopupOfferValue = { source: "COUPON", code: "SEJAMUTANTE", kind: "PERCENT", percentBps: 1500, amountCents: null, minSubtotalCents: 0, wholeCart: true }
   const say = (offer: CustomerPopupOfferValue) => customerPopupWordsOf(offer, "pt-BR", ptBR)
 
   it("says the coupon: the benefit's own number, the code, and the way to the cart", () => {
     expect(say(theirs)).toEqual({ title: "Seu primeiro pedido tem 15% de desconto", text: "Use este cupom no carrinho:", detail: null, buttonLabel: "Usar no carrinho", code: "SEJAMUTANTE" })
+  })
+
+  it("says a coupon over named products is for those alone", () => {
+    expect(say({ ...theirs, wholeCart: false }).title).toBe("Seu primeiro pedido tem 15% de desconto em produtos selecionados")
   })
 
   it("says the coupon's minimum, with the API's amount", () => {

@@ -389,7 +389,7 @@ describe("a shop's first-purchase pop-up", () => {
       // The pop-up names the promotion for its visitors; a customer is still told their coupon.
       const read = await saved({ benefitSource: 'PROMOTION', benefitId: deal.id });
 
-      expect(read.customerOffer).toEqual({ source: 'COUPON', code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: null });
+      expect(read.customerOffer).toEqual({ source: 'COUPON', code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: null, wholeCart: true });
       expect((await theirOffers(await shopperOf('cliente'))).firstPurchase).toEqual(read.customerOffer);
     });
 

@@ -6,14 +6,14 @@ import { en } from "../locales/en"
 import { ptBR } from "../locales/pt-BR"
 
 // App
-import { cartCouponCallOf, cartCouponRowsOf, highlightedCouponOf, offerBenefitWords, offerMinimumSentence, type OfferBenefitValue, type OfferedCouponValue } from "./shop-offers"
+import { cartCouponCallOf, cartCouponRowsOf, couponBenefitWords, highlightedCouponOf, offerBenefitWords, offerMinimumSentence, type OfferBenefitValue, type OfferedCouponValue } from "./shop-offers"
 
 const text = ptBR.storefront.offers
 const plain = (words: string | null) => words?.replace(/ /g, " ") ?? null
 
-const percent: OfferBenefitValue = { kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0 }
-const fixed: OfferBenefitValue = { kind: "FIXED", percentBps: null, amountCents: 1500, minSubtotalCents: 5000 }
-const freeShipping: OfferBenefitValue = { kind: "FREE_SHIPPING", percentBps: null, amountCents: null, minSubtotalCents: 0 }
+const percent: OfferBenefitValue = { kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, wholeCart: true }
+const fixed: OfferBenefitValue = { kind: "FIXED", percentBps: null, amountCents: 1500, minSubtotalCents: 5000, wholeCart: true }
+const freeShipping: OfferBenefitValue = { kind: "FREE_SHIPPING", percentBps: null, amountCents: null, minSubtotalCents: 0, wholeCart: true }
 
 describe("offerBenefitWords", () => {
   it("says a share, an amount and a free delivery from the numbers it is given", () => {
@@ -31,6 +31,13 @@ describe("offerBenefitWords", () => {
   it("writes them as an English reader does", () => {
     expect(offerBenefitWords({ ...percent, percentBps: 1250 }, "en", en.storefront.offers)).toBe("12.5% off")
     expect(offerBenefitWords(freeShipping, "en", en.storefront.offers)).toBe("free delivery")
+  })
+})
+
+describe("couponBenefitWords", () => {
+  it("says a coupon over named products or categories is for those alone", () => {
+    expect(couponBenefitWords(percent, "pt-BR", text)).toBe("10% de desconto")
+    expect(couponBenefitWords({ ...percent, wholeCart: false }, "pt-BR", text)).toBe("10% de desconto em produtos selecionados")
   })
 })
 
@@ -59,6 +66,11 @@ describe("cartCouponRowsOf", () => {
     expect(rows[0]).toMatchObject({ benefit: "10% de desconto", missing: null })
     expect(rows[0]!.conditions.map(plain)).toEqual(["Pedido mínimo de R$ 50,00", "Só no primeiro pedido"])
     expect(rows[1]).toEqual({ code: "FRETE", benefit: "Frete grátis", conditions: [], missing: null })
+  })
+
+  it("says a coupon over named products or categories is for those alone", () => {
+    const [row] = cartCouponRowsOf([{ ...coupon, wholeCart: false }], "pt-BR", text)
+    expect(row!.conditions).toEqual(["Só em produtos selecionados"])
   })
 
   it("says what is missing of one the cart is below the minimum of", () => {

@@ -19,8 +19,13 @@ const coupon: VerdictCoupon = {
   maxUsesPerCustomer: 1,
   usedCount: 3,
   audience: 'EVERYONE',
+  scope: 'CART',
+  productIds: [],
+  categoryIds: [],
 };
-const context: CouponContext = { at: NOW, baseCents: 10000, fulfillment: 'DELIVERY', deliveryFeeCents: null, customerUses: 0, firstPurchase: true };
+/** A cart of one line that costs this much after its promotion. */
+const cartOf = (netCents: number) => [{ productId: 'p1', categoryIds: ['c1'], netCents }];
+const context: CouponContext = { at: NOW, lines: cartOf(10000), fulfillment: 'DELIVERY', deliveryFeeCents: null, customerUses: 0, firstPurchase: true };
 const FREE = { kind: 'FREE_SHIPPING', percentBps: null } as const;
 const WELCOME = { audience: 'FIRST_PURCHASE' } as const;
 const reasonOf = (row: Partial<VerdictCoupon> | null, given: Partial<CouponContext> = {}) => couponRefusalOf(row && { ...coupon, ...row }, { ...context, ...given })?.reason ?? null;
@@ -71,10 +76,10 @@ describe('couponRefusalOf', () => {
     expect(reasonOf(FREE, { fulfillment: 'PICKUP', deliveryFeeCents: 0 })).toBe('NOT_APPLICABLE');
     // A delivery already free has no fee to waive.
     expect(reasonOf(FREE, { deliveryFeeCents: 0 })).toBe('NOT_APPLICABLE');
-    expect(reasonOf({}, { baseCents: 0 })).toBe('NOT_APPLICABLE');
+    expect(reasonOf({}, { lines: cartOf(0) })).toBe('NOT_APPLICABLE');
     // A share is rounded up: anything left of the products gives at least a cent.
-    expect(reasonOf({}, { baseCents: 9 })).toBeNull();
-    expect(reasonOf({ kind: 'FIXED', percentBps: null, amountCents: 500 }, { baseCents: 1 })).toBeNull();
+    expect(reasonOf({}, { lines: cartOf(9) })).toBeNull();
+    expect(reasonOf({ kind: 'FIXED', percentBps: null, amountCents: 500 }, { lines: cartOf(1) })).toBeNull();
   });
 
   it('says why one is not taken', () => {
@@ -115,13 +120,33 @@ describe('couponRefusalOf', () => {
     const bought = { firstPurchase: false } as const;
     expect(reasonOf({ ...WELCOME, isActive: false }, bought)).toBe('INACTIVE');
     expect(reasonOf(WELCOME, { ...bought, customerUses: 1 })).toBe('CUSTOMER_LIMIT');
-    expect(reasonOf(WELCOME, { ...bought, baseCents: 0 })).toBe('NOT_FIRST_PURCHASE');
+    expect(reasonOf(WELCOME, { ...bought, lines: cartOf(0) })).toBe('NOT_FIRST_PURCHASE');
     expect(reasonOf({ ...WELCOME, minSubtotalCents: 15000 }, bought)).toBe('NOT_FIRST_PURCHASE');
   });
 
   it('waives a delivery fee whatever is left of the products, above its minimum', () => {
-    expect(reasonOf(FREE, { baseCents: 0 })).toBeNull();
-    expect(reasonOf({ ...FREE, minSubtotalCents: 5000 }, { baseCents: 4000 })).toBe('BELOW_MINIMUM');
+    expect(reasonOf(FREE, { lines: cartOf(0) })).toBeNull();
+    expect(reasonOf({ ...FREE, minSubtotalCents: 5000 }, { lines: cartOf(4000) })).toBe('BELOW_MINIMUM');
+  });
+});
+
+describe('couponRefusalOf, over named products or categories', () => {
+  const lines = [
+    { productId: 'p1', categoryIds: ['c1'], netCents: 6000 },
+    { productId: 'p2', categoryIds: ['c2'], netCents: 4000 },
+  ];
+  const named = (row: Partial<VerdictCoupon>) => reasonOf({ scope: 'PRODUCTS', productIds: ['p2'], ...row }, { lines });
+
+  it('takes one whose products are in the cart, and refuses one with none of them there', () => {
+    expect(named({})).toBeNull();
+    expect(named({ productIds: ['p9'] })).toBe('NOT_APPLICABLE');
+    expect(reasonOf({ scope: 'CATEGORIES', categoryIds: ['c1'] }, { lines })).toBeNull();
+    expect(reasonOf({ scope: 'CATEGORIES', categoryIds: ['c9'] }, { lines })).toBe('NOT_APPLICABLE');
+  });
+
+  it('holds its minimum against the products it reaches alone, after their promotions', () => {
+    expect(named({ minSubtotalCents: 4000 })).toBeNull();
+    expect(couponRefusalOf({ ...coupon, scope: 'PRODUCTS', productIds: ['p2'], minSubtotalCents: 5000 }, { ...context, lines })).toEqual({ reason: 'BELOW_MINIMUM', minSubtotalCents: 5000 });
   });
 });
 

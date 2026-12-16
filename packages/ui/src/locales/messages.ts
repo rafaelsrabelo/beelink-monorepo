@@ -337,6 +337,8 @@ export interface UiMessages {
       /** `{value}` — "10%" or "R$ 15,00"; inside a sentence, so lower case. */
       benefitDiscount: string
       benefitFreeShipping: string
+      /** `{benefit}` — a coupon over named products or categories: its benefit, inside a sentence. */
+      benefitSelected: string
       /** `{amount}` — a second sentence, when the benefit asks for a minimum. */
       minimum: string
       /** `{benefit}` — a customer with no order that stands; the code follows the sentence. */
@@ -357,6 +359,8 @@ export interface UiMessages {
       /** `{amount}` */
       cartMinimum: string
       cartFirstPurchase: string
+      /** A coupon over named products or categories. */
+      cartSelected: string
       /** `{amount}` — what the products are below the coupon's minimum by. */
       cartMissing: string
       cartApply: string
@@ -2695,6 +2699,13 @@ export interface UiMessages {
       freeShipping: string
       minSubtotalLabel: string
       minSubtotalHelp: string
+      /** On a coupon over named products or categories: its minimum counts those alone. */
+      minSubtotalScopedHelp: string
+      /** That a coupon comes after the promotion, under the choice of where it applies. */
+      scopeHelp: string
+      /** On the list, beside a coupon over named products or categories. */
+      scopeProductsBadge: string
+      scopeCategoriesBadge: string
       maxUsesLabel: string
       maxUsesHelp: string
       maxUsesPerCustomerLabel: string

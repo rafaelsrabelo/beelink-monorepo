@@ -227,6 +227,8 @@ export const en: WebMessages = {
     COUPON_CODE_TAKEN: "Another coupon of the shop already has that code.",
     COUPON_DISCOUNT_INVALID: "Check the discount: the value does not match the type chosen.",
     COUPON_PERIOD_INVALID: "Check the validity: the end has to come after the start.",
+    COUPON_TARGETS_INVALID: "Choose the products or the categories the coupon applies to. A free delivery coupon is for the whole cart.",
+    COUPON_TARGET_NOT_FOUND: "A product or a category chosen is no longer this shop's. Remove it from the list and save again.",
     CUSTOMER_PHONE_TAKEN: "That mobile is already on another customer's record at this shop.",
     CUSTOMER_PURCHASE_ENDED: "This purchase's details expired. Give them again to go on: the cart is still here.",
     CUSTOMER_CHECKOUT_INVALID: "Check the name, the e-mail and the WhatsApp with its area code.",

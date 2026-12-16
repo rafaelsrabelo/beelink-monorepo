@@ -21,7 +21,7 @@ const promotion = (given: Partial<OfferPromotion>): OfferPromotion => ({
   ...given,
 });
 
-const coupon = { code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: new Date('2026-11-01T00:00:00.000Z') } as CouponModel;
+const coupon = { code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: new Date('2026-11-01T00:00:00.000Z'), scope: 'CART' } as CouponModel;
 
 describe('firstPurchasePromotionOf', () => {
   it('speaks of none when no running promotion is for a first purchase', () => {
@@ -56,6 +56,10 @@ describe('firstPurchaseHeadlineOf', () => {
     expect(firstPurchaseHeadlineOf([promotion({})], coupon)).toMatchObject({ source: 'PROMOTION', percentBps: 1000, minSubtotalCents: 0 });
     expect(firstPurchaseHeadlineOf([promotion({ audience: 'EVERYONE' })], coupon)).toEqual({ source: 'COUPON', ...couponBenefitOf(coupon), wholeCart: true });
     expect(firstPurchaseHeadlineOf([], null)).toBeNull();
+  });
+
+  it('says a coupon over named products or categories is not over the whole cart', () => {
+    expect(firstPurchaseHeadlineOf([], { ...coupon, scope: 'PRODUCTS' })).toMatchObject({ source: 'COUPON', wholeCart: false });
   });
 
   // Anyone reads it: a crawler too.

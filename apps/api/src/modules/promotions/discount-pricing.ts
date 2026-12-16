@@ -49,14 +49,17 @@ function isCartAmount(promotion: PricingPromotion): boolean {
   return promotion.scope === 'CART' && promotion.discountKind === 'FIXED';
 }
 
-function reaches(promotion: PricingPromotion, line: Pick<PricingLine, 'productId' | 'categoryIds'>): boolean {
-  switch (promotion.scope) {
+/** What a promotion or a coupon discounts: the whole cart, or the products or categories it names. */
+export type DiscountReach = Pick<PricingPromotion, 'scope' | 'productIds' | 'categoryIds'>;
+
+function reaches(target: DiscountReach, line: Pick<PricingLine, 'productId' | 'categoryIds'>): boolean {
+  switch (target.scope) {
     case 'CART':
       return true;
     case 'PRODUCTS':
-      return promotion.productIds.includes(line.productId);
+      return target.productIds.includes(line.productId);
     case 'CATEGORIES':
-      return line.categoryIds.some((id) => promotion.categoryIds.includes(id));
+      return line.categoryIds.some((id) => target.categoryIds.includes(id));
   }
 }
 
@@ -173,6 +176,20 @@ export function firstPurchaseOfferOf(lines: readonly PricingLine[], promotions: 
   return { promotionName: adding.length === 1 ? adding[0]!.name : null, discountCents };
 }
 
+/** A line as a coupon reads it: where its product sits, and what the line costs after its promotion. */
+export interface CouponLine extends Pick<PricingLine, 'productId' | 'categoryIds'> {
+  netCents: number;
+}
+
+/**
+ * What a coupon is taken off: what the lines it reaches cost after their promotions. A coupon stacks
+ * on a promotion — 50% off a product a promotion already took 50% off leaves a quarter of its price.
+ * A CART coupon reaches every line, so its base is the subtotal less the promotions.
+ */
+export function couponBaseOf(coupon: DiscountReach, lines: readonly CouponLine[]): number {
+  return lines.reduce((sum, line) => sum + (reaches(coupon, line) ? line.netCents : 0), 0);
+}
+
 export interface PricingCoupon {
   kind: CouponKind;
   percentBps: number | null;
@@ -181,7 +198,7 @@ export interface PricingCoupon {
 
 /**
  * What a coupon takes off, after the promotions: a share — rounded up, as a promotion's — or an
- * amount of what is left of the products (`baseCents`), never more than it; or the delivery fee,
+ * amount of what is left of the products it reaches (`baseCents`, `couponBaseOf`), never more than it; or the delivery fee,
  * zero while that is not agreed.
  */
 export function couponDiscountOf(coupon: PricingCoupon, baseCents: number, deliveryFeeCents: number | null): number {

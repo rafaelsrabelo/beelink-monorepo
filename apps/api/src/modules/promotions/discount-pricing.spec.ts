@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 // App
-import { couponDiscountOf, firstPurchaseOfferOf, forEveryone, promotionDiscountsOf, unitDiscountOf, type PricingLine, type PricingPromotion } from './discount-pricing.js';
+import { couponBaseOf, couponDiscountOf, firstPurchaseOfferOf, forEveryone, promotionDiscountsOf, unitDiscountOf, type PricingLine, type PricingPromotion } from './discount-pricing.js';
 
 const WHEY = 'whey';
 const CREATINE = 'creatine';
@@ -208,5 +208,33 @@ describe('couponDiscountOf', () => {
   it('takes the delivery fee on a free delivery — nothing while the fee is not agreed', () => {
     expect(couponDiscountOf({ kind: 'FREE_SHIPPING', percentBps: null, amountCents: null }, 5000, 1200)).toBe(1200);
     expect(couponDiscountOf({ kind: 'FREE_SHIPPING', percentBps: null, amountCents: null }, 5000, null)).toBe(0);
+  });
+});
+
+describe('couponBaseOf', () => {
+  // R$ 100,00 that a promotion took half off, beside R$ 40,00 with none.
+  const lines = [
+    { productId: 'p1', categoryIds: ['c1', 'parent'], netCents: 5000 },
+    { productId: 'p2', categoryIds: ['c2'], netCents: 4000 },
+  ];
+
+  it('is the whole cart after its promotions on a CART coupon', () => {
+    expect(couponBaseOf({ scope: 'CART', productIds: [], categoryIds: [] }, lines)).toBe(9000);
+  });
+
+  it('is the lines it names alone, each after its promotion', () => {
+    expect(couponBaseOf({ scope: 'PRODUCTS', productIds: ['p1'], categoryIds: [] }, lines)).toBe(5000);
+    expect(couponBaseOf({ scope: 'CATEGORIES', productIds: [], categoryIds: ['parent'] }, lines)).toBe(5000);
+    expect(couponBaseOf({ scope: 'PRODUCTS', productIds: ['p9'], categoryIds: [] }, lines)).toBe(0);
+  });
+
+  it('stacks on the promotion: 50% off a product already 50% off leaves a quarter of its price', () => {
+    const base = couponBaseOf({ scope: 'PRODUCTS', productIds: ['p1'], categoryIds: [] }, lines);
+    expect(10000 - 5000 - couponDiscountOf({ kind: 'PERCENT', percentBps: 5000, amountCents: null }, base, null)).toBe(2500);
+  });
+
+  it('caps a fixed amount at what the products it names cost', () => {
+    const base = couponBaseOf({ scope: 'PRODUCTS', productIds: ['p2'], categoryIds: [] }, lines);
+    expect(couponDiscountOf({ kind: 'FIXED', percentBps: null, amountCents: 6000 }, base, null)).toBe(4000);
   });
 });

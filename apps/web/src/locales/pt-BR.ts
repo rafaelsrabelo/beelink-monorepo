@@ -227,6 +227,8 @@ export const ptBR: WebMessages = {
     COUPON_CODE_TAKEN: "Outro cupom da loja já tem esse código.",
     COUPON_DISCOUNT_INVALID: "Confira o desconto: o valor não combina com o tipo escolhido.",
     COUPON_PERIOD_INVALID: "Confira a validade: o fim precisa ser depois do início.",
+    COUPON_TARGETS_INVALID: "Escolha os produtos ou as categorias em que o cupom vale. Cupom de frete grátis vale para o carrinho inteiro.",
+    COUPON_TARGET_NOT_FOUND: "Um produto ou uma categoria escolhida não é mais desta loja. Tire da lista e salve de novo.",
     CUSTOMER_PHONE_TAKEN: "Esse celular já está no cadastro de outro cliente desta loja.",
     CUSTOMER_PURCHASE_ENDED: "Os dados desta compra expiraram. Informe de novo para continuar: o carrinho continua aqui.",
     CUSTOMER_CHECKOUT_INVALID: "Confira o nome, o e-mail e o WhatsApp com DDD.",

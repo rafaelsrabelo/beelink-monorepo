@@ -14,6 +14,7 @@ import { PERIOD_MAX, PERIOD_MIN, promotionError } from './promotions.constants.j
 
 type DiscountCode = Extract<PromotionErrorCode, 'PROMOTION_DISCOUNT_INVALID' | 'COUPON_DISCOUNT_INVALID'>;
 type PeriodCode = Extract<PromotionErrorCode, 'PROMOTION_PERIOD_INVALID' | 'COUPON_PERIOD_INVALID'>;
+type TargetsCode = Extract<PromotionErrorCode, 'PROMOTION_TARGETS_INVALID' | 'COUPON_TARGETS_INVALID'>;
 
 export interface DiscountValue {
   percentBps: number | null;
@@ -68,21 +69,34 @@ export interface PromotionTargets {
  * The lists the scope asks for, each id once and in lower case. A scope with the other scope's
  * list is refused rather than ignored: the form that sent it believes it said something.
  */
-export function targetsOf(scope: PromotionScope, productIds: readonly string[] | undefined, categoryIds: readonly string[] | undefined): PromotionTargets {
+export function targetsOf(
+  scope: PromotionScope,
+  productIds: readonly string[] | undefined,
+  categoryIds: readonly string[] | undefined,
+  errorCode: TargetsCode = 'PROMOTION_TARGETS_INVALID',
+): PromotionTargets {
   const products = [...new Set((productIds ?? []).map((id) => id.toLowerCase()))];
   const categories = [...new Set((categoryIds ?? []).map((id) => id.toLowerCase()))];
-  const refuse = (message: string) => new BadRequestException(promotionError('PROMOTION_TARGETS_INVALID', message));
+  const refuse = (message: string) => new BadRequestException(promotionError(errorCode, message));
 
   switch (scope) {
     case 'CART':
-      if (products.length > 0 || categories.length > 0) throw refuse('A CART promotion names no products and no categories');
+      if (products.length > 0 || categories.length > 0) throw refuse('A CART discount names no products and no categories');
       break;
     case 'PRODUCTS':
-      if (products.length === 0 || categories.length > 0) throw refuse('A PRODUCTS promotion names at least one product, and no categories');
+      if (products.length === 0 || categories.length > 0) throw refuse('A PRODUCTS discount names at least one product, and no categories');
       break;
     case 'CATEGORIES':
-      if (categories.length === 0 || products.length > 0) throw refuse('A CATEGORIES promotion names at least one category, and no products');
+      if (categories.length === 0 || products.length > 0) throw refuse('A CATEGORIES discount names at least one category, and no products');
       break;
   }
   return { productIds: products, categoryIds: categories };
+}
+
+/** A coupon's lists, as `targetsOf` reads them — and a free delivery is no product's: it is CART alone. */
+export function couponTargetsOf(kind: CouponKind, scope: PromotionScope, productIds: readonly string[] | undefined, categoryIds: readonly string[] | undefined): PromotionTargets {
+  if (kind === 'FREE_SHIPPING' && scope !== 'CART') {
+    throw new BadRequestException(promotionError('COUPON_TARGETS_INVALID', 'A FREE_SHIPPING coupon is over the whole cart'));
+  }
+  return targetsOf(scope, productIds, categoryIds, 'COUPON_TARGETS_INVALID');
 }
