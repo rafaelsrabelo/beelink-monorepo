@@ -1306,7 +1306,7 @@ describe("the cart's cashback", () => {
 describe("the cart's available coupons", () => {
   const variantId = blusa.variants[0]!.id
   const blusas = (quantity: number) => [{ variantId, quantity }]
-  const offered = (over: Partial<OfferedCoupon>): OfferedCoupon => ({ code: "BEMVINDO10", audience: "EVERYONE", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, missingCents: 0, ...over })
+  const offered = (over: Partial<OfferedCoupon>): OfferedCoupon => ({ code: "BEMVINDO10", audience: "EVERYONE", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, missingCents: 0, wholeCart: true, ...over })
   const answering = (coupons: OfferedCoupon[]) => () => Response.json({ hasOrder: false, firstPurchase: null, coupons } satisfies CustomerOffers)
   const list = () => screen.getByRole("region", { name: "Cupons disponíveis" })
   const rowOf = (code: string) => within(list()).getByText(code).closest("li")!
@@ -1406,7 +1406,7 @@ describe("the cart's available coupons", () => {
 /** BEELINK-311: the cart is where a customer who closed the shop's notice is reminded of their coupon. */
 describe("the cart's call to a coupon not yet applied", () => {
   const variantId = blusa.variants[0]!.id
-  const offered = (over: Partial<OfferedCoupon>): OfferedCoupon => ({ code: "BEMVINDO10", audience: "EVERYONE", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, missingCents: 0, ...over })
+  const offered = (over: Partial<OfferedCoupon>): OfferedCoupon => ({ code: "BEMVINDO10", audience: "EVERYONE", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, missingCents: 0, wholeCart: true, ...over })
   const first = offered({ code: "SEJAMUTANTE", audience: "FIRST_PURCHASE", percentBps: 1500 })
   const answering = (coupons: OfferedCoupon[]) => () => Response.json({ hasOrder: false, firstPurchase: null, coupons } satisfies CustomerOffers)
   const callButton = () => screen.queryByRole("button", { name: "Aplicar cupom" })

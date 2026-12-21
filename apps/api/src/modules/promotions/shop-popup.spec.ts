@@ -22,7 +22,7 @@ const promotion = (given: Partial<OfferPromotion>): OfferPromotion => ({
   ...given,
 });
 
-const coupon = (given: Partial<CouponModel> = {}) => ({ id: 'c1', code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: null, ...given }) as CouponModel;
+const coupon = (given: Partial<CouponModel> = {}) => ({ id: 'c1', code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: null, scope: 'CART', ...given }) as CouponModel;
 
 const row = (given: Partial<StorePopupModel> = {}) =>
   ({ storeId: 's', enabled: true, imageUrl: null, title: null, text: null, buttonLabel: null, trigger: 'ON_ARRIVAL', delaySeconds: 5, promotionId: null, couponId: null, revision: 3, keepReminder: true, createdAt: new Date(0), updatedAt: new Date('2026-10-07T12:00:00.000Z'), ...given }) as StorePopupModel;

@@ -151,7 +151,7 @@ describe("a shop's offers in its window", () => {
       const { body } = await headline();
       expect(body.firstPurchase).toEqual({ source: 'COUPON', kind: 'PERCENT', percentBps: 1500, amountCents: null, minSubtotalCents: 5000, endsAt: null, wholeCart: true });
       expect(Object.keys(body.firstPurchase!)).not.toContain('code');
-      expect(body.firstOrder).toEqual({ source: 'COUPON', code: 'BEMVINDO15', kind: 'PERCENT', percentBps: 1500, amountCents: null, minSubtotalCents: 5000, endsAt: null });
+      expect(body.firstOrder).toEqual({ source: 'COUPON', code: 'BEMVINDO15', kind: 'PERCENT', percentBps: 1500, amountCents: null, minSubtotalCents: 5000, endsAt: null, wholeCart: true });
     });
 
     it('says the promotion when there are both: it applies by itself', async () => {
@@ -219,7 +219,7 @@ describe("a shop's offers in its window", () => {
 
       expect(await offers()).toEqual({
         hasOrder: false,
-        firstPurchase: { source: 'COUPON', code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: null },
+        firstPurchase: { source: 'COUPON', code: 'PRIMEIRA10', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 5000, endsAt: null, wholeCart: true },
         coupons: [],
       });
     });
@@ -279,8 +279,8 @@ describe("a shop's offers in its window", () => {
 
       const listed = await onCart();
       expect(listed).toEqual([
-        { code: 'VINTE-REAIS', audience: 'EVERYONE', kind: 'FIXED', percentBps: null, amountCents: 2000, minSubtotalCents: 0, endsAt: expect.any(String), missingCents: 0 },
-        { code: 'DEZ', audience: 'EVERYONE', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, missingCents: 0 },
+        { code: 'VINTE-REAIS', audience: 'EVERYONE', kind: 'FIXED', percentBps: null, amountCents: 2000, minSubtotalCents: 0, endsAt: expect.any(String), missingCents: 0, wholeCart: true },
+        { code: 'DEZ', audience: 'EVERYONE', kind: 'PERCENT', percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null, missingCents: 0, wholeCart: true },
       ]);
       expect((await offers()).coupons).toEqual([]);
       expect((await offers({ items: [] })).coupons).toEqual([]);

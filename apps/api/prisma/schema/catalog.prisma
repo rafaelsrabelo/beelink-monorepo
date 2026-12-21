@@ -92,6 +92,8 @@ model ProductCategory {
 
   /// The promotions that name it (BEELINK-190).
   promotions PromotionCategory[]
+  /// The coupons that name it.
+  coupons    CouponCategory[]
 
   /// Its own affiliate commission on the tables that set one (the user's review, 12/11/2026).
   commissionRates CommissionTableCategoryRate[]
@@ -234,6 +236,8 @@ model Product {
   reviews         ProductReview[]
   /// The promotions that name it (BEELINK-190); deleting the product narrows them.
   promotions      PromotionProduct[]
+  /// The coupons that name it; deleting the product narrows them.
+  coupons         CouponProduct[]
   /// Its own affiliate commission on the tables that set one (IMPULSEIA-101).
   commissionRates CommissionTableRate[]
 

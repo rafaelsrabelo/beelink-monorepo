@@ -64,7 +64,8 @@ describe("AffiliatePageEditorScreen (plan 2026-11-14)", () => {
     expect(mocks.save).toHaveBeenLastCalledWith(expect.objectContaining({ content: { ...nothing, title: "Venda a {loja}" } }), expect.anything())
 
     mocks.save.mockReset()
-    await userEvent.type(title, "x".repeat(120))
+    await userEvent.click(title)
+    await userEvent.paste("x".repeat(120))
     await userEvent.click(screen.getAllByRole("button", { name: "Salvar" })[0]!)
     expect(mocks.save).not.toHaveBeenCalled()
     expect(title).toHaveAttribute("aria-invalid", "true")

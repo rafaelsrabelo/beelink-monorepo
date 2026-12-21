@@ -10,7 +10,7 @@ import { defaultMessages, format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // Block
-import type { DiscountAudienceValue, DiscountStatusValue } from "@harness-monorepo/ui/lib/discount-form"
+import type { DiscountAudienceValue, DiscountStatusValue, PromotionScopeValue } from "@harness-monorepo/ui/lib/discount-form"
 import { DiscountStatusBadge } from "./discount-status-badge"
 
 export interface CouponListRow {
@@ -28,6 +28,8 @@ export interface CouponListRow {
   audience: DiscountAudienceValue
   /** The shop window may say this code: marked, so the owner sees at a glance which ones are out. Absent is not. */
   shownInStore?: boolean
+  /** Over named products or categories: marked, since the discount is not the whole cart's. Absent is the whole cart. */
+  scope?: PromotionScopeValue
 }
 
 export interface CouponListProps {
@@ -71,6 +73,8 @@ export function CouponList({ rows, empty, busyId = null, onEdit, onToggle, onUse
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm">{[row.discount, row.minimum].filter(Boolean).join(" · ")}</p>
               {row.audience === "FIRST_PURCHASE" ? <Badge variant="secondary">{shared.firstPurchaseBadge}</Badge> : null}
+              {row.scope === "PRODUCTS" ? <Badge variant="secondary">{text.scopeProductsBadge}</Badge> : null}
+              {row.scope === "CATEGORIES" ? <Badge variant="secondary">{text.scopeCategoriesBadge}</Badge> : null}
               {row.shownInStore ? <Badge variant="outline">{text.shownBadge}</Badge> : null}
             </div>
             <p className="text-muted-foreground text-xs">

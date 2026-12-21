@@ -241,6 +241,34 @@ describe("an order's discounts", () => {
       expect((await quote({ couponCode: 'QUASE' })).coupon).toEqual({ status: 'REFUSED', code: 'QUASE', reason: 'BELOW_MINIMUM', minSubtotalCents: 40000 });
     });
 
+    it('takes a coupon over named products or categories off those alone, on top of their promotion', async () => {
+      await promotion({ name: 'Whey pela metade', scope: 'PRODUCTS', percentBps: 5000, productIds: [wheyProduct.id] });
+      await coupon({ code: 'WHEY50', scope: 'PRODUCTS', percentBps: 5000, productIds: [wheyProduct.id] });
+      await coupon({ code: 'PROTEINA50', scope: 'CATEGORIES', percentBps: 5000, categoryIds: [proteins.id] });
+
+      // Each whey: 189,90 → 94,95 by the promotion → 47,48 by the coupon. The creatine is not touched.
+      for (const couponCode of ['WHEY50', 'PROTEINA50']) {
+        expect(await quote({ couponCode }), couponCode).toMatchObject({
+          subtotalCents: 43970,
+          promotionDiscountCents: 18990,
+          coupon: { status: 'APPLIED' },
+          couponDiscountCents: 9495,
+          totalCents: 15485,
+        });
+      }
+    });
+
+    it('refuses a coupon whose products are not in the cart, and holds its minimum against its own products', async () => {
+      const creatineProduct = await prisma.productVariant.findUniqueOrThrow({ where: { id: creatine }, select: { productId: true } });
+      await coupon({ code: 'CREATINA', scope: 'PRODUCTS', productIds: [creatineProduct.productId] });
+      await coupon({ code: 'CREATINA60', scope: 'PRODUCTS', productIds: [creatineProduct.productId], minSubtotalCents: 6000 });
+
+      expect((await quote({ couponCode: 'CREATINA', items: [{ variantId: whey, quantity: 1 }] })).coupon).toMatchObject({ status: 'REFUSED', reason: 'NOT_APPLICABLE' });
+      expect(await quote({ couponCode: 'CREATINA' })).toMatchObject({ coupon: { status: 'APPLIED' }, couponDiscountCents: 599 });
+      // The cart is 439,70, but the creatine it names is 59,90.
+      expect((await quote({ couponCode: 'CREATINA60' })).coupon).toEqual({ status: 'REFUSED', code: 'CREATINA60', reason: 'BELOW_MINIMUM', minSubtotalCents: 6000 });
+    });
+
     it('is the signed-in customer’s alone to ask', async () => {
       expect((await call('POST', '/api/stores/lessari/customer/orders/quote', undefined, { items: CART(), fulfillment: 'PICKUP' })).statusCode).toBe(401);
       expect((await call('POST', '/api/stores/lessari/customer/orders/quote', owner, { items: CART(), fulfillment: 'PICKUP' })).statusCode).toBe(401);

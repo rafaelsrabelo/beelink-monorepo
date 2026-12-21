@@ -17,22 +17,29 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   search: new URLSearchParams(),
   coupon: vi.fn(),
+  products: vi.fn(),
   save: vi.fn(),
   saveState: { isPending: false, isSuccess: false, error: null as Error | null, reset: vi.fn() },
 }))
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }), useSearchParams: () => mocks.search }))
+vi.mock("@/services/addresses/use-debounced-value", () => ({ useDebouncedValue: (value: string) => value }))
+vi.mock("@/services/catalog/catalog-hooks", () => ({
+  useProducts: mocks.products,
+  useProductCategories: () => ({ data: [{ id: "k1", slug: "proteinas", name: "Proteínas", parentSlug: null }], isError: false, refetch: vi.fn() }),
+}))
 vi.mock("@/services/promotions/promotion-hooks", () => ({
   useCoupon: mocks.coupon,
   useSaveCoupon: () => ({ mutate: mocks.save, ...mocks.saveState }),
 }))
 
 const stamp = "2026-10-01T12:00:00.000Z"
-const bemVindo: Coupon = { id: "c1", code: "BEMVINDO10", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 5000, startsAt: stamp, endsAt: null, maxUses: 100, maxUsesPerCustomer: 1, usedCount: 3, active: true, status: "ACTIVE", audience: "FIRST_PURCHASE", shownInStore: true, createdAt: stamp, updatedAt: stamp }
+const bemVindo: Coupon = { id: "c1", code: "BEMVINDO10", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 5000, startsAt: stamp, endsAt: null, maxUses: 100, maxUsesPerCustomer: 1, usedCount: 3, active: true, status: "ACTIVE", audience: "FIRST_PURCHASE", shownInStore: true, scope: "CART", products: [], categories: [], createdAt: stamp, updatedAt: stamp }
 
 beforeEach(() => {
   mocks.search = new URLSearchParams()
   mocks.coupon.mockReturnValue({ data: undefined, isPending: true, isError: false, error: null, refetch: vi.fn() })
+  mocks.products.mockReturnValue({ data: { products: [{ id: "w1", name: "Whey 900g" }, { id: "w2", name: "Creatina 300g" }] }, isFetching: false })
   mocks.save.mockReset()
   mocks.push.mockReset()
   mocks.saveState.reset.mockReset()
@@ -142,6 +149,20 @@ describe("CouponEditorScreen", () => {
     expect(mocks.saveState.reset).toHaveBeenCalled()
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
     expect(mocks.push).toHaveBeenCalledWith("/admin/loja/coupons?situacao=ativos&pagina=3")
+  })
+
+  it("limits a coupon to chosen products, searching the catalogue only while products are being chosen", async () => {
+    mocks.save.mockImplementation((_variables: unknown, options: { onSuccess: () => void }) => options.onSuccess())
+    view()
+    expect(mocks.products).toHaveBeenLastCalledWith("", expect.anything())
+
+    await userEvent.type(screen.getByLabelText("Código"), "whey50")
+    await userEvent.type(screen.getByLabelText("Percentual (%)"), "50")
+    await userEvent.click(screen.getByRole("button", { name: "Em produtos escolhidos" }))
+    expect(mocks.products).toHaveBeenLastCalledWith("loja", { pageSize: 20 })
+    await userEvent.click(screen.getByRole("button", { name: "Escolher Whey 900g" }))
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }))
+    expect(mocks.save.mock.calls[0]?.[0]).toMatchObject({ id: null, payload: { code: "whey50", percentBps: 5000, scope: "PRODUCTS", productIds: ["w1"], categoryIds: [] } })
   })
 
   it("is grey shapes while the coupon is read, and says so when it is not there", async () => {

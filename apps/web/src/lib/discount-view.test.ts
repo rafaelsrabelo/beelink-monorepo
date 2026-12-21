@@ -48,6 +48,9 @@ const coupon: Coupon = {
   status: "ACTIVE",
   audience: "EVERYONE",
   shownInStore: false,
+  scope: "CART",
+  products: [],
+  categories: [],
   createdAt: "2026-10-01T12:00:00.000Z",
   updatedAt: "2026-10-01T12:00:00.000Z",
 }

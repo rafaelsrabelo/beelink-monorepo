@@ -8,9 +8,15 @@ import { expectNoA11yViolations } from "../../test/a11y"
 import { CouponForm } from "./coupon-form"
 import { CouponList } from "./coupon-list"
 import { CouponRedemptions } from "./coupon-redemptions"
-import { couponRows, couponValues, redemptionRows } from "./promotions.fixtures"
+import { categoryOptions, couponRows, couponValues, redemptionRows } from "./promotions.fixtures"
 
 describe("CouponList", () => {
+  it("marks a coupon over named products or categories, and none over the whole cart", () => {
+    render(<CouponList rows={couponRows} empty="none" onEdit={() => {}} onToggle={() => {}} onUses={() => {}} />)
+    expect(screen.getAllByText("Produtos escolhidos")).toHaveLength(1)
+    expect(screen.queryByText("Categorias escolhidas")).not.toBeInTheDocument()
+  })
+
   it("reads each coupon — its code, what it gives and asks for, its period, its uses and where it stands", () => {
     render(<CouponList rows={couponRows} empty="none" onEdit={() => {}} onToggle={() => {}} onUses={() => {}} />)
 
@@ -66,10 +72,13 @@ describe("CouponList", () => {
   })
 })
 
+/** What the screen hands the form for choosing products and categories: nothing searched yet. */
+const pickers = { productQuery: "", onProductQueryChange: () => {}, productResults: [{ id: "w2", name: "Creatina 300g" }], categories: categoryOptions }
+
 describe("CouponForm", () => {
   it("takes the code, the value its kind carries, the minimum, the period and the two limits", async () => {
     const onChange = vi.fn()
-    render(<CouponForm value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    render(<CouponForm {...pickers} value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
 
     expect(screen.getByLabelText("Código")).toHaveValue("BEMVINDO10")
     expect(screen.getByLabelText("Percentual (%)")).toHaveValue("10")
@@ -82,21 +91,43 @@ describe("CouponForm", () => {
     expect(onChange).toHaveBeenLastCalledWith({ ...couponValues, kind: "FREE_SHIPPING" })
   })
 
-  it("asks for no value on a free delivery", () => {
-    render(<CouponForm value={{ ...couponValues, kind: "FREE_SHIPPING" }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />)
+  it("asks where the coupon applies, names the products or categories under the choice, and says it comes after the promotion", async () => {
+    const onChange = vi.fn()
+    const { container, rerender } = render(<CouponForm {...pickers} value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+
+    expect(screen.getByRole("button", { name: "No carrinho inteiro" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByText(/um cupom de 50% sai por R\$ 25,00/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Em produtos escolhidos" }))
+    expect(onChange).toHaveBeenLastCalledWith({ ...couponValues, scope: "PRODUCTS" })
+
+    const whey = { id: "w1", name: "Whey Protein Isolado 900g" }
+    rerender(<CouponForm {...pickers} value={{ ...couponValues, scope: "PRODUCTS", products: [whey] }} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    expect(screen.getByRole("list", { name: "Produtos escolhidos" })).toHaveTextContent("Whey Protein Isolado 900g")
+    expect(screen.getByLabelText("Pedido mínimo (R$)")).toHaveAccessibleDescription("Quanto os produtos escolhidos precisam somar no pedido, depois das promoções. Em branco, não há mínimo.")
+    await userEvent.click(screen.getByRole("button", { name: "Escolher Creatina 300g" }))
+    expect(onChange).toHaveBeenLastCalledWith({ ...couponValues, scope: "PRODUCTS", products: [whey, { id: "w2", name: "Creatina 300g" }] })
+
+    rerender(<CouponForm {...pickers} value={{ ...couponValues, scope: "CATEGORIES" }} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    expect(screen.getByRole("checkbox", { name: "Proteínas" })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it("asks for no value on a free delivery, and no products: a delivery is no product's", () => {
+    render(<CouponForm {...pickers} value={{ ...couponValues, kind: "FREE_SHIPPING" }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />)
     expect(screen.queryByLabelText("Percentual (%)")).not.toBeInTheDocument()
     expect(screen.queryByLabelText("Valor (R$)")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Em produtos escolhidos" })).not.toBeInTheDocument()
   })
 
   it("asks who the coupon is for, and says what counts as a first purchase once that is the choice", async () => {
     const onChange = vi.fn()
-    const { container, rerender } = render(<CouponForm value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    const { container, rerender } = render(<CouponForm {...pickers} value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
 
     expect(screen.getByRole("button", { name: "Todos os clientes" })).toHaveAttribute("aria-pressed", "true")
     await userEvent.click(screen.getByRole("button", { name: "Só na primeira compra" }))
     expect(onChange).toHaveBeenLastCalledWith({ ...couponValues, audience: "FIRST_PURCHASE" })
 
-    rerender(<CouponForm value={{ ...couponValues, audience: "FIRST_PURCHASE" }} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    rerender(<CouponForm {...pickers} value={{ ...couponValues, audience: "FIRST_PURCHASE" }} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
     expect(screen.getByRole("button", { name: "Só na primeira compra" })).toHaveAccessibleDescription("Vale para quem ainda não tem nenhum pedido na loja. Pedido cancelado não conta.")
     await expectNoA11yViolations(container)
   })
@@ -104,7 +135,7 @@ describe("CouponForm", () => {
   /** A code is private unless its owner says otherwise: the switch is the saying, and it starts off. */
   it("asks whether the shop may show the coupon, off until switched on, and says what that does", async () => {
     const onChange = vi.fn()
-    const { container, rerender } = render(<CouponForm value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    const { container, rerender } = render(<CouponForm {...pickers} value={couponValues} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
 
     const shown = screen.getByRole("switch", { name: "Mostrar este cupom na loja" })
     expect(shown).not.toBeChecked()
@@ -113,7 +144,7 @@ describe("CouponForm", () => {
     await userEvent.click(shown)
     expect(onChange).toHaveBeenLastCalledWith({ ...couponValues, shownInStore: true })
 
-    rerender(<CouponForm value={{ ...couponValues, shownInStore: true }} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
+    rerender(<CouponForm {...pickers} value={{ ...couponValues, shownInStore: true }} onChange={onChange} onSubmit={() => {}} onCancel={() => {}} />)
     expect(screen.getByRole("switch", { name: "Mostrar este cupom na loja" })).toBeChecked()
     await expectNoA11yViolations(container)
   })
@@ -121,7 +152,7 @@ describe("CouponForm", () => {
   it("says each field to correct and the refusal of the whole save, sends, and has no accessibility violations", async () => {
     const onSubmit = vi.fn()
     const { container } = render(
-      <CouponForm value={couponValues} onChange={() => {}} issues={{ code: "Código inválido.", maxUses: "Informe um número inteiro." }} error="Outro cupom da loja já tem este código." onSubmit={onSubmit} onCancel={() => {}} />,
+      <CouponForm {...pickers} value={couponValues} onChange={() => {}} issues={{ code: "Código inválido.", maxUses: "Informe um número inteiro." }} error="Outro cupom da loja já tem este código." onSubmit={onSubmit} onCancel={() => {}} />,
     )
 
     expect(screen.getByLabelText("Código")).toHaveAttribute("aria-invalid", "true")
@@ -138,7 +169,7 @@ describe("CouponForm", () => {
 
   it("tells the screen which date the browser holds half-typed: it reads as blank, and is not", async () => {
     const onSubmit = vi.fn()
-    render(<CouponForm value={couponValues} onChange={() => {}} onSubmit={onSubmit} onCancel={() => {}} />)
+    render(<CouponForm {...pickers} value={couponValues} onChange={() => {}} onSubmit={onSubmit} onCancel={() => {}} />)
     // jsdom cannot half-fill the control; this is what a browser reports of a date with no time.
     Object.defineProperty(screen.getByLabelText("Termina em"), "validity", { value: { badInput: true } })
 

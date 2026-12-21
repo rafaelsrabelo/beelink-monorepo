@@ -1,7 +1,6 @@
 // Types
 import type { Coupon, CouponRedemption, Promotion } from '@harness-monorepo/contracts';
 import type { Prisma } from '../../generated/prisma/client.js';
-import type { CouponModel } from '../../generated/prisma/models.js';
 
 // App
 import { couponStatusOf, promotionStatusOf } from './promotion-status.js';
@@ -36,13 +35,21 @@ export function toPromotion(row: PromotionRow, now: Date): Promotion {
   } satisfies Promotion;
 }
 
-export function toCoupon(row: CouponModel, now: Date): Coupon {
+/** A coupon with what it names, by name, as a promotion's. */
+export const couponInclude = promotionInclude satisfies Prisma.CouponInclude;
+
+export type CouponRow = Prisma.CouponGetPayload<{ include: typeof couponInclude }>;
+
+export function toCoupon(row: CouponRow, now: Date): Coupon {
   return {
     id: row.id,
     code: row.code,
     kind: row.kind,
     percentBps: row.percentBps,
     amountCents: row.amountCents,
+    scope: row.scope,
+    products: row.products.map(({ product }) => product),
+    categories: row.categories.map(({ category }) => category),
     minSubtotalCents: row.minSubtotalCents,
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt?.toISOString() ?? null,

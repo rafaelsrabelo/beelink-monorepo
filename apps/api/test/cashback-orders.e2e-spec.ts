@@ -119,9 +119,19 @@ describe('an order earns cashback: pending when placed, usable once delivered, t
       expect(await prisma.cashbackCredit.count()).toBe(0);
     });
 
+    it("keeps a product's rate that gives back more than was paid, up to 1000%", async () => {
+      const whole = await prisma.product.findFirstOrThrow({ where: { name: 'Whey' } });
+      for (const cashbackRateBps of [11_000, 100_000]) {
+        const saved = await product(whole.id, { cashbackRateBps });
+
+        expect(saved.statusCode).toBe(200);
+        expect(saved.json<Product>().cashbackRateBps).toBe(cashbackRateBps);
+      }
+    });
+
     it.each([
       ['nothing', 0],
-      ['past 100%', 10_001],
+      ['past 1000%', 100_001],
       ['a fraction of a basis point', 2.5],
     ])("refuses a product's rate of %s", async (_, cashbackRateBps) => {
       const whole = await prisma.product.findFirstOrThrow({ where: { name: 'Whey' } });

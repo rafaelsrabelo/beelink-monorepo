@@ -1,8 +1,5 @@
 "use client"
 
-// React
-import { useState } from "react"
-
 // Next
 import { useRouter, useSearchParams } from "next/navigation"
 
@@ -17,11 +14,10 @@ import type { WebMessages } from "@/locales"
 import { pageErrorCopy } from "@/components/design/page-error-copy"
 import { emptyPromotion, promotionFormOf, promotionPayloadOf } from "@/lib/discount-form"
 import { promotionsAddressOf, promotionsHrefOf } from "@/lib/discount-view"
-import { useDebouncedValue } from "@/services/addresses/use-debounced-value"
-import { useProductCategories, useProducts } from "@/services/catalog/catalog-hooks"
 import { usePromotion, useSavePromotion } from "@/services/promotions/promotion-hooks"
 import { DiscountEditorFrame } from "./discount-editor-frame"
 import { useDiscountEditor } from "./use-discount-editor"
+import { useDiscountTargets } from "./use-discount-targets"
 
 export interface PromotionEditorScreenProps {
   slug: string
@@ -32,8 +28,6 @@ export interface PromotionEditorScreenProps {
 }
 
 const NO_ISSUES: PromotionFormIssues = {}
-const SEARCH_DEBOUNCE_MS = 300
-const SEARCH_PAGE_SIZE = 20
 
 /**
  * One promotion, on a page of its own: read, saved, and then back to the list it was opened from.
@@ -48,7 +42,6 @@ export function PromotionEditorScreen({ slug, promotionId, messages, web }: Prom
   const existing = usePromotion(slug, promotionId ?? "")
   const save = useSavePromotion(slug)
   const editor = useDiscountEditor<PromotionFormValues, PromotionFormIssues>(NO_ISSUES)
-  const [productQuery, setProductQuery] = useState("")
 
   // Seeded during render, once, and not in an effect: an effect would paint an empty form first, and
   // a refetch of the same promotion would write over what is being typed.
@@ -57,12 +50,7 @@ export function PromotionEditorScreen({ slug, promotionId, messages, web }: Prom
     else if (existing.data) editor.open(existing.data.id, promotionFormOf(existing.data))
   }
 
-  const picking = editor.editing?.value.scope === "PRODUCTS"
-  const search = useDebouncedValue(productQuery.trim(), SEARCH_DEBOUNCE_MS)
-  // Asked only while the form is choosing products; an empty slug is how the hook is told not to ask.
-  const products = useProducts(picking ? slug : "", { ...(search ? { search } : {}), pageSize: SEARCH_PAGE_SIZE })
-  const categories = useProductCategories(slug)
-  const idBySlug = new Map((categories.data ?? []).map((category) => [category.slug, category.id]))
+  const targets = useDiscountTargets(slug, editor.editing?.value.scope)
   const goToList = () => router.push(list as Parameters<typeof router.push>[0])
 
   function submit(halfTyped: HalfTypedDates) {
@@ -91,12 +79,7 @@ export function PromotionEditorScreen({ slug, promotionId, messages, web }: Prom
         <PromotionForm
           value={editor.editing.value}
           onChange={change}
-          productQuery={productQuery}
-          onProductQueryChange={setProductQuery}
-          productResults={(products.data?.products ?? []).map((product) => ({ id: product.id, name: product.name }))}
-          productsSearching={search !== productQuery.trim() || products.isFetching}
-          categories={categories.data ? categories.data.map((category) => ({ id: category.id, name: category.name, parentId: category.parentSlug ? (idBySlug.get(category.parentSlug) ?? null) : null })) : null}
-          onRetryCategories={categories.isError ? () => void categories.refetch() : undefined}
+          {...targets}
           issues={editor.editing.issues}
           error={pageErrorCopy(save.error, web)}
           onSubmit={submit}

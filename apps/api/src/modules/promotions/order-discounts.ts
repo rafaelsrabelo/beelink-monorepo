@@ -60,13 +60,34 @@ export async function runningPromotions(db: Db, storeId: string, at: Date, only?
   }));
 }
 
+/** A coupon as pricing reads it: its row, and the products and categories it names. */
+export type TargetedCoupon = CouponModel & { productIds: string[]; categoryIds: string[] };
+
 /**
- * The shop's coupon with this code, as stored. `lock` holds its row until the transaction ends, so
- * the limit read after it is the one the use is written against: two orders at once take turns.
+ * What to read of what a coupon names. With `only`, among the cart's products and categories alone,
+ * as `runningPromotions` reads a promotion's: a coupon naming two hundred products is read as the two
+ * the cart holds. Without it, everything it names.
  */
-export async function couponByCode(db: Db, storeId: string, code: string, lock: boolean): Promise<CouponModel | null> {
+export function couponTargetsOf(only?: CartTargets) {
+  return {
+    products: { ...(only ? { where: { productId: { in: [...only.productIds] } } } : {}), select: { productId: true } },
+    categories: { ...(only ? { where: { categoryId: { in: [...only.categoryIds] } } } : {}), select: { categoryId: true } },
+  } satisfies Prisma.CouponInclude;
+}
+
+export function targetedCouponOf({ products, categories, ...coupon }: CouponModel & { products: { productId: string }[]; categories: { categoryId: string }[] }): TargetedCoupon {
+  return { ...coupon, productIds: products.map((row) => row.productId), categoryIds: categories.map((row) => row.categoryId) };
+}
+
+/**
+ * The shop's coupon with this code, as stored, with what it names among the cart's. `lock` holds its
+ * row until the transaction ends, so the limit read after it is the one the use is written against:
+ * two orders at once take turns.
+ */
+export async function couponByCode(db: Db, storeId: string, code: string, lock: boolean, only: CartTargets): Promise<TargetedCoupon | null> {
   if (lock) await db.$queryRaw`SELECT 1 FROM "coupons" WHERE "storeId" = ${storeId}::uuid AND "code" = ${code} FOR UPDATE`;
-  return db.coupon.findUnique({ where: { storeId_code: { storeId, code } } });
+  const row = await db.coupon.findUnique({ where: { storeId_code: { storeId, code } }, include: couponTargetsOf(only) });
+  return row && targetedCouponOf(row);
 }
 
 /** A customer's orders that used the coupon and stand: a cancelled one gave its use back. */

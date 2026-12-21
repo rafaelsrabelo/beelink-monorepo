@@ -10,10 +10,11 @@ import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { uniqueViolationOn } from '../catalog/product-rules.js';
 import { StoresService } from '../stores/stores.service.js';
 import type { CouponDto, CouponListDto, CouponRedemptionListDto, SetDiscountActiveDto } from './dto/promotion.dto.js';
-import { discountOf, periodOf } from './promotion-rules.js';
+import { isForeignKeyViolation, targetRowsOf, targetsAreTheShops } from './discount-targets.js';
+import { couponTargetsOf, discountOf, periodOf } from './promotion-rules.js';
 import { couponWhereOf } from './promotion-status.js';
 import { DISCOUNTS_PAGE_SIZE, promotionError, UUID } from './promotions.constants.js';
-import { redemptionInclude, toCoupon, toCouponRedemption } from './promotions.mapper.js';
+import { couponInclude, redemptionInclude, toCoupon, toCouponRedemption } from './promotions.mapper.js';
 
 const NEWEST = [{ createdAt: 'desc' }, { id: 'desc' }] as const satisfies Prisma.CouponOrderByWithRelationInput[];
 
@@ -40,7 +41,7 @@ export class CouponsService {
     const count = (status: CouponStatus) => this.prisma.coupon.count({ where: whereOf(status) });
 
     const [rows, ENDED, EXHAUSTED, PAUSED, SCHEDULED, ACTIVE] = await Promise.all([
-      this.prisma.coupon.findMany({ where: query.status ? whereOf(query.status) : { storeId }, orderBy: NEWEST, skip: (page - 1) * pageSize, take: pageSize }),
+      this.prisma.coupon.findMany({ where: query.status ? whereOf(query.status) : { storeId }, orderBy: NEWEST, skip: (page - 1) * pageSize, take: pageSize, include: couponInclude }),
       count('ENDED'),
       count('EXHAUSTED'),
       count('PAUSED'),
@@ -61,12 +62,15 @@ export class CouponsService {
   async get(storeSlug: string, userId: string, couponId: string): Promise<Coupon> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);
     const id = await this.idOf(storeId, couponId);
-    return toCoupon(await this.prisma.coupon.findUniqueOrThrow({ where: { id } }), new Date());
+    return toCoupon(await this.prisma.coupon.findUniqueOrThrow({ where: { id }, include: couponInclude }), new Date());
   }
 
   async create(storeSlug: string, userId: string, dto: CouponDto): Promise<Coupon> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);
-    const row = await this.prisma.coupon.create({ data: { storeId, ...fieldsOf(dto), isActive: dto.active ?? true } }).catch(refuseTakenCode);
+    const { fields, targets } = await this.writeOf(storeId, dto);
+    const row = await this.prisma.coupon
+      .create({ data: { storeId, ...fields, isActive: dto.active ?? true, ...targetRowsOf(targets) }, include: couponInclude })
+      .catch(refuseWrite);
     return toCoupon(row, new Date());
   }
 
@@ -78,8 +82,15 @@ export class CouponsService {
   async replace(storeSlug: string, userId: string, couponId: string, dto: CouponDto): Promise<Coupon> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);
     const id = await this.idOf(storeId, couponId);
-    const data = { ...fieldsOf(dto), ...(dto.active === undefined ? {} : { isActive: dto.active }) };
-    const row = await this.prisma.coupon.update({ where: { id }, data }).catch(refuseTakenCode);
+    const { fields, targets } = await this.writeOf(storeId, dto);
+    const rows = targetRowsOf(targets);
+    const data = {
+      ...fields,
+      ...(dto.active === undefined ? {} : { isActive: dto.active }),
+      products: { deleteMany: {}, ...rows.products },
+      categories: { deleteMany: {}, ...rows.categories },
+    } satisfies Prisma.CouponUpdateInput;
+    const row = await this.prisma.coupon.update({ where: { id }, data, include: couponInclude }).catch(refuseWrite);
     return toCoupon(row, new Date());
   }
 
@@ -87,7 +98,7 @@ export class CouponsService {
   async setActive(storeSlug: string, userId: string, couponId: string, dto: SetDiscountActiveDto): Promise<Coupon> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);
     const id = await this.idOf(storeId, couponId);
-    return toCoupon(await this.prisma.coupon.update({ where: { id }, data: { isActive: dto.active } }), new Date());
+    return toCoupon(await this.prisma.coupon.update({ where: { id }, data: { isActive: dto.active }, include: couponInclude }), new Date());
   }
 
   /** The orders a coupon went into, the most recent first — cancelled ones too, each with its status. */
@@ -110,6 +121,14 @@ export class CouponsService {
     return { redemptions: rows.map(toCouponRedemption), total, page, pageSize } satisfies CouponRedemptionPage;
   }
 
+  /** What a body writes, once its rules hold and everything it names is this shop's. */
+  private async writeOf(storeId: string, dto: CouponDto) {
+    const fields = fieldsOf(dto);
+    const targets = couponTargetsOf(dto.kind, fields.scope, dto.productIds, dto.categoryIds);
+    if (!(await targetsAreTheShops(this.prisma, storeId, targets))) throw targetNotFound();
+    return { fields, targets };
+  }
+
   /** The id of a coupon of this shop's; another shop's, or none at all, is one answer. */
   private async idOf(storeId: string, couponId: string): Promise<string> {
     const row = UUID.test(couponId) ? await this.prisma.coupon.findFirst({ where: { id: couponId.toLowerCase(), storeId }, select: { id: true } }) : null;
@@ -128,6 +147,7 @@ function fieldsOf(dto: CouponDto) {
     code: dto.code.toUpperCase(),
     kind: dto.kind,
     ...discount,
+    scope: dto.scope ?? 'CART',
     minSubtotalCents: dto.minSubtotalCents ?? 0,
     ...period,
     maxUses: dto.maxUses ?? null,
@@ -138,9 +158,13 @@ function fieldsOf(dto: CouponDto) {
   } satisfies Prisma.CouponUpdateInput;
 }
 
-function refuseTakenCode(error: unknown): never {
+function targetNotFound(): NotFoundException {
+  return new NotFoundException(promotionError('COUPON_TARGET_NOT_FOUND', 'A product or a category named is not of this shop'));
+}
+
+function refuseWrite(error: unknown): never {
   if (uniqueViolationOn(error) === 'Coupon') {
     throw new ConflictException(promotionError('COUPON_CODE_TAKEN', 'Another coupon of this shop already has this code'));
   }
-  throw error;
+  throw isForeignKeyViolation(error) ? targetNotFound() : error;
 }

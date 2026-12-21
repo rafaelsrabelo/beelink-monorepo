@@ -116,7 +116,17 @@ export interface Coupon {
   kind: CouponKind;
   percentBps: number | null;
   amountCents: number | null;
-  /** The cart's subtotal it asks for; zero asks for none. */
+  /**
+   * What it discounts (`PromotionScope`): every product of the cart, or only the products or the
+   * categories it names. Always `CART` on a `FREE_SHIPPING`. The discount comes off what those
+   * products cost after their promotions: a coupon stacks on a promotion.
+   */
+  scope: PromotionScope;
+  /** The products of a `PRODUCTS` scope, by name; empty otherwise, and once every one was deleted. */
+  products: PromotionTarget[];
+  /** The categories of a `CATEGORIES` scope, by name; empty otherwise. */
+  categories: PromotionTarget[];
+  /** The subtotal of the products it reaches, after their promotions, that it asks for; zero asks for none. */
   minSubtotalCents: number;
   startsAt: string;
   /** Null never expires. */
@@ -147,6 +157,12 @@ export interface CouponPayload {
   kind: CouponKind;
   percentBps?: number | null;
   amountCents?: number | null;
+  /** Absent is `CART`, the one a `FREE_SHIPPING` takes. */
+  scope?: PromotionScope;
+  /** One to 200 of the shop's products on a `PRODUCTS` scope; absent or empty otherwise. */
+  productIds?: string[];
+  /** One to 200 of the shop's categories on a `CATEGORIES` scope; absent or empty otherwise. */
+  categoryIds?: string[];
   /** Absent is zero. */
   minSubtotalCents?: number;
   /** ISO-8601 with its offset, as `endsAt`. */
@@ -220,7 +236,11 @@ export type PromotionErrorCode =
   /** Another coupon of the shop already has the code, in any case. */
   | "COUPON_CODE_TAKEN"
   | "COUPON_DISCOUNT_INVALID"
-  | "COUPON_PERIOD_INVALID";
+  | "COUPON_PERIOD_INVALID"
+  /** The scope and its lists disagree, or a free delivery over named products or categories. */
+  | "COUPON_TARGETS_INVALID"
+  /** A product or a category named that is not this shop's. */
+  | "COUPON_TARGET_NOT_FOUND";
 
 /**
  * The response header a public catalogue read carries while a promotion of the shop is still to

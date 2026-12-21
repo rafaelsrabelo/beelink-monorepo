@@ -23,7 +23,7 @@ import { CouponsService } from './coupons.service.js';
 import { CouponDto, CouponListDto, CouponRedemptionListDto, SetDiscountActiveDto } from './dto/promotion.dto.js';
 import { CouponPageResponse, CouponRedemptionPageResponse, CouponResponse } from './dto/promotion.response.js';
 
-const REFUSED = 'COUPON_CODE_INVALID · COUPON_DISCOUNT_INVALID · COUPON_PERIOD_INVALID';
+const REFUSED = 'COUPON_CODE_INVALID · COUPON_DISCOUNT_INVALID · COUPON_PERIOD_INVALID · COUPON_TARGETS_INVALID';
 
 /**
  * The owner's coupons, and the orders each went into. Closed, like every panel route — the global
@@ -49,6 +49,7 @@ export class CouponsController {
   @ApiOperation({ summary: 'Create a coupon: a code for a discount or a free delivery, with its validity and limits' })
   @ApiCreatedResponse({ type: CouponResponse })
   @ApiBadRequestResponse({ description: REFUSED })
+  @ApiNotFoundResponse({ description: 'STORE_NOT_FOUND · COUPON_TARGET_NOT_FOUND' })
   @ApiConflictResponse({ description: 'COUPON_CODE_TAKEN' })
   create(@Param('storeSlug') storeSlug: string, @CurrentUser() current: AuthenticatedUser, @Body() dto: CouponDto): Promise<Coupon> {
     return this.coupons.create(storeSlug, current.id, dto);
@@ -66,7 +67,7 @@ export class CouponsController {
   @ApiOperation({ summary: 'Replace a coupon — a full body; orders that used it keep what they took' })
   @ApiOkResponse({ type: CouponResponse })
   @ApiBadRequestResponse({ description: REFUSED })
-  @ApiNotFoundResponse({ description: 'STORE_NOT_FOUND · COUPON_NOT_FOUND' })
+  @ApiNotFoundResponse({ description: 'STORE_NOT_FOUND · COUPON_NOT_FOUND · COUPON_TARGET_NOT_FOUND' })
   @ApiConflictResponse({ description: 'COUPON_CODE_TAKEN' })
   replace(
     @Param('storeSlug') storeSlug: string,

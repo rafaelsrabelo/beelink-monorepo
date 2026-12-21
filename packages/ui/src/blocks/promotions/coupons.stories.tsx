@@ -4,7 +4,10 @@ import { CouponForm } from "./coupon-form"
 import { CouponList, type CouponListRow } from "./coupon-list"
 import { CouponRedemptions } from "./coupon-redemptions"
 import { DiscountStatusTabs } from "./discount-status-tabs"
-import { couponRows, couponValues, redemptionRows } from "./promotions.fixtures"
+import { categoryOptions, couponRows, couponValues, redemptionRows } from "./promotions.fixtures"
+
+/** What the screen hands the form for choosing products and categories. */
+const pickers = { productQuery: "", onProductQueryChange: () => {}, productResults: [{ id: "w2", name: "Creatina 300g" }], categories: categoryOptions }
 
 /** The panel's list as the screen composes it: the status tabs over a card with the coupons. */
 function CouponsPanel({ rows }: { rows: readonly CouponListRow[] }) {
@@ -40,13 +43,13 @@ export const Lista: Story = {}
 export const Vazia: Story = { args: { rows: [] } }
 
 /** O formulário de um cupom percentual com mínimo e limites. */
-export const Formulario: Story = { render: () => <div className="max-w-2xl"><CouponForm value={couponValues} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} /></div> }
+export const Formulario: Story = { render: () => <div className="max-w-2xl"><CouponForm {...pickers} value={couponValues} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} /></div> }
 
 /** Frete grátis não tem valor para digitar. */
 export const FormularioFreteGratis: Story = {
   render: () => (
     <div className="max-w-2xl">
-      <CouponForm value={{ ...couponValues, code: "FRETE-GRATIS", kind: "FREE_SHIPPING", percent: "" }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
+      <CouponForm {...pickers} value={{ ...couponValues, code: "FRETE-GRATIS", kind: "FREE_SHIPPING", percent: "" }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
     </div>
   ),
 }
@@ -55,7 +58,7 @@ export const FormularioFreteGratis: Story = {
 export const FormularioPrimeiraCompra: Story = {
   render: () => (
     <div className="max-w-2xl">
-      <CouponForm value={{ ...couponValues, audience: "FIRST_PURCHASE" }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
+      <CouponForm {...pickers} value={{ ...couponValues, audience: "FIRST_PURCHASE" }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
     </div>
   ),
 }
@@ -64,7 +67,16 @@ export const FormularioPrimeiraCompra: Story = {
 export const FormularioMostradoNaLoja: Story = {
   render: () => (
     <div className="max-w-2xl">
-      <CouponForm value={{ ...couponValues, shownInStore: true }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
+      <CouponForm {...pickers} value={{ ...couponValues, shownInStore: true }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
+    </div>
+  ),
+}
+
+/** Em produtos escolhidos: o desconto vale só para eles, depois da promoção, e o mínimo conta só eles. */
+export const FormularioEmProdutos: Story = {
+  render: () => (
+    <div className="max-w-2xl">
+      <CouponForm {...pickers} value={{ ...couponValues, code: "WHEY50", percent: "50", scope: "PRODUCTS", products: [{ id: "w1", name: "Whey Protein Isolado 900g" }] }} onChange={() => {}} onSubmit={() => {}} onCancel={() => {}} />
     </div>
   ),
 }

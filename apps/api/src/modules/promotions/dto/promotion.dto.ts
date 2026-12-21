@@ -144,7 +144,26 @@ export class CouponDto implements CouponPayload {
   @Max(DISCOUNT_AMOUNT_MAX_CENTS, answering('COUPON_DISCOUNT_INVALID'))
   amountCents?: number | null;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: DISCOUNT_AMOUNT_MAX_CENTS, default: 0, description: "The cart's subtotal it asks for; zero asks for none." })
+  @ApiPropertyOptional({ enum: PROMOTION_SCOPES, default: 'CART', description: 'What it discounts. Absent is CART, the one a FREE_SHIPPING takes.' })
+  @unlessAbsent
+  @IsIn(PROMOTION_SCOPES, answering('COUPON_TARGETS_INVALID'))
+  scope?: PromotionScope;
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid', maxItems: PROMOTION_TARGETS_MAX, description: 'The products of a PRODUCTS scope; absent or empty otherwise.' })
+  @IsOptional()
+  @IsArray(answering('COUPON_TARGETS_INVALID'))
+  @ArrayMaxSize(PROMOTION_TARGETS_MAX, answering('COUPON_TARGETS_INVALID'))
+  @IsUUID(undefined, { each: true, ...answering('COUPON_TARGETS_INVALID') })
+  productIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid', maxItems: PROMOTION_TARGETS_MAX, description: 'The categories of a CATEGORIES scope; absent or empty otherwise.' })
+  @IsOptional()
+  @IsArray(answering('COUPON_TARGETS_INVALID'))
+  @ArrayMaxSize(PROMOTION_TARGETS_MAX, answering('COUPON_TARGETS_INVALID'))
+  @IsUUID(undefined, { each: true, ...answering('COUPON_TARGETS_INVALID') })
+  categoryIds?: string[];
+
+  @ApiPropertyOptional({ minimum: 0, maximum: DISCOUNT_AMOUNT_MAX_CENTS, default: 0, description: 'The subtotal of the products it reaches, after their promotions, that it asks for; zero asks for none.' })
   @IsOptional()
   @IsInt()
   @Min(0)

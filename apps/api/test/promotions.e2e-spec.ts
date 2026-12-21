@@ -293,6 +293,31 @@ describe("a shop's promotions and coupons", () => {
       expect((await call('GET', `/api/stores/lessari/coupons/${coupon.id}`, owner)).json<Coupon>()).toEqual(coupon);
     });
 
+    it('keeps a coupon over named products or categories, refuses lists that do not match, and another shop’s', async () => {
+      const coupon = await made<Coupon>('coupons', couponBody({ scope: 'PRODUCTS', productIds: [whey.id, creatine.id] }));
+      expect(coupon).toMatchObject({ scope: 'PRODUCTS', categories: [] });
+      expect(coupon.products.map((product) => product.name)).toEqual(['Creatina', 'Whey']);
+      expect(await made<Coupon>('coupons', couponBody({ code: 'PROTEINAS', scope: 'CATEGORIES', categoryIds: [proteins.id] }))).toMatchObject({ scope: 'CATEGORIES', categories: [{ id: proteins.id, name: 'Proteínas' }] });
+      // Left out, a coupon is over the whole cart, as every one was before it could be anything else.
+      expect(await made<Coupon>('coupons', couponBody({ code: 'TUDO' }))).toMatchObject({ scope: 'CART', products: [], categories: [] });
+
+      const replaced = await call('PUT', `/api/stores/lessari/coupons/${coupon.id}`, owner, couponBody({ scope: 'PRODUCTS', productIds: [whey.id] }));
+      expect(replaced.json<Coupon>().products.map((product) => product.name)).toEqual(['Whey']);
+
+      for (const body of [{ scope: 'PRODUCTS' }, { scope: 'PRODUCTS', productIds: [whey.id], categoryIds: [proteins.id] }, { productIds: [whey.id] }, { kind: 'FREE_SHIPPING', percentBps: undefined, scope: 'PRODUCTS', productIds: [whey.id] }]) {
+        const refused = await call('POST', '/api/stores/lessari/coupons', owner, couponBody({ code: 'RECUSADO', ...body }));
+        expect([refused.statusCode, errorOf(refused)], JSON.stringify(body)).toEqual([400, 'COUPON_TARGETS_INVALID']);
+      }
+
+      const theirs = await made<Product>('products', { name: 'Da outra', priceCents: 1000 }, 'outra');
+      const foreign = await call('POST', '/api/stores/lessari/coupons', owner, couponBody({ code: 'ALHEIO', scope: 'PRODUCTS', productIds: [theirs.id] }));
+      expect([foreign.statusCode, errorOf(foreign)]).toEqual([404, 'COUPON_TARGET_NOT_FOUND']);
+
+      // Deleting a product it names narrows it.
+      await prisma.product.delete({ where: { id: whey.id } });
+      expect((await call('GET', `/api/stores/lessari/coupons/${coupon.id}`, owner)).json<Coupon>().products).toEqual([]);
+    });
+
     it('replaces a coupon whole, its code too, refuses a code another one has, and pauses and resumes it', async () => {
       const coupon = await made<Coupon>('coupons', couponBody({ maxUses: 10, endsAt: daysFromNow(30) }));
       const other = await made<Coupon>('coupons', couponBody({ code: 'OUTRO' }));

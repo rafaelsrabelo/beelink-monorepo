@@ -31,7 +31,7 @@ const overview: StorePopupOverview = {
     { source: "PROMOTION", id: "p1", label: "Primeira compra", benefit: fifteen },
     { source: "COUPON", id: "c1", label: "PRIMEIRA5", benefit: five },
   ],
-  customerOffer: { source: "COUPON", code: "PRIMEIRA5", kind: "PERCENT", percentBps: 500, amountCents: null, minSubtotalCents: 0, endsAt: null },
+  customerOffer: { source: "COUPON", code: "PRIMEIRA5", kind: "PERCENT", percentBps: 500, amountCents: null, minSubtotalCents: 0, endsAt: null, wholeCart: true },
 }
 const colors = { background: "oklch(1 0 0)", primary: "oklch(0.5 0.2 260)", header: "oklch(1 0 0)", footer: "oklch(0.2 0 0)" }
 const mutate = vi.fn()

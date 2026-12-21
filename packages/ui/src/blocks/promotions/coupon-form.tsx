@@ -11,14 +11,26 @@ import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // Block
-import { halfTypedDates, type CouponFormIssues, type CouponFormValues, type HalfTypedDates } from "@harness-monorepo/ui/lib/discount-form"
+import { halfTypedDates, type CouponFormIssues, type CouponFormValues, type DiscountTargetOption, type HalfTypedDates } from "@harness-monorepo/ui/lib/discount-form"
 import { DiscountAudienceField } from "./discount-audience-field"
 import { DiscountPeriodFields } from "./discount-period-fields"
+import { DiscountScopeField } from "./discount-scope-field"
 import { DiscountValueFields } from "./discount-value-fields"
+import { PromotionCategoryPicker, type PromotionCategoryOption } from "./promotion-category-picker"
+import { PromotionProductPicker } from "./promotion-product-picker"
 
 export interface CouponFormProps {
   value: CouponFormValues
   onChange: (value: CouponFormValues) => void
+  /** What the catalogue answers for the product search; the screen owns the query. */
+  productQuery: string
+  onProductQueryChange: (query: string) => void
+  productResults: readonly DiscountTargetOption[]
+  productsSearching?: boolean
+  /** Null while they are read. */
+  categories: readonly PromotionCategoryOption[] | null
+  /** The read of the categories failed: said so, with the way to ask again. */
+  onRetryCategories?: () => void
   issues?: CouponFormIssues
   /** A refusal of the whole save, already a sentence. */
   error?: string
@@ -31,14 +43,31 @@ export interface CouponFormProps {
 
 /**
  * One coupon as its owner fills it in: the code a customer will type, what it gives — a share, an
- * amount or a free delivery — what it asks of the cart, who it is for, whether the shop window may
+ * amount or a free delivery — where it applies — the whole cart, or the products or categories named
+ * under the choice, which a free delivery has none of — what it asks of the cart, who it is for, whether the shop window may
  * show it, for how long, and how many times it may be used in all and by one customer. Every limit
  * left blank is no limit.
  */
-export function CouponForm({ value, onChange, issues = {}, error, onSubmit, onCancel, pending = false, messages = defaultMessages }: CouponFormProps) {
+export function CouponForm({
+  value,
+  onChange,
+  productQuery,
+  onProductQueryChange,
+  productResults,
+  productsSearching = false,
+  categories,
+  onRetryCategories,
+  issues = {},
+  error,
+  onSubmit,
+  onCancel,
+  pending = false,
+  messages = defaultMessages,
+}: CouponFormProps) {
   const shared = messages.discounts
   const text = shared.coupons
   const set = (patch: Partial<CouponFormValues>) => onChange({ ...value, ...patch })
+  const scope = value.kind === "FREE_SHIPPING" ? "CART" : value.scope
 
   return (
     <form
@@ -83,6 +112,24 @@ export function CouponForm({ value, onChange, issues = {}, error, onSubmit, onCa
         messages={messages}
       />
 
+      {value.kind === "FREE_SHIPPING" ? null : <DiscountScopeField scope={scope} onChange={set} help={text.scopeHelp} disabled={pending} messages={messages} />}
+      {scope === "PRODUCTS" ? (
+        <PromotionProductPicker
+          query={productQuery}
+          onQueryChange={onProductQueryChange}
+          results={productResults}
+          searching={productsSearching}
+          chosen={value.products}
+          onChange={(products) => set({ products })}
+          issue={issues.products}
+          disabled={pending}
+          messages={messages}
+        />
+      ) : null}
+      {scope === "CATEGORIES" ? (
+        <PromotionCategoryPicker categories={categories} onRetry={onRetryCategories} chosenIds={value.categoryIds} onChange={(categoryIds) => set({ categoryIds })} issue={issues.categories} disabled={pending} messages={messages} />
+      ) : null}
+
       <Field data-invalid={issues.minSubtotal ? true : undefined} className="max-w-64">
         <FieldLabel htmlFor="coupon-minimum">{text.minSubtotalLabel}</FieldLabel>
         <Input
@@ -95,7 +142,7 @@ export function CouponForm({ value, onChange, issues = {}, error, onSubmit, onCa
           aria-describedby="coupon-minimum-note"
           onChange={(event) => set({ minSubtotal: event.target.value })}
         />
-        {issues.minSubtotal ? <FieldError id="coupon-minimum-note">{issues.minSubtotal}</FieldError> : <FieldDescription id="coupon-minimum-note">{text.minSubtotalHelp}</FieldDescription>}
+        {issues.minSubtotal ? <FieldError id="coupon-minimum-note">{issues.minSubtotal}</FieldError> : <FieldDescription id="coupon-minimum-note">{scope === "CART" ? text.minSubtotalHelp : text.minSubtotalScopedHelp}</FieldDescription>}
       </Field>
 
       <DiscountAudienceField audience={value.audience} onChange={set} disabled={pending} messages={messages} />

@@ -117,7 +117,7 @@ export function promotionOptionOf(promotion: OfferPromotion): PopupBenefitOption
 }
 
 export function couponOptionOf(coupon: CouponModel): PopupBenefitOption {
-  return { source: 'COUPON', id: coupon.id, label: coupon.code, benefit: { source: 'COUPON', ...couponBenefitOf(coupon), wholeCart: true } };
+  return { source: 'COUPON', id: coupon.id, label: coupon.code, benefit: { source: 'COUPON', ...couponBenefitOf(coupon) } };
 }
 
 export interface PopupBenefitAsk {
@@ -140,7 +140,7 @@ export function popupBenefitOf(row: Pick<StorePopupModel, 'promotionId' | 'coupo
     const named = promotions.find((promotion) => promotion.id === row.promotionId && promotion.audience === 'FIRST_PURCHASE');
     return named ? { source: 'PROMOTION', ...promotionBenefitOf(named) } : null;
   }
-  if (row?.couponId) return namedCoupon ? { source: 'COUPON', ...couponBenefitOf(namedCoupon), wholeCart: true } : null;
+  if (row?.couponId) return namedCoupon ? { source: 'COUPON', ...couponBenefitOf(namedCoupon) } : null;
   return firstPurchaseHeadlineOf(promotions, headlineCoupon);
 }
 

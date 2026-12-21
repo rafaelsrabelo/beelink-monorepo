@@ -5,6 +5,7 @@ import type { CouponModel } from '../../generated/prisma/models.js';
 
 // App
 import type { PricingPromotion } from './discount-pricing.js';
+import { couponTargetsOf, targetedCouponOf, type TargetedCoupon } from './order-discounts.js';
 import { couponWhereOf } from './promotion-status.js';
 
 type Db = Prisma.TransactionClient;
@@ -24,10 +25,11 @@ const NEWEST = [{ createdAt: 'desc' }, { id: 'desc' }] as const satisfies Prisma
 
 /**
  * The shop's shown coupons in force at `at` — started, not ended, not paused, with uses left — the
- * newest first. Whether one is this customer's to use is the verdict's, read after.
+ * newest first, each with what it names. Whether one is this customer's to use is the verdict's, read after.
  */
-export function shownCoupons(db: Db, storeId: string, at: Date, maxUses: Prisma.FieldRef<'Coupon', 'Int'>): Promise<CouponModel[]> {
-  return db.coupon.findMany({ where: { storeId, ...SHOWN, ...couponWhereOf('ACTIVE', at, maxUses) }, orderBy: NEWEST, take: SHOWN_COUPONS_MAX });
+export async function shownCoupons(db: Db, storeId: string, at: Date, maxUses: Prisma.FieldRef<'Coupon', 'Int'>): Promise<TargetedCoupon[]> {
+  const rows = await db.coupon.findMany({ where: { storeId, ...SHOWN, ...couponWhereOf('ACTIVE', at, maxUses) }, orderBy: NEWEST, take: SHOWN_COUPONS_MAX, include: couponTargetsOf() });
+  return rows.map(targetedCouponOf);
 }
 
 /** The newest shown coupon for a first purchase in force at `at`; null with none. */
@@ -45,15 +47,22 @@ export function shownFirstPurchaseCouponById(db: Db, storeId: string, couponId: 
   return db.coupon.findFirst({ where: { id: couponId, storeId, ...SHOWN, audience: 'FIRST_PURCHASE', ...couponWhereOf('ACTIVE', at, maxUses) } });
 }
 
-export function couponBenefitOf(coupon: Pick<CouponModel, 'kind' | 'percentBps' | 'amountCents' | 'minSubtotalCents' | 'endsAt'>): OfferBenefit {
-  return { kind: coupon.kind, percentBps: coupon.percentBps, amountCents: coupon.amountCents, minSubtotalCents: coupon.minSubtotalCents, endsAt: coupon.endsAt?.toISOString() ?? null };
+export function couponBenefitOf(coupon: Pick<CouponModel, 'kind' | 'percentBps' | 'amountCents' | 'minSubtotalCents' | 'endsAt' | 'scope'>): OfferBenefit {
+  return {
+    kind: coupon.kind,
+    percentBps: coupon.percentBps,
+    amountCents: coupon.amountCents,
+    minSubtotalCents: coupon.minSubtotalCents,
+    endsAt: coupon.endsAt?.toISOString() ?? null,
+    wholeCart: coupon.scope === 'CART',
+  };
 }
 
 /** A running promotion with its end, which pricing does not read and a strip may say. */
 export type OfferPromotion = PricingPromotion & { endsAt: Date | null };
 
 /** One running promotion as the benefit a page says: its kind and amount, and whether it is over the whole cart. A promotion asks for no minimum. */
-export function promotionBenefitOf(promotion: OfferPromotion): OfferBenefit & { wholeCart: boolean } {
+export function promotionBenefitOf(promotion: OfferPromotion): OfferBenefit {
   return {
     kind: promotion.discountKind,
     percentBps: promotion.percentBps,
@@ -67,9 +76,10 @@ export function promotionBenefitOf(promotion: OfferPromotion): OfferBenefit & { 
 /**
  * The promotion a shop's first-purchase strip speaks of, among those running (the newest first):
  * the newest over the whole cart, since "X off your first order" is then true of any cart; with
- * none, the newest of all, said as over selected products. Null with none for a first purchase.
+ * none, the newest of all, said as over selected products. A coupon says the same through its own
+ * `wholeCart`. Null with none for a first purchase.
  */
-export function firstPurchasePromotionOf(promotions: readonly OfferPromotion[]): (OfferBenefit & { wholeCart: boolean }) | null {
+export function firstPurchasePromotionOf(promotions: readonly OfferPromotion[]): OfferBenefit | null {
   const forFirstPurchase = promotions.filter((promotion) => promotion.audience === 'FIRST_PURCHASE');
   const chosen = forFirstPurchase.find((promotion) => promotion.scope === 'CART') ?? forFirstPurchase[0];
   return chosen ? promotionBenefitOf(chosen) : null;
@@ -79,7 +89,7 @@ export function firstPurchasePromotionOf(promotions: readonly OfferPromotion[]):
 export function firstPurchaseHeadlineOf(promotions: readonly OfferPromotion[], coupon: CouponModel | null): FirstPurchaseHeadline | null {
   const promotion = firstPurchasePromotionOf(promotions);
   if (promotion) return { source: 'PROMOTION', ...promotion };
-  return coupon ? { source: 'COUPON', ...couponBenefitOf(coupon), wholeCart: true } : null;
+  return coupon ? { source: 'COUPON', ...couponBenefitOf(coupon) } : null;
 }
 
 /**

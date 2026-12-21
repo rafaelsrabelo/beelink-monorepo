@@ -3,21 +3,21 @@ import { Injectable } from '@nestjs/common';
 
 // Types
 import type { CustomerFirstPurchaseOffer, CustomerOffers, OfferedCoupon } from '@harness-monorepo/contracts';
-import type { CouponModel } from '../../generated/prisma/models.js';
 
 // App
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { Buyers, givenAddressOf, type Buyer } from '../customers/buyers.service.js';
 import type { CustomerAddressRow } from './order-delivery.js';
 import { couponRefusalOf, couponStandingRefusalOf, type CouponStanding } from '../promotions/coupon-verdict.js';
-import { customerUsesOf, firstPurchaseOf, runningPromotions } from '../promotions/order-discounts.js';
+import { couponBaseOf } from '../promotions/discount-pricing.js';
+import { customerUsesOf, firstPurchaseOf, runningPromotions, type TargetedCoupon } from '../promotions/order-discounts.js';
 import { couponBenefitOf, firstOrderOfferOf, shownCoupons } from '../promotions/shop-offers.js';
 import type { CustomerOffersDto } from './dto/order-quote.dto.js';
 import { OrderQuotes } from './order-quote.service.js';
 
 /** A shown coupon in force, with what is read of this customer for it. */
 interface Candidate {
-  coupon: CouponModel;
+  coupon: TargetedCoupon;
   standing: CouponStanding;
 }
 
@@ -82,7 +82,7 @@ export class CustomerOffersReader {
       // At the instant the cart was priced, with who they are as read above: the quote's own question.
       const refusal = couponRefusalOf(coupon, { ...standing, ...base });
       if (refusal && refusal.reason !== 'BELOW_MINIMUM') return [];
-      return [{ code: coupon.code, audience: coupon.audience, ...couponBenefitOf(coupon), missingCents: refusal ? coupon.minSubtotalCents - base.baseCents : 0 }];
+      return [{ code: coupon.code, audience: coupon.audience, ...couponBenefitOf(coupon), missingCents: refusal ? coupon.minSubtotalCents - couponBaseOf(coupon, base.lines) : 0 }];
     });
   }
 }

@@ -10,8 +10,8 @@ import type { CouponModel } from '../../generated/prisma/models.js';
 import { earningBaseOf, type EarningParts } from '../cashback/cashback-earning.js';
 import { cashbackUseOf, type CashbackUse, type CashbackWant } from '../cashback/cashback-redemption.js';
 import { couponRefusalOf, storedCodeOf, type CouponContext } from '../promotions/coupon-verdict.js';
-import { couponDiscountOf, firstPurchaseOfferOf, forEveryone, promotionDiscountsOf, type LineDiscount, type PricingPromotion } from '../promotions/discount-pricing.js';
-import { couponByCode, customerUsesOf, firstPurchaseOf, runningPromotions } from '../promotions/order-discounts.js';
+import { couponBaseOf, couponDiscountOf, firstPurchaseOfferOf, forEveryone, promotionDiscountsOf, type LineDiscount, type PricingPromotion } from '../promotions/discount-pricing.js';
+import { couponByCode, customerUsesOf, firstPurchaseOf, runningPromotions, type TargetedCoupon } from '../promotions/order-discounts.js';
 import type { OrderLine } from './order-lines.js';
 import { totalsOf, type OrderTotals } from './order-totals.js';
 import { orderError } from './orders.constants.js';
@@ -87,12 +87,13 @@ export interface PricedOrder {
    * customer's, read per coupon. The shop window lists a coupon as usable from these and no others
    * (`CustomerOffers`), so it never offers one that applying would refuse.
    */
-  couponBase: Pick<CouponContext, 'at' | 'baseCents' | 'fulfillment' | 'deliveryFeeCents'>;
+  couponBase: Pick<CouponContext, 'at' | 'lines' | 'fulfillment' | 'deliveryFeeCents'>;
 }
 
 /**
  * The one calculation of an order's discount (BEELINK-191): the promotions line by line, then the
- * coupon over what is left of the products, then what the shopkeeper typed. The cart's quote, the
+ * coupon over what is left of the products it reaches — on top of their promotions — then what the
+ * shopkeeper typed. The cart's quote, the
  * checkout's and the order written all land here, so what the customer saw is what is recorded.
  *
  * A promotion or a coupon for a first purchase (BEELINK-245) is for a customer with no order at the
@@ -110,9 +111,10 @@ export async function priceOrder(db: Prisma.TransactionClient, input: PricingInp
   // A pick-up has no fee, whatever was typed; the coupon reads the fee the order will have.
   const fee = fulfillment === 'PICKUP' ? 0 : input.deliveryFeeCents;
 
-  const promotions = await runningPromotions(db, storeId, at, { productIds: lines.map((line) => line.productId), categoryIds: lines.flatMap((line) => line.categoryIds) });
+  const cart = { productIds: lines.map((line) => line.productId), categoryIds: lines.flatMap((line) => line.categoryIds) };
+  const promotions = await runningPromotions(db, storeId, at, cart);
   const stored = input.couponCode === null ? null : storedCodeOf(input.couponCode);
-  const found = stored ? await couponByCode(db, storeId, stored, input.lock) : null;
+  const found = stored ? await couponByCode(db, storeId, stored, input.lock, cart) : null;
 
   // The customer's orders are read only when a discount for a first purchase reaches the cart: one
   // that does not costs no look at them. Somebody the order would register has none to read.
@@ -123,12 +125,12 @@ export async function priceOrder(db: Prisma.TransactionClient, input: PricingInp
   const missed = onFirstPurchase ? null : firstPurchaseOfferOf(lines, promotions);
   const promotionDiscountCents = lineDiscounts.reduce((sum, line) => sum + line.discountCents, 0);
   const subtotalCents = lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);
-  const baseCents = subtotalCents - promotionDiscountCents;
-  const couponBase = { at, baseCents, fulfillment, deliveryFeeCents: fee };
+  const couponLines = lines.map((line, index) => ({ productId: line.productId, categoryIds: line.categoryIds, netCents: line.unitPriceCents * line.quantity - lineDiscounts[index]!.discountCents }));
+  const couponBase = { at, lines: couponLines, fulfillment, deliveryFeeCents: fee };
 
   let verdict: QuotedCoupon | null = null;
   let refusal: OrderCouponRefusedDetails | null = null;
-  let coupon: CouponModel | null = null;
+  let coupon: TargetedCoupon | null = null;
   if (input.couponCode !== null) {
     const customerUses = found && found.maxUsesPerCustomer !== null && customer?.id ? await customerUsesOf(db, found.id, customer.id) : null;
     refusal = couponRefusalOf(found, { ...couponBase, customerUses, firstPurchase: onFirstPurchase });
@@ -137,7 +139,7 @@ export async function priceOrder(db: Prisma.TransactionClient, input: PricingInp
     const code = found?.code ?? input.couponCode.trim().toUpperCase();
     verdict = coupon ? { status: 'APPLIED', code, kind: coupon.kind } : { status: 'REFUSED', code, ...refusal! };
   }
-  const couponDiscountCents = coupon ? couponDiscountOf(coupon, baseCents, fee) : 0;
+  const couponDiscountCents = coupon ? couponDiscountOf(coupon, couponBaseOf(coupon, couponLines), fee) : 0;
 
   // Credit comes last, over what is left of the products: never the delivery (BEELINK-240).
   const productsCents = earningBaseOf({

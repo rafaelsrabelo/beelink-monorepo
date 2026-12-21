@@ -2,18 +2,18 @@
 
 // UI
 import { Button } from "@harness-monorepo/ui/components/button"
-import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@harness-monorepo/ui/components/field"
+import { Field, FieldError, FieldLabel } from "@harness-monorepo/ui/components/field"
 import { Input } from "@harness-monorepo/ui/components/input"
-import { ToggleGroup, ToggleGroupItem } from "@harness-monorepo/ui/components/toggle-group"
 
 // Locales
 import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // Block
-import { halfTypedDates, type DiscountTargetOption, type HalfTypedDates, type PromotionFormIssues, type PromotionFormValues, type PromotionScopeValue } from "@harness-monorepo/ui/lib/discount-form"
+import { halfTypedDates, type DiscountTargetOption, type HalfTypedDates, type PromotionFormIssues, type PromotionFormValues } from "@harness-monorepo/ui/lib/discount-form"
 import { DiscountAudienceField } from "./discount-audience-field"
 import { DiscountPeriodFields } from "./discount-period-fields"
+import { DiscountScopeField } from "./discount-scope-field"
 import { DiscountValueFields } from "./discount-value-fields"
 import { PromotionCategoryPicker, type PromotionCategoryOption } from "./promotion-category-picker"
 import { PromotionProductPicker } from "./promotion-product-picker"
@@ -39,9 +39,6 @@ export interface PromotionFormProps {
   pending?: boolean
   messages?: UiMessages
 }
-
-const SCOPES = ["CART", "PRODUCTS", "CATEGORIES"] as const satisfies readonly PromotionScopeValue[]
-const PRESSED = "aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
 
 /**
  * One promotion as its owner fills it in: what it is called, where it applies — the whole cart, or
@@ -69,7 +66,6 @@ export function PromotionForm({
   const shared = messages.discounts
   const text = shared.promotions
   const set = (patch: Partial<PromotionFormValues>) => onChange({ ...value, ...patch })
-  const scopeLabel: Record<PromotionScopeValue, string> = { CART: text.scopeCart, PRODUCTS: text.scopeProducts, CATEGORIES: text.scopeCategories }
 
   return (
     <form
@@ -95,25 +91,7 @@ export function PromotionForm({
         <FieldError id="promotion-name-error">{issues.name}</FieldError>
       </Field>
 
-      <FieldSet className="flex flex-col gap-2">
-        <FieldLegend variant="label">{text.scopeLabel}</FieldLegend>
-        <ToggleGroup
-          value={[value.scope]}
-          // Pressing the chosen one again would leave none; a promotion always applies somewhere.
-          onValueChange={(next: string[]) => {
-            const chosen = SCOPES.find((scope) => scope === next[0])
-            if (chosen) set({ scope: chosen })
-          }}
-          disabled={pending}
-          className="flex-wrap"
-        >
-          {SCOPES.map((scope) => (
-            <ToggleGroupItem key={scope} value={scope} variant="outline" className={PRESSED}>
-              {scopeLabel[scope]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </FieldSet>
+      <DiscountScopeField scope={value.scope} onChange={set} disabled={pending} messages={messages} />
 
       {value.scope === "PRODUCTS" ? (
         <PromotionProductPicker

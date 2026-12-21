@@ -3,7 +3,7 @@ import { format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // App
-import { offerBenefitWords, offerMinimumSentence, type OfferBenefitValue } from "./shop-offers"
+import { couponBenefitWords, offerBenefitWords, offerMinimumSentence, type OfferBenefitValue } from "./shop-offers"
 
 /**
  * What a shop's first-purchase pop-up says (BEELINK-306), from what its shopkeeper wrote and the
@@ -24,7 +24,6 @@ export const POPUP_DELAY_MAX_SECONDS = 60
 export interface PopupBenefitValue extends OfferBenefitValue {
   /** A promotion applies by itself; a coupon is a code the customer is shown once they have an account. */
   source: "PROMOTION" | "COUPON"
-  wholeCart: boolean
 }
 
 /** The three sentences as the shopkeeper wrote them; null where they wrote nothing. */
@@ -44,7 +43,7 @@ export interface PopupWords {
 }
 
 /** Mirrors the wire's `CustomerFirstPurchaseOffer`: a shown coupon with its code, or a promotion, which has none. */
-export type CustomerPopupOfferValue = (OfferBenefitValue & { source: "COUPON"; code: string }) | (OfferBenefitValue & { source: "PROMOTION"; wholeCart: boolean })
+export type CustomerPopupOfferValue = (OfferBenefitValue & { source: "COUPON"; code: string }) | (OfferBenefitValue & { source: "PROMOTION" })
 
 /** The words of the notice a signed-in customer who never ordered reads (BEELINK-310). */
 export interface CustomerPopupWords extends PopupWords {
@@ -99,10 +98,16 @@ export function popupWordsOf(copy: PopupCopyValue, benefit: PopupBenefitValue | 
 export function customerPopupWordsOf(offer: CustomerPopupOfferValue, locale: string, messages: UiMessages): CustomerPopupWords {
   const text = messages.storefront.popup.customer
   const offers = messages.storefront.offers
-  const benefit = offerBenefitWords(offer, locale, offers)
 
   if (offer.source === "COUPON") {
-    return { title: format(text.title, { benefit }), text: text.couponText, detail: offerMinimumSentence(offer, locale, offers), buttonLabel: offers.useInCart, code: offer.code }
+    return {
+      title: format(text.title, { benefit: couponBenefitWords(offer, locale, offers) }),
+      text: text.couponText,
+      detail: offerMinimumSentence(offer, locale, offers),
+      buttonLabel: offers.useInCart,
+      code: offer.code,
+    }
   }
+  const benefit = offerBenefitWords(offer, locale, offers)
   return { title: format(offer.wholeCart ? text.title : text.titleSelected, { benefit }), text: text.promotionText, detail: null, buttonLabel: text.keepShopping, code: null }
 }

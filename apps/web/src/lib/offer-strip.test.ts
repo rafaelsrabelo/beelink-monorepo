@@ -11,7 +11,7 @@ import { ptBR } from "@harness-monorepo/ui/locales/pt-BR"
 import { cartFirstOrderOf, firstOrderOfferOf, offerStripOf, type OfferStripAsk } from "./offer-strip"
 
 const benefit = { kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, endsAt: null } as const
-const coupon: CustomerFirstPurchaseOffer = { ...benefit, source: "COUPON", code: "PRIMEIRA10", minSubtotalCents: 5000 }
+const coupon: CustomerFirstPurchaseOffer = { ...benefit, source: "COUPON", code: "PRIMEIRA10", minSubtotalCents: 5000, wholeCart: true }
 const promotion: CustomerFirstPurchaseOffer = { ...benefit, source: "PROMOTION", wholeCart: true, percentBps: 1500 }
 const never: CustomerOffers = { hasOrder: false, firstPurchase: null, coupons: [] }
 
@@ -24,6 +24,10 @@ describe("offerStripOf — the first-order benefit, to whoever has no order", ()
 
     expect(strip).toMatchObject({ message: "Seu primeiro pedido tem 10% de desconto com o cupom", code: "PRIMEIRA10", action: { label: "Usar no carrinho", href: "/loja/carrinho?cupom=PRIMEIRA10" } })
     expect(plain(strip?.detail)).toBe("Em compras a partir de R$ 50,00.")
+  })
+
+  it("says a coupon over chosen products is only on those products", () => {
+    expect(stripOf({ offer: { ...coupon, wholeCart: false } })?.message).toBe("Seu primeiro pedido tem 10% de desconto em produtos selecionados com o cupom")
   })
 
   it("says a promotion applies by itself, with nothing to press", () => {

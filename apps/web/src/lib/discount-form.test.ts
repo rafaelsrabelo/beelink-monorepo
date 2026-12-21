@@ -109,11 +109,25 @@ describe("a coupon's form", () => {
 
   it("sends the code as typed, the limits as numbers or none, and a blank minimum as zero", () => {
     expect(couponPayloadOf(coupon, text)).toEqual({
-      payload: { code: "bemvindo10", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, audience: "EVERYONE", shownInStore: false, startsAt: "2026-10-01T12:00:00.000Z", endsAt: null, maxUses: null, maxUsesPerCustomer: null },
+      payload: { code: "bemvindo10", kind: "PERCENT", percentBps: 1000, amountCents: null, minSubtotalCents: 0, audience: "EVERYONE", shownInStore: false, startsAt: "2026-10-01T12:00:00.000Z", endsAt: null, maxUses: null, maxUsesPerCustomer: null, scope: "CART", productIds: [], categoryIds: [] },
     })
     expect(couponPayloadOf({ ...coupon, minSubtotal: "50", maxUses: "100", maxUsesPerCustomer: " 1 " }, text)).toEqual({
       payload: expect.objectContaining({ minSubtotalCents: 5000, maxUses: 100, maxUsesPerCustomer: 1 }),
     })
+  })
+
+  it("sends only the list its scope asks for, and asks for one when the scope names them", () => {
+    const scoped: CouponFormValues = { ...coupon, scope: "PRODUCTS", products: [{ id: "p1", name: "Whey" }], categoryIds: ["k1"] }
+    expect(couponPayloadOf(scoped, text)).toEqual({ payload: expect.objectContaining({ scope: "PRODUCTS", productIds: ["p1"], categoryIds: [] }) })
+    expect(couponPayloadOf({ ...scoped, scope: "CATEGORIES" }, text)).toEqual({ payload: expect.objectContaining({ scope: "CATEGORIES", productIds: [], categoryIds: ["k1"] }) })
+    expect(couponPayloadOf({ ...scoped, products: [] }, text)).toEqual({ issues: { products: text.products } })
+    expect(couponPayloadOf({ ...scoped, scope: "CATEGORIES", categoryIds: [] }, text)).toEqual({ issues: { categories: text.categories } })
+  })
+
+  // Shipping belongs to no product: the API refuses free shipping on anything but the whole cart.
+  it("sends free shipping over the whole cart, whatever scope was picked before", () => {
+    const shipping: CouponFormValues = { ...coupon, kind: "FREE_SHIPPING", scope: "PRODUCTS", products: [] }
+    expect(couponPayloadOf(shipping, text)).toEqual({ payload: expect.objectContaining({ kind: "FREE_SHIPPING", scope: "CART", productIds: [], categoryIds: [] }) })
   })
 
   /** BEELINK-245. */
@@ -164,9 +178,12 @@ describe("a coupon's form", () => {
       status: "ACTIVE",
       audience: "FIRST_PURCHASE",
       shownInStore: true,
+      scope: "CART",
+      products: [],
+      categories: [],
       createdAt: "2026-10-01T12:00:00.000Z",
       updatedAt: "2026-10-01T12:00:00.000Z",
     }
-    expect(couponFormOf(stored)).toEqual({ code: "BEMVINDO10", kind: "PERCENT", percent: "10", amount: "", minSubtotal: "", audience: "FIRST_PURCHASE", shownInStore: true, startsAt: "2026-10-01T09:00", endsAt: "", maxUses: "", maxUsesPerCustomer: "2" })
+    expect(couponFormOf(stored)).toEqual({ code: "BEMVINDO10", kind: "PERCENT", percent: "10", amount: "", minSubtotal: "", audience: "FIRST_PURCHASE", shownInStore: true, scope: "CART", products: [], categoryIds: [], startsAt: "2026-10-01T09:00", endsAt: "", maxUses: "", maxUsesPerCustomer: "2" })
   })
 })

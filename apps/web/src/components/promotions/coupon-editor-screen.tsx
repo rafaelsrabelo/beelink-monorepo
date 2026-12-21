@@ -17,6 +17,7 @@ import { couponsAddressOf, couponsHrefOf } from "@/lib/discount-view"
 import { useCoupon, useSaveCoupon } from "@/services/promotions/promotion-hooks"
 import { DiscountEditorFrame } from "./discount-editor-frame"
 import { useDiscountEditor } from "./use-discount-editor"
+import { useDiscountTargets } from "./use-discount-targets"
 
 export interface CouponEditorScreenProps {
   slug: string
@@ -45,6 +46,9 @@ export function CouponEditorScreen({ slug, couponId, messages, web }: CouponEdit
     else if (existing.data) editor.open(existing.data.id, couponFormOf(existing.data))
   }
 
+  const editingValue = editor.editing?.value
+  // A free delivery names no products: nothing is searched for one.
+  const targets = useDiscountTargets(slug, editingValue?.kind === "FREE_SHIPPING" ? "CART" : editingValue?.scope)
   const goToList = () => router.push(list as Parameters<typeof router.push>[0])
 
   function submit(halfTyped: HalfTypedDates) {
@@ -73,6 +77,7 @@ export function CouponEditorScreen({ slug, couponId, messages, web }: CouponEdit
         <CouponForm
           value={editor.editing.value}
           onChange={change}
+          {...targets}
           issues={editor.editing.issues}
           error={pageErrorCopy(save.error, web)}
           onSubmit={submit}
