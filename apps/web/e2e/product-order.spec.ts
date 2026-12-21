@@ -113,7 +113,9 @@ test.describe("the order of the shop window", () => {
     await test.step("a visitor sees it at once, without the draft", async () => {
       const visitor = await (await browser.newContext()).newPage()
       await visitor.goto(`/${slug}/produtos`)
-      await expect(visitor.locator("article a").filter({ hasText: /\S/ })).toHaveText(["Creatina", "Glutamina", "Whey"])
+      // A visitor's card also links "Comprar agora", straight to the checkout: the name is the other one.
+      const names = visitor.locator("article a").filter({ hasText: /\S/ }).filter({ hasNotText: "Comprar agora" })
+      await expect(names).toHaveText(["Creatina", "Glutamina", "Whey"])
     })
   })
 })
