@@ -8,7 +8,6 @@ import { usePathname, useRouter } from "next/navigation"
 
 // UI
 import { GestorFrame } from "@harness-monorepo/ui/blocks/gestor/gestor-frame"
-import { GestorStart } from "@harness-monorepo/ui/blocks/gestor/gestor-start"
 import type { GestorNavKey } from "@harness-monorepo/ui/blocks/gestor/gestor-frame"
 import { format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
@@ -23,7 +22,7 @@ import { usePanelCounts } from "@/services/panel/panel-counts-hooks"
 import { useStore } from "@/services/stores/store-hooks"
 import { useGestor } from "@/stores/gestor"
 import { GestorRealtime } from "./gestor-realtime"
-import { useDesktopApp, useDesktopOrders, usePlainBrowser } from "./use-desktop-app"
+import { useDesktopApp, useDesktopOrders } from "./use-desktop-app"
 import { useAutoAcceptedNews } from "./use-auto-accepted-news"
 import { useGestorBell } from "./use-gestor-bell"
 import { useWakeLock } from "./use-wake-lock"
@@ -50,32 +49,23 @@ function placeOf(pathname: string): GestorNavKey | null {
 /**
  * The manager around its screens (plan 2026-11-10--modo-gestor): the frame, the channel, and
  * the bell — here and not on the board, so it rings on every one of them. It
- * rings while any order waits to be accepted, and a few times for one the shop accepted by itself,
- * once the opening tap gave it the browser's leave, and that same tap keeps the screen on.
+ * rings while any order waits to be accepted, and a few times for one the shop accepted by itself.
+ * Nothing asks to be pressed first: where the browser holds the sound, the frame says so until a tap.
  */
 export function GestorShell({ slug, locale, messages, children }: GestorShellProps) {
   const pathname = usePathname()
   const router = useRouter()
   const store = useStore(slug)
   const desktop = useDesktopApp()
-  const inBrowser = usePlainBrowser()
   const counts = usePanelCounts(slug)
   const received = useOrders(slug, { status: "RECEIVED", pageSize: desktop ? ALL_READ : 1 }, { refetchInterval: WAITING_EVERY_MS })
   const accepted = useOrders(slug, { status: "ACCEPTED", pageSize: ALL_READ }, { refetchInterval: WAITING_EVERY_MS })
   const news = useAutoAcceptedNews(accepted.data?.orders)
-  const { started, soundOn, start, setSound } = useGestor()
+  const { soundOn, setSound } = useGestor()
   const waiting = received.data?.total ?? 0
-  const bell = useGestorBell(started && soundOn && (waiting > 0 || news))
-  useWakeLock(started)
+  const bell = useGestorBell(soundOn && (waiting > 0 || news))
+  useWakeLock()
   useDesktopOrders(desktop, { slug, locale, messages, received: received.data, accepted: accepted.data })
-
-  // The Windows app plays sound with no tap, so it opens straight on the orders.
-  const { unlock } = bell
-  useEffect(() => {
-    if (!desktop || started) return
-    void unlock()
-    start()
-  }, [desktop, started, unlock, start])
 
   // A tab behind another still says an order waits.
   useEffect(() => {
@@ -107,10 +97,8 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
       backHref={`/admin/${slug}`}
       appHref={desktop ? null : gestorAppHrefOf(slug)}
       soundOn={soundOn}
-      onSoundChange={(on) => {
-        setSound(on)
-        if (on) bell.unlock()
-      }}
+      soundHeld={bell.held}
+      onSoundChange={setSound}
       onTestSound={bell.test}
       linkComponent={AppLink}
       messages={messages}
@@ -118,16 +106,6 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
       <PageLockGate realtime={<GestorRealtime slug={slug} />} locale={locale} messages={messages}>
         {children}
       </PageLockGate>
-      {inBrowser ? (
-        <GestorStart
-          open={!started}
-          onStart={() => {
-            bell.unlock()
-            start()
-          }}
-          messages={messages}
-        />
-      ) : null}
     </GestorFrame>
   )
 }

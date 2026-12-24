@@ -14,6 +14,7 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 import { GestorSound } from "./gestor-sound"
+import { GestorSoundHeld } from "./gestor-sound-held"
 import type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
 export type { GestorNavItem, GestorNavKey } from "./gestor-types"
@@ -38,6 +39,8 @@ export interface GestorFrameProps {
   /** Where the Windows app is offered; null inside it. Drawn on a wide screen alone: a phone has no use for it. */
   appHref?: string | null
   soundOn: boolean
+  /** The browser keeps the bell silent until a tap. */
+  soundHeld?: boolean
   onSoundChange: (on: boolean) => void
   onTestSound: () => void
   children: ReactNode
@@ -58,7 +61,7 @@ export function initialsOf(name: string): string {
  * a wide screen the frame is as tall as the window and only the place scrolls. The panel's menu is
  * left out on purpose: the manager is the counter, not the back office.
  */
-export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, current, backHref, appHref = null, soundOn, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
+export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, current, backHref, appHref = null, soundOn, soundHeld = false, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
   const text = messages.gestor
 
   return (
@@ -87,12 +90,14 @@ export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, 
               <span className="hidden xl:inline">{text.desktop.link}</span>
             </Link>
           ) : null}
-          <GestorSound on={soundOn} onChange={onSoundChange} onTest={onTestSound} messages={messages} />
+          <GestorSound on={soundOn} held={soundHeld} onChange={onSoundChange} onTest={onTestSound} messages={messages} />
           <Link href={backHref} aria-label={text.backToPanel} title={text.backToPanel} className={BAR_LINK}>
             <LayoutDashboardIcon aria-hidden="true" className="size-5" />
           </Link>
         </div>
       </header>
+      {/* Always there, so a reader hears the warning when it comes. */}
+      <div role="alert">{soundOn && soundHeld ? <GestorSoundHeld messages={messages} /> : null}</div>
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
         <nav
