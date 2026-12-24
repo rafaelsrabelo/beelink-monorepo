@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 
 // Libs
-import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, MonitorDownIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
+import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, MonitorDownIcon, PackageIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
 
 // UI
 import { Button } from "@harness-monorepo/ui/components/button"
@@ -18,10 +18,12 @@ import type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
 export type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
-const ICONS: Record<GestorNavKey, LucideIcon> = { orders: ClipboardListIcon, coupons: TicketPercentIcon, conversations: MessageSquareIcon, settings: SettingsIcon }
+const ICONS: Record<GestorNavKey, LucideIcon> = { orders: ClipboardListIcon, coupons: TicketPercentIcon, conversations: MessageSquareIcon, settings: SettingsIcon, products: PackageIcon }
 
 export interface GestorFrameProps {
   shopName: string
+  /** The shop's icon, or its logo; null draws its initials. */
+  shopIconUrl?: string | null
   /** "terça-feira, 10 de novembro", as the screen writes today. */
   today: string
   /** Whether the shop takes orders now, and its switch: on every place of the manager. */
@@ -53,16 +55,20 @@ export function initialsOf(name: string): string {
  * whether the shop is open, and the bell's switch — a rail beside the screen on a wide one, a band over it on a phone. The
  * panel's menu is left out on purpose: the manager is the counter, not the back office.
  */
-export function GestorFrame({ shopName, today, status, nav, current, backHref, appHref = null, soundOn, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
+export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, current, backHref, appHref = null, soundOn, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
   const text = messages.gestor
 
   return (
     <div className="bg-shell-content text-shell-text flex min-h-svh flex-col lg:flex-row">
       <aside className="bg-shell flex flex-col gap-4 p-4 lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:shrink-0 lg:gap-5 lg:py-5">
         <div className="flex items-center gap-3 px-1.5">
-          <span aria-hidden="true" className="bg-header text-header-foreground flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold">
-            {initialsOf(shopName)}
-          </span>
+          {shopIconUrl ? (
+            <img src={shopIconUrl} alt="" className="bg-shell-surface size-11 shrink-0 rounded-xl object-contain" />
+          ) : (
+            <span aria-hidden="true" className="bg-header text-header-foreground flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold">
+              {initialsOf(shopName)}
+            </span>
+          )}
           <span className="flex min-w-0 flex-col">
             <span className="text-foreground truncate font-semibold">{shopName}</span>
             <span className="text-shell-muted text-xs first-letter:uppercase">{today}</span>
@@ -71,7 +77,7 @@ export function GestorFrame({ shopName, today, status, nav, current, backHref, a
 
         {status}
 
-        <nav aria-label={text.navLabel} className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:flex lg:flex-col">
+        <nav aria-label={text.navLabel} className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex lg:flex-col">
           {nav.map((item) => {
             const Icon = ICONS[item.key]
             const active = item.key === current

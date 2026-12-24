@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 
 // Block
 import { StoreOrdersFields } from "../store/store-orders-fields"
+import { GestorProductList } from "./gestor-product-list"
+import { gestorProducts } from "./gestor.fixtures"
 import { GestorSettingsCard } from "./gestor-settings-card"
 import { OpeningStatus } from "../opening/opening-status"
 import { GestorAppDownload } from "./gestor-app-download"
@@ -66,4 +68,8 @@ export const Configuracoes: Story = {
       <StoreOrdersFields value={{ autoAccept: false }} onChange={noop} />
     </GestorSettingsCard>
   ),
+}
+
+export const Produtos: Story = {
+  render: () => <GestorProductList rows={gestorProducts} onToggle={noop} search="" onSearchChange={noop} filter="all" onFilterChange={noop} hasProducts editHref="#" />,
 }
