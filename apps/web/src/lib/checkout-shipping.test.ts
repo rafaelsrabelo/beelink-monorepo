@@ -16,7 +16,7 @@ const pickup: ShippingOption = { kind: "PICKUP", carrier: null, feeCents: 0, win
 const own = (patch: Partial<ShippingOption> = {}): ShippingOption => ({ kind: "OWN_DELIVERY", carrier: null, feeCents: 500, window: { unit: "MINUTES", from: 30, to: 50 }, freeAbove: false, ...patch })
 const sedex: ShippingOption = { kind: "CARRIER", carrier: { serviceId: 2, service: "SEDEX", company: "Correios" }, feeCents: 2745, window: { unit: "BUSINESS_DAYS", from: 3, to: 4 }, freeAbove: false }
 const pac: ShippingOption = { kind: "CARRIER", carrier: { serviceId: 1, service: "PAC", company: "Correios" }, feeCents: 1820, window: { unit: "BUSINESS_DAYS", from: 7, to: 9 }, freeAbove: false }
-const quote = (patch: Partial<ShippingQuote>): ShippingQuote => ({ options: [own(), pickup], ownDelivery: { status: "QUOTED", distanceMeters: 2603 }, carriers: { status: "OFF" }, productsCents: 5000, ...patch })
+const quote = (patch: Partial<ShippingQuote>): ShippingQuote => ({ options: [own(), pickup], ownDelivery: { status: "QUOTED", distanceMeters: 2603 }, carriers: { status: "OFF" }, uberDirect: { status: "OFF" }, productsCents: 5000, ...patch })
 const said = (patch: Partial<ShippingQuote>) => checkoutShippingOf(quote(patch), money, "pt-BR", text)
 
 describe("the shop's quote as the checkout says it (BEELINK-178)", () => {
@@ -91,5 +91,25 @@ describe("the carriers among the ways (BEELINK-186)", () => {
     expect(shippingChoiceOf("OWN")).toBeNull()
     expect(shippingChoiceOf(null)).toBeNull()
     expect(shippingChoiceOf("CARRIER:x")).toBeNull()
+  })
+})
+
+describe("Uber among the ways", () => {
+  const uber: ShippingOption = { kind: "UBER_DIRECT", carrier: null, feeCents: 1290, window: { unit: "MINUTES", from: 30, to: 45 }, freeAbove: false }
+
+  it("says its price and its minutes, and never which vehicle comes", () => {
+    const shipping = said({ options: [own(), uber, pickup], uberDirect: { status: "QUOTED" } })
+    expect(shipping?.ways[1]).toEqual({ id: "UBER_DIRECT", title: "Entrega pela Uber", detail: "R$ 12,90 · chega em 30–45 min depois de chamado o entregador" })
+    expect(JSON.stringify(shipping)).not.toMatch(/moto/i)
+  })
+
+  it("is what the order is asked with when it is picked", () => {
+    expect(shippingChoiceOf("UBER_DIRECT")).toEqual({ kind: "UBER_DIRECT" })
+  })
+
+  it("keeps the delivery of a shop that only has Uber, and says when Uber does not go there", () => {
+    const only = { ownDelivery: { status: "OFF" } } as const
+    expect(said({ ...only, options: [uber, pickup], uberDirect: { status: "QUOTED" } })).toMatchObject({ delivery: true, ways: [{ id: "UBER_DIRECT" }] })
+    expect(said({ ...only, options: [pickup], uberDirect: { status: "NOT_SERVED" } })).toMatchObject({ delivery: true, ways: [], note: expect.stringContaining("não tem entrega para este endereço") })
   })
 })

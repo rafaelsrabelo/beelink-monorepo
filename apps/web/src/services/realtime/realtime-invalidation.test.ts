@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest"
 
 // App
+import { orderKeys } from "../orders/order-hooks"
 import { panelKeysOf, shopperReadOf } from "./realtime-invalidation"
 
 describe("what an event reads again", () => {
@@ -56,6 +57,12 @@ describe("what an event reads again", () => {
       ["panel-counts", "loja"],
     ])
     expect(shopperReadOf(paid, "loja")).toEqual({ keys: [["storefront", "loja", "payment", 7]], page: true })
+  })
+
+  it("reads the board and the order again when its courier moves, and nothing in the shop window", () => {
+    const moved = { type: "order.courier", orderNumber: 7 } as const
+    expect(panelKeysOf(moved, "loja")).toEqual([orderKeys.lists("loja"), orderKeys.detail("loja", 7)])
+    expect(shopperReadOf(moved, "loja")).toEqual({ keys: [], page: false })
   })
 
   /** The shopper's orders are drawn on the server: news of one reads the page; a conversation is a query. */

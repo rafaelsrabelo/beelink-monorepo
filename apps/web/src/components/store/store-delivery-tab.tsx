@@ -17,12 +17,13 @@ import type { Store } from "@harness-monorepo/contracts"
 // App
 import { integrationPagesOf } from "@/lib/integration-pages"
 import { AppLink } from "@/components/app-link"
-import { deliveryCarriersOf, deliveryErrorOf, deliveryFormOf, deliveryPayloadOf, deliveryPreviewsOf, deliveryRadiusOf, pickupAddressOf } from "@/lib/delivery-form"
+import { deliveryCarriersOf, deliveryErrorOf, deliveryFormOf, deliveryPayloadOf, deliveryPreviewsOf, deliveryRadiusOf, deliveryUberOf, pickupAddressOf } from "@/lib/delivery-form"
 import { mapTileUrl, pointOf } from "@/services/addresses/map-tiles"
 import { useDeliverySettings, useSaveDeliverySettings } from "@/services/delivery/delivery-hooks"
 import { DeliveryError } from "@/services/delivery/delivery-requests"
 import { useMelhorEnvioConnection } from "@/services/integrations/integration-hooks"
 import { melhorEnvioConnectHref } from "@/services/integrations/integration-requests"
+import { useUberDirectConnection } from "@/services/integrations/uber-direct-hooks"
 
 export interface StoreDeliveryTabProps {
   store: Store
@@ -34,20 +35,21 @@ const NO_ISSUES: DeliverySettingsIssues = {}
 
 /**
  * The store settings' Delivery tab (BEELINK-177): the rules as saved, what is typed until it is
- * saved again, and the Melhor Envio connection the carriers card reads. Its own save — the shop's
+ * saved again, and the Melhor Envio and Uber connections their cards read. Its own save — the shop's
  * other tabs are a different route.
  */
 export function StoreDeliveryTab({ store, locale, messages }: StoreDeliveryTabProps) {
   const settings = useDeliverySettings(store.slug)
   const connection = useMelhorEnvioConnection(store.slug)
+  const uber = useUberDirectConnection(store.slug)
   const save = useSaveDeliverySettings(store.slug)
   const [typed, setTyped] = useState<DeliverySettingsFormValues | null>(null)
   const [issues, setIssues] = useState<DeliverySettingsIssues>(NO_ISSUES)
   const text = messages.delivery
 
-  if (settings.isPending || connection.isPending) return <DeliverySettingsSkeleton messages={messages} />
-  if (settings.isError || connection.isError) {
-    return <DeliverySettingsFailed onRetry={() => void Promise.all([settings.refetch(), connection.refetch()])} messages={messages} />
+  if (settings.isPending || connection.isPending || uber.isPending) return <DeliverySettingsSkeleton messages={messages} />
+  if (settings.isError || connection.isError || uber.isError) {
+    return <DeliverySettingsFailed onRetry={() => void Promise.all([settings.refetch(), connection.refetch(), uber.refetch()])} messages={messages} />
   }
 
   const value = typed ?? deliveryFormOf(settings.data)
@@ -73,6 +75,8 @@ export function StoreDeliveryTab({ store, locale, messages }: StoreDeliveryTabPr
       pickupAddress={pickupAddressOf(store.address)}
       map={tileUrl ? { tileUrl, point: pointOf(store), radiusMeters: deliveryRadiusOf(value) } : null}
       carriers={deliveryCarriersOf(connection.data)}
+      uber={deliveryUberOf(uber.data)}
+      uberHref={integrationPagesOf(store.slug).uberDirect}
       connectHref={melhorEnvioConnectHref(store.slug)}
       manageHref={integrationPagesOf(store.slug).melhorEnvio}
       linkComponent={AppLink}

@@ -15,6 +15,8 @@ import type {
   MetaPixelTestEventPayload,
   MetaPixelTestEventResult,
   MetaPixelTokenPayload,
+  UberDirectConnectPayload,
+  UberDirectConnection,
 } from "@harness-monorepo/contracts"
 
 /** What a failed call carries: the API's stable code, never a sentence (apps/web/AGENTS.md, rule 9). */
@@ -132,4 +134,19 @@ export function saveGoogleAnalytics(slug: string, payload: GoogleAnalyticsConnec
 
 export function removeGoogleAnalytics(slug: string): Promise<object> {
   return ask(googleAnalytics(slug), "DELETE")
+}
+
+const uberDirect = (slug: string) => `/api/stores/${encodeURIComponent(slug)}/integrations/uber-direct`
+
+export function fetchUberDirectConnection(slug: string): Promise<UberDirectConnection> {
+  return ask(uberDirect(slug))
+}
+
+/** The keys travel in the body, to this app's own origin, and nowhere else: never in an address, never kept. */
+export function connectUberDirect(slug: string, payload: UberDirectConnectPayload): Promise<UberDirectConnection> {
+  return ask(uberDirect(slug), "POST", payload)
+}
+
+export function disconnectUberDirect(slug: string): Promise<object> {
+  return ask(uberDirect(slug), "DELETE")
 }

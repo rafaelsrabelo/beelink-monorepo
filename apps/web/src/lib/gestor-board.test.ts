@@ -49,6 +49,11 @@ describe("the manager's board", () => {
     expect(gestorColumnsOf([], [order(7, "DELIVERED", 90)], context).DONE[0]).toMatchObject({ paymentTone: "neutral" })
   })
 
+  it("says where the Uber courier stands, until the order is delivered", () => {
+    const courier = (uberStatus: OrderSummary["uberStatus"]) => gestorColumnsOf([order(1, "PREPARING", 1, { uberStatus })], [], context).PREPARING[0]?.courier
+    expect([courier("PICKUP"), courier("CANCELLED"), courier("DELIVERED"), courier(null)]).toEqual(["Entregador indo até a loja", "Chamada cancelada", null, null])
+  })
+
   it("shows what to prepare, the first lines of it", () => {
     const uva = { quantity: 1, productName: "Dindin", variantLabel: "Sabor: Uva" }
     expect(gestorColumnsOf([order(1, "RECEIVED", 1, { lines: [...lines, uva] })], [], context).NEW[0]).toMatchObject({ lines: ["2× Dindin de coco", "1× Dindin (Sabor: Uva)"], moreLines: null })

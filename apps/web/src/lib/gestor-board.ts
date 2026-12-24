@@ -96,6 +96,7 @@ export function gestorCardOf(order: OrderSummary, { slug, locale, messages, now 
     fulfillment: order.fulfillment,
     fulfillmentLabel: messages.orders.fulfillments[order.fulfillment],
     ...paymentOf(order, messages),
+    courier: order.uberStatus && order.uberStatus !== "DELIVERED" ? messages.gestor.uber.statuses[order.uberStatus] : null,
     href: gestorOrderHrefOf(slug, order.number),
   }
 }

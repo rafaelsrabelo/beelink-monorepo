@@ -12,11 +12,12 @@ import { ptBR as ui } from "@harness-monorepo/ui/locales/pt-BR"
 // App
 import { IntegrationsScreen } from "./integrations-screen"
 
-const mocks = vi.hoisted(() => ({ connection: vi.fn(), asaas: vi.fn(), pixel: vi.fn(), analytics: vi.fn() }))
+const mocks = vi.hoisted(() => ({ connection: vi.fn(), asaas: vi.fn(), pixel: vi.fn(), analytics: vi.fn(), uber: vi.fn() }))
 vi.mock("@/services/integrations/integration-hooks", () => ({ useMelhorEnvioConnection: mocks.connection }))
 vi.mock("@/services/integrations/asaas-hooks", () => ({ useAsaasConnection: mocks.asaas }))
 vi.mock("@/services/integrations/meta-pixel-hooks", () => ({ useMetaPixelConnection: mocks.pixel }))
 vi.mock("@/services/integrations/google-analytics-hooks", () => ({ useGoogleAnalyticsConnection: mocks.analytics }))
+vi.mock("@/services/integrations/uber-direct-hooks", () => ({ useUberDirectConnection: mocks.uber }))
 
 const connected: MelhorEnvioConnection = { available: true, environment: "PRODUCTION", status: "CONNECTED", account: { name: "Mutante Suplementos", email: null }, connectedAt: "2026-10-02T12:00:00.000Z", accessExpiresAt: "2026-11-01T12:00:00.000Z" }
 const asaasNever: AsaasConnection = { available: true, environment: "SANDBOX", status: "DISCONNECTED", account: null, webhook: null, approval: null, approvalCheckedAt: null, connectedAt: null }
@@ -38,6 +39,7 @@ beforeEach(() => {
   mocks.asaas.mockReturnValue(read(asaasNever))
   mocks.pixel.mockReturnValue(read(pixelNever))
   mocks.analytics.mockReturnValue(read(analyticsNever))
+  mocks.uber.mockReturnValue(read({ available: true, status: "DISCONNECTED", testMode: false, connectedAt: null }))
 })
 
 describe("IntegrationsScreen", () => {
@@ -49,8 +51,8 @@ describe("IntegrationsScreen", () => {
     expect(mocks.asaas).toHaveBeenCalledWith("mutante")
     expect(mocks.pixel).toHaveBeenCalledWith("mutante")
     expect(mocks.analytics).toHaveBeenCalledWith("mutante")
-    expect(screen.getAllByRole("article")).toHaveLength(5)
-    expect([...container.querySelectorAll("img")].map((mark) => mark.getAttribute("src"))).toEqual(["/brand/integrations/melhor-envio-icon.png", "/brand/integrations/asaas-icon.png", "/brand/integrations/meta-icon.svg", "/brand/integrations/google-analytics-icon.svg", "/brand/integrations/beeflow.png"])
+    expect(screen.getAllByRole("article")).toHaveLength(6)
+    expect([...container.querySelectorAll("img")].map((mark) => mark.getAttribute("src"))).toEqual(["/brand/integrations/melhor-envio-icon.png", "/brand/integrations/asaas-icon.png", "/brand/integrations/meta-icon.svg", "/brand/integrations/google-analytics-icon.svg", "/brand/integrations/uber-icon.svg", "/brand/integrations/beeflow.png"])
     // One page: nothing leads to a second one to add an integration, and no list is ever empty.
     expect(screen.queryByRole("link", { name: "Nova integração" })).toBeNull()
     expect(container.querySelector("a[href$='/integrations/new']")).toBeNull()
@@ -172,7 +174,7 @@ describe("IntegrationsScreen", () => {
   it("shows Google Analytics as a card of its own, after the pixel's: to connect on its page, and in green once an ID is saved", () => {
     const { unmount } = view()
 
-    expect(screen.getAllByRole("article").map((article) => within(article).getByRole("heading").textContent)).toEqual(["Melhor Envio", "Asaas", "Pixel da Meta", "Google Analytics", "BeeFlow"])
+    expect(screen.getAllByRole("article").map((article) => within(article).getByRole("heading").textContent)).toEqual(["Melhor Envio", "Asaas", "Pixel da Meta", "Google Analytics", "Uber", "BeeFlow"])
     expect(card("Google Analytics").getByText("Não conectado")).toBeInTheDocument()
     expect(card("Google Analytics").getByText(/informada pelo ID de medição\. Os relatórios ficam no Google\./)).toBeInTheDocument()
     expect(card("Google Analytics").getByRole("link", { name: "Conectar Google Analytics" })).toHaveAttribute("href", "/admin/mutante/integrations/google-analytics")
