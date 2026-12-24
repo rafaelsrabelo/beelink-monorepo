@@ -31,33 +31,31 @@ async function shopkeeperOf(slug: string, page: Page, request: APIRequestContext
 }
 
 /**
- * The manager as the Windows app opens it: the bridge is there before the page's own scripts. The
- * opening dialog once stayed stuck over the whole screen there, and only there — with its animation
- * on, which the rest of the suite turns off.
+ * The manager as the Windows app opens it: the bridge is there before the page's own scripts. A
+ * dialog drawn as the page opened once stayed stuck over the whole screen there, and only there,
+ * with the animations on that the rest of the suite turns off. Nothing may stand over the orders.
  */
 test.describe("the manager inside the Windows app", () => {
   test.use({ reducedMotion: "no-preference" })
 
-  test("opens on the orders in the app, and on the opening tap in a browser", async ({ page, request }) => {
+  test("opens straight on the orders, in a browser and in the app", async ({ page, request }) => {
     const slug = `teste-app-${Date.now().toString(36)}`
-    const dialog = page.getByRole("alertdialog")
-    const products = page.getByRole("link", { name: "Produtos" }).first()
     await shopkeeperOf(slug, page, request)
 
-    await test.step("a browser asks for the tap, and the tap opens the counter", async () => {
+    const opensOnTheOrders = async () => {
       await page.goto(`/admin/${slug}/gestor`)
-      await dialog.getByRole("button").click()
-      await expect(dialog).toHaveCount(0)
-    })
-
-    await test.step("the app asks for nothing, and what is on the screen can be pressed", async () => {
-      await page.addInitScript(() => {
-        window.beelinkDesktop = { version: "0.1.0", report: () => Promise.resolve() }
-      })
-      await page.goto(`/admin/${slug}/gestor`)
-      await products.click()
+      await expect(page.getByRole("searchbox", { name: "Buscar pedido ou cliente" })).toBeVisible()
+      await expect(page.getByRole("alertdialog")).toHaveCount(0)
+      await page.getByRole("link", { name: "Produtos" }).first().click()
       await expect(page).toHaveURL(new RegExp(`/admin/${slug}/gestor/produtos$`))
       await expect(page.locator("[data-slot=alert-dialog-overlay]")).toHaveCount(0)
+    }
+
+    await test.step("in a browser", opensOnTheOrders)
+
+    await page.addInitScript(() => {
+      window.beelinkDesktop = { version: "0.1.0", report: () => Promise.resolve() }
     })
+    await test.step("in the app", opensOnTheOrders)
   })
 })
