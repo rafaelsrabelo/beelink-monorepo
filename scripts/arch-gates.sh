@@ -190,6 +190,11 @@ gate "web/no-web-storage" \
   "apps/web/src packages/ui/src" \
   "(localStorage|sessionStorage)"
 
+gate "web/no-google-font-download" \
+  "next/font/google downloads the font during the build, and a build that cannot reach Google fails the deploy — keep the .woff2 in the repository and load it with next/font/local (apps/web/src/components/landing/brand-font.ts)." \
+  "apps/web/src packages/ui/src" \
+  "from ['\"]next/font/google['\"]"
+
 gate "web/no-bind-address-origin" \
   "A route handler's request.url and nextUrl are the server's bind address behind Traefik (https://0.0.0.0:3000), not the site's — build on publicOriginOf() from src/lib/bff.ts (apps/web/AGENTS.md)." \
   "apps/web/src/app" \

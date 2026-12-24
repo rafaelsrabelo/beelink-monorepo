@@ -60,7 +60,8 @@ export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, 
 
   return (
     <div className="bg-shell-content text-shell-text flex min-h-svh flex-col lg:flex-row">
-      <aside className="bg-shell flex flex-col gap-4 p-4 lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:shrink-0 lg:gap-5 lg:py-5">
+      {/* As tall as the screen, so on a counter's low one it scrolls by itself: the page's scroll never reaches its end. */}
+      <aside className="bg-shell flex flex-col gap-4 p-4 [scrollbar-width:thin] lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:overflow-y-auto lg:shrink-0 lg:gap-5 lg:py-5">
         <div className="flex items-center gap-3 px-1.5">
           {shopIconUrl ? (
             <img src={shopIconUrl} alt="" className="bg-shell-surface size-11 shrink-0 rounded-xl object-contain" />
