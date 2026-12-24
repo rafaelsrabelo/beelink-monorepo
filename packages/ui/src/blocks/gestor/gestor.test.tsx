@@ -9,9 +9,10 @@ import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
 import { GestorFrame, initialsOf } from "./gestor-frame"
+import { GestorProductList } from "./gestor-product-list"
 import { GestorSettingsCard } from "./gestor-settings-card"
 import { GestorStart } from "./gestor-start"
-import { gestorColumns, gestorCoupons, gestorEmptyColumns, gestorNav } from "./gestor.fixtures"
+import { gestorColumns, gestorCoupons, gestorEmptyColumns, gestorNav, gestorProducts } from "./gestor.fixtures"
 
 const noop = () => undefined
 
@@ -24,13 +25,26 @@ describe("the manager's frame", () => {
       </GestorFrame>,
     )
     const nav = screen.getByRole("navigation", { name: "Modo gestor" })
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pedidos 2", "Cupons ", "Conversas 1", "Configurações "])
+    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pedidos 2", "Produtos ", "Cupons ", "Conversas 1", "Configurações "])
     expect(within(nav).getByRole("link", { name: /Pedidos/ })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("link", { name: "Voltar ao painel completo" })).toHaveAttribute("href", "/admin/leia")
 
     await userEvent.click(screen.getByRole("button", { name: "Desligar o som" }))
     expect(onSoundChange).toHaveBeenCalledWith(false)
     await expectNoA11yViolations(container)
+  })
+
+  it("draws the shop's icon in place of its initials, where it has one", () => {
+    const frame = (icon: string | null) => (
+      <GestorFrame shopName="Dindin da Leia" shopIconUrl={icon} today="hoje" nav={gestorNav} current="orders" backHref="/admin/leia" soundOn onSoundChange={noop} onTestSound={noop}>
+        quadro
+      </GestorFrame>
+    )
+    const { container, rerender } = render(frame("https://cdn.test/icone.png"))
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://cdn.test/icone.png")
+    expect(screen.queryByText("DL")).toBeNull()
+    rerender(frame(null))
+    expect(screen.getByText("DL")).toBeInTheDocument()
   })
 
   it("takes two words of a name for its tile, never a 'da'", () => {
@@ -119,5 +133,30 @@ describe("a group of the manager's settings", () => {
     expect(screen.getByText("Não deu")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Salvando…" })).toBeDisabled()
     await expectNoA11yViolations(container)
+  })
+})
+
+describe("the manager's products", () => {
+  const base = { rows: gestorProducts, onToggle: noop, search: "", onSearchChange: noop, filter: "all", onFilterChange: noop, hasProducts: true, editHref: "/admin/leia/products" } as const
+
+  it("switches a product off in one tap, and says which ones are off or out of stock", async () => {
+    const onToggle = vi.fn()
+    const onFilterChange = vi.fn()
+    const { container } = render(<GestorProductList {...base} onToggle={onToggle} onFilterChange={onFilterChange} />)
+    await userEvent.click(screen.getByRole("switch", { name: "Dindin de coco à venda" }))
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith("coco", false)
+    expect(screen.getByRole("switch", { name: "Dindin de uva à venda" })).not.toBeChecked()
+    expect(screen.getAllByRole("listitem")[2]).toHaveTextContent("Sem estoque")
+    await userEvent.click(screen.getByRole("button", { name: "Desativados" }))
+    expect(onFilterChange).toHaveBeenCalledWith("off")
+    await expectNoA11yViolations(container)
+  })
+
+  it("tells a shop with no product from a search that found none", () => {
+    const { rerender } = render(<GestorProductList {...base} rows={[]} search="xis" />)
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum produto encontrado.")
+    rerender(<GestorProductList {...base} rows={[]} hasProducts={false} />)
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum produto cadastrado ainda.")
+    expect(screen.queryByRole("searchbox")).toBeNull()
   })
 })
