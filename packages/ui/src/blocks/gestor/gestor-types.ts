@@ -16,6 +16,12 @@ export interface GestorCardView {
   total: string
   /** "3 itens". */
   items: string
+  /** "2× Dindin de coco": what to prepare, the first lines of it. */
+  lines: readonly string[]
+  /** "e mais 3": the lines left for the opened order; null when all are here. */
+  moreLines: string | null
+  /** The button that takes it to its next column, "Saiu para entrega"; null where there is none — a new one is accepted instead. */
+  advance: string | null
   fulfillment: OrderFulfillmentValue
   /** "Entrega", "Retirada". */
   fulfillmentLabel: string

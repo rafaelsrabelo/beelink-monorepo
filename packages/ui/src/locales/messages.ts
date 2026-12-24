@@ -526,6 +526,8 @@ export interface UiMessages {
     /** Under a checkout's CPF, once its eleven digits are typed and are no CPF. */
     checkoutDocumentInvalid: string
     checkoutPayOnline: string
+    /** The shop closed between the page and the press. */
+    checkoutShopClosed: string
     checkoutBelowMinimumGone: string
     /** After an order charged online is placed: its payment is the next screen (BEELINK-205). */
     checkoutSentPayHint: string
@@ -5631,6 +5633,69 @@ export interface UiMessages {
     failed: string
   }
   /** The order manager (plan 2026-11-10--modo-gestor): the shop's counter on one screen, with a bell. */
+  /** When a shop takes orders: its hours, its open/closed switch, and what its window says while closed. */
+  opening: {
+    /** The settings' tab, and the sheet's title in manager mode. */
+    tab: string
+    /** "{time}"; `day` also "{day}", a week day's name. */
+    when: { today: string; tomorrow: string; day: string }
+    storefront: { region: string; closed: string; /** "{when}". */ opens: string; hint: string }
+    status: {
+      region: string
+      open: string
+      closed: string
+      /** "{when}". */
+      closes: string
+      /** "{when}". */
+      opens: string
+      noEnd: string
+      waiting: string
+      close: string
+      reopen: string
+      hours: string
+      loading: string
+    }
+    closeDialog: {
+      title: string
+      text: string
+      /** "{count}". */
+      minutes: string
+      nextOpening: string
+      untilReopened: string
+      confirm: string
+      cancel: string
+    }
+    openDialog: { title: string; text: string; hour: string; /** "{count}". */ hours: string; confirm: string; cancel: string }
+    form: {
+      intro: string
+      scheduled: string
+      scheduledHint: string
+      alwaysOpen: string
+      /** Sunday first, as `Date` counts them. */
+      days: readonly [string, string, string, string, string, string, string]
+      dayClosed: string
+      /** "{day}", "{index}": a field's name to a reader. */
+      opensLabel: string
+      closesLabel: string
+      until: string
+      nextDay: string
+      addWindow: string
+      /** "{day}", "{index}". */
+      removeWindow: string
+      copy: string
+      /** "{day}". */
+      copyLabel: string
+      save: string
+      saving: string
+      saved: string
+      issueTime: string
+      issueEqual: string
+      issueNone: string
+    }
+    failed: string
+    retry: string
+    errors: { OPENING_INVALID: string; OPENING_DURATION_REQUIRED: string; UNKNOWN: string }
+  }
   gestor: {
     title: string
     /** "{count}": the tab's title while orders wait, so a tab in the background still says so. */
@@ -5652,6 +5717,12 @@ export interface UiMessages {
       accept: string
       refuse: string
       acceptOrder: string
+      /** A card's one next step, by where it takes the order; a pick-up names its own. */
+      advance: { OUT_FOR_DELIVERY: string; READY: string; DELIVERED: string; PICKED_UP: string }
+      /** "{quantity}", "{name}". */
+      line: string
+      /** "{count}": lines the card leaves for the opened order. */
+      moreLines: string
       /** "{number}", "{total}". */
       ringingTitle: string
       /** "{customer}", "{fulfillment}", "{payment}", "{when}". */

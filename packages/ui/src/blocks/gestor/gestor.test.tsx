@@ -42,7 +42,7 @@ describe("the board", () => {
   it("rings for the order waiting the longest, and accepts or refuses it", async () => {
     const onAccept = vi.fn()
     const onRefuse = vi.fn()
-    const { container } = render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={onRefuse} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    const { container } = render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={onRefuse} onAdvance={noop} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
 
     const band = screen.getByRole("region", { name: "Pedido novo #1043 · R$ 159,60" })
     expect(band).toHaveTextContent("Mais 1 esperando")
@@ -53,22 +53,28 @@ describe("the board", () => {
     await expectNoA11yViolations(container)
   })
 
-  it("lays the orders out new to done, with accepting on the new ones only", async () => {
+  it("lays the orders out new to done, with accepting on the new ones and the next step on the others", async () => {
     const onAccept = vi.fn()
-    render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={noop} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    const onAdvance = vi.fn()
+    render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={noop} onAdvance={onAdvance} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
 
     const fresh = screen.getByRole("region", { name: "Novos 2" })
     await userEvent.click(within(fresh).getAllByRole("button", { name: "Aceitar" })[1]!)
     expect(onAccept).toHaveBeenCalledWith(1044)
 
     const making = screen.getByRole("region", { name: "Em preparo 2" })
-    expect(within(making).queryByRole("button")).toBeNull()
+    expect(within(making).queryByRole("button", { name: "Aceitar" })).toBeNull()
+    await userEvent.click(within(making).getByRole("button", { name: "Saiu para entrega #1041" }))
+    expect(onAdvance).toHaveBeenCalledWith(1041)
+    expect(making).toHaveTextContent("12× Dindin de coco")
+    expect(making).toHaveTextContent("e mais 2")
     expect(within(making).getByRole("link", { name: /#1041/ })).toHaveAttribute("aria-current", "true")
     expect(screen.getByRole("region", { name: "Concluídos 1" })).toHaveTextContent("Ver todos os pedidos")
+    expect(within(screen.getByRole("region", { name: "Concluídos 1" })).queryByRole("button")).toBeNull()
   })
 
   it("says the counter is quiet when nothing is new", () => {
-    render(<GestorBoard columns={gestorEmptyColumns} onAccept={noop} onRefuse={noop} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    render(<GestorBoard columns={gestorEmptyColumns} onAccept={noop} onRefuse={noop} onAdvance={noop} allOrdersHref="/orders" newSaleHref="/orders/new" />)
     expect(screen.queryByRole("region", { name: /Pedido novo/ })).toBeNull()
     expect(screen.getByText("Nenhum pedido novo. O próximo toca a campainha.")).toBeInTheDocument()
   })

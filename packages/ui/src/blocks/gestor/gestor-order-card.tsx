@@ -20,6 +20,8 @@ export interface GestorOrderCardProps {
   order: GestorCardView
   /** On a new order: accepting it from the card, without opening it. */
   onAccept?: () => void
+  /** Taking it to its next column from the card, where the order names a next step (`order.advance`). */
+  onAdvance?: () => void
   /** A move of this order is on its way. */
   pending?: boolean
   /** Waiting to be accepted: the card pulses with the bell. */
@@ -32,9 +34,9 @@ export interface GestorOrderCardProps {
 
 /**
  * One order on the board: who, how much, how it is paid and handed over. The card opens the order;
- * a new one can also be accepted from it, which is what the counter does most.
+ * a new one can also be accepted from it, and one being made or on its way taken a step on.
  */
-export function GestorOrderCard({ order, onAccept, pending = false, ringing = false, current = false, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorOrderCardProps) {
+export function GestorOrderCard({ order, onAccept, onAdvance, pending = false, ringing = false, current = false, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorOrderCardProps) {
   const text = messages.gestor.board
 
   return (
@@ -57,15 +59,37 @@ export function GestorOrderCard({ order, onAccept, pending = false, ringing = fa
         <span className="text-foreground font-medium">{order.customer}</span>
         <span className="text-shell-muted text-sm">{order.items}</span>
       </Link>
+      {order.lines.length ? (
+        <ul className="text-foreground flex flex-col gap-0.5 text-sm">
+          {order.lines.map((line, index) => (
+            <li key={index} className="break-words">
+              {line}
+            </li>
+          ))}
+          {order.moreLines ? <li className="text-shell-muted">{order.moreLines}</li> : null}
+        </ul>
+      ) : null}
       <div className="flex flex-wrap gap-1.5">
         <span className={cn("rounded-full px-2 py-1 text-xs font-semibold", TONES[order.paymentTone])}>{order.payment}</span>
         <span className={cn("rounded-full px-2 py-1 text-xs font-medium", TONES.neutral)}>{order.fulfillmentLabel}</span>
       </div>
-      <div className="border-shell-border flex min-h-11 items-center justify-between gap-2 border-t pt-2">
+      <div className="border-shell-border flex min-h-11 flex-wrap items-center justify-between gap-2 border-t pt-2">
         <span className="text-foreground font-semibold tabular-nums">{order.total}</span>
         {onAccept ? (
           <Button type="button" className="h-11 px-4 font-semibold" onClick={onAccept} disabled={pending} focusableWhenDisabled>
             {text.accept}
+          </Button>
+        ) : onAdvance && order.advance ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 px-4 font-semibold"
+            aria-label={`${order.advance} ${format(text.cardNumber, { number: String(order.number) })}`}
+            onClick={onAdvance}
+            disabled={pending}
+            focusableWhenDisabled
+          >
+            {order.advance}
           </Button>
         ) : null}
       </div>

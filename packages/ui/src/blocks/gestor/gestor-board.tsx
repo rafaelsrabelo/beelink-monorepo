@@ -19,6 +19,8 @@ export interface GestorBoardProps {
   columns: GestorColumns
   onAccept: (number: number) => void
   onRefuse: (number: number) => void
+  /** Takes an order to its next column, from its card. */
+  onAdvance: (number: number) => void
   /** The order a move is on its way for; its buttons wait. */
   pendingNumber?: number | null
   /** The order opened beside the board. */
@@ -33,7 +35,7 @@ export interface GestorBoardProps {
  * The counter (plan 2026-11-10--modo-gestor): the orders in four columns, new to done, and — while
  * any is new — the band naming the one waiting the longest, which is what the bell rings for.
  */
-export function GestorBoard({ columns, onAccept, onRefuse, pendingNumber = null, current = null, allOrdersHref, newSaleHref, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorBoardProps) {
+export function GestorBoard({ columns, onAccept, onRefuse, onAdvance, pendingNumber = null, current = null, allOrdersHref, newSaleHref, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorBoardProps) {
   const text = messages.gestor.board
   // A column is a queue, the oldest first: the one waiting the longest leads it.
   const ringing = columns.NEW[0] ?? null
@@ -80,6 +82,7 @@ export function GestorBoard({ columns, onAccept, onRefuse, pendingNumber = null,
                   key={order.number}
                   order={order}
                   onAccept={key === "NEW" ? () => onAccept(order.number) : undefined}
+                  onAdvance={() => onAdvance(order.number)}
                   pending={pendingNumber === order.number}
                   ringing={key === "NEW"}
                   current={current === order.number}
