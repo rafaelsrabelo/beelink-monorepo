@@ -449,6 +449,10 @@ export interface UiMessages {
     /** The ways to deliver, when there are several to choose among (BEELINK-186). */
     checkoutWayChoose: string
     checkoutWayOwn: string
+    /** Never "moto": Uber picks the vehicle. */
+    checkoutWayUber: string
+    /** {fee} {window} */
+    checkoutUberArrives: string
     /** {fee} {window} */
     checkoutCarrierArrives: string
     checkoutNoDeliveryHere: string
@@ -4104,6 +4108,19 @@ export interface UiMessages {
       manage: string
       sandbox: string
     }
+    uber: {
+      title: string
+      description: string
+      unavailable: string
+      disconnected: string
+      connect: string
+      connected: string
+      needsReconnect: string
+      reconnect: string
+      manage: string
+      testMode: string
+      address: string
+    }
     save: string
     saving: string
     saved: string
@@ -5131,6 +5148,46 @@ export interface UiMessages {
         notes: Record<"domain" | "reports" | "unchecked" | "consent" | "events", string>
       }
     }
+    /** The shop's own Uber Direct account, whose couriers its orders call. */
+    uberDirect: IntegrationProviderMessages & {
+      sandboxNote: string
+      /** Uber's own names for them, in every language. */
+      fields: Record<"customerId" | "clientId" | "clientSecret", string>
+      /** Where the three are at Uber, and what bee-link does with them. */
+      keysHint: string
+      showSecret: string
+      hideSecret: string
+      testMode: string
+      testModeHint: string
+      connectSubmit: string
+      connecting: string
+      needsReconnect: string
+      reconnectSubmit: string
+      /** {when} */
+      connectedSince: string
+      replaceKeys: string
+      replaceSubmit: string
+      replaceCancel: string
+      connectedNotice: string
+      /** The way from a connection just made to the switch that offers it. */
+      deliveryLink: string
+      disconnect: string
+      disconnectTitle: string
+      disconnectBody: string
+      disconnectConfirm: string
+      disconnectCancel: string
+      /** By the API's code; `UNKNOWN` for any other. */
+      errors: Record<"UBER_KEYS_INVALID" | "INTEGRATION_KEY_INVALID" | "INTEGRATION_UNREACHABLE" | "UBER_DELIVERY_ACTIVE" | "RATE_LIMITED" | "UNKNOWN", string>
+      guide: {
+        title: string
+        steps: Record<"account" | "billing" | "keys" | "paste" | "turnOn", string>
+        openLink: string
+        /** Read out after a link that opens another tab. */
+        newTab: string
+        notesTitle: string
+        notes: Record<"price" | "vehicle" | "payment" | "approval", string>
+      }
+    }
     /**
      * The shop's Google Analytics (BEELINK-302): named by its GA4 measurement ID, and by nothing else.
      * No sentence here says that anything is being sent — what the shop window sends, and when, is
@@ -5771,7 +5828,56 @@ export interface UiMessages {
       tabs: { order: string; conversation: string }
       failed: string
     }
-    courier: { title: string; own: string; ownHint: string; send: string; soon: string; noAddress: string }
+    courier: { title: string; own: string; ownHint: string; send: string; noAddress: string }
+    /** The shop's Uber Direct courier, inside the order it is called for. */
+    uber: {
+      title: string
+      hint: string
+      chosen: string
+      seePrice: string
+      seeing: string
+      /** {fee} {minutes} */
+      price: string
+      /** {fee}: Uber gave no time. */
+      priceOnly: string
+      /** {fee} */
+      call: string
+      calling: string
+      again: string
+      /** An order to be settled with the customer, which Uber's courier cannot do. */
+      collects: string
+      testMode: string
+      statuses: Record<"PENDING" | "PICKUP" | "PICKED_UP" | "DROPOFF" | "DELIVERED" | "CANCELLED" | "RETURNED", string>
+      /** {time} */
+      pickupEta: string
+      /** {time} */
+      dropoffEta: string
+      /** {fee} */
+      fee: string
+      /** {vehicle} */
+      vehicle: string
+      /** {plate} */
+      plate: string
+      /** By Uber's `vehicle_type`; one that is not here goes unsaid. */
+      vehicles: Record<"motorcycle" | "car" | "bicycle" | "scooter" | "walker", string>
+      phone: string
+      track: string
+      /** Read out after a link that opens another tab. */
+      newTab: string
+      cancel: string
+      cancelling: string
+      cancelTitle: string
+      cancelBody: string
+      cancelConfirm: string
+      cancelKeep: string
+      blockers: Record<"NOT_CONNECTED" | "NEEDS_RECONNECT" | "ORDER_NOT_ACCEPTED" | "SHOP_ADDRESS_INCOMPLETE" | "SHOP_PHONE_MISSING" | "CUSTOMER_PHONE_MISSING" | "CUSTOMER_ADDRESS_INCOMPLETE", string>
+      openIntegration: string
+      openStore: string
+      failed: string
+      retry: string
+      /** By the API's code; `UNKNOWN` for any other. */
+      errors: Record<"UBER_QUOTE_EXPIRED" | "UBER_ADDRESS_NOT_SERVED" | "UBER_ACCOUNT_BLOCKED" | "UBER_REFUSED" | "UBER_NOT_CANCELLABLE" | "UBER_NOT_AVAILABLE" | "INTEGRATION_NOT_CONNECTED" | "INTEGRATION_NEEDS_RECONNECT" | "INTEGRATION_UNREACHABLE" | "UNKNOWN", string>
+    }
     /** The message the shop's own courier is sent on WhatsApp, one line each. */
     courierMessage: {
       /** "{shop}", "{number}". */

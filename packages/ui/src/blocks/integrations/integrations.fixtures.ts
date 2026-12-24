@@ -1,5 +1,5 @@
 // Block
-import type { AsaasCardView, GoogleAnalyticsCardView, IntegrationCardView, MelhorEnvioCardView, MetaPixelCardView, PaymentSettingsFormValues, ShippingServiceView, ShippingSettingsFormValues, UpcomingIntegrationView } from "@harness-monorepo/ui/lib/integrations"
+import type { AsaasCardView, GoogleAnalyticsCardView, IntegrationCardView, MelhorEnvioCardView, MetaPixelCardView, PaymentSettingsFormValues, ShippingServiceView, ShippingSettingsFormValues, UberDirectCardView, UpcomingIntegrationView } from "@harness-monorepo/ui/lib/integrations"
 
 export const connected: MelhorEnvioCardView = {
   available: true,
@@ -100,3 +100,18 @@ export const googleAnalyticsConnected: GoogleAnalyticsCardView = { measurementId
 export const googleAnalyticsDisconnected: GoogleAnalyticsCardView = { measurementId: null, connectedAt: null, savedAt: null }
 
 export const GOOGLE_ANALYTICS_HOME = "https://analytics.google.com/"
+
+export const UBER_LOGO = "/brand/integrations/uber-icon.svg"
+export const UBER_DIRECT_HOME = "https://direct.uber.com/"
+
+export const uberDirectConnected: UberDirectCardView = { available: true, status: "CONNECTED", testMode: false, connectedAt: "2026-12-24T12:00:00.000Z", connectedOn: "24/12/2026" }
+export const uberDirectDisconnected: UberDirectCardView = { available: true, status: "DISCONNECTED", testMode: false, connectedAt: null, connectedOn: null }
+
+export const uberDirectCard: IntegrationCardView = {
+  provider: "UBER_DIRECT",
+  logoSrc: UBER_LOGO,
+  href: "/admin/lessari/integrations/uber-direct",
+  connectHref: "/admin/lessari/integrations/uber-direct",
+  connectBy: "page",
+  connection: { state: "disconnected", account: null, sandbox: false },
+}

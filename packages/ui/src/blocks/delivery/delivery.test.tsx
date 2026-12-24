@@ -13,10 +13,11 @@ import { DeliveryCarriers } from "./delivery-carriers"
 import { DeliverySettingsFailed } from "./delivery-settings-failed"
 import { DeliverySettingsForm, type DeliverySettingsFormProps } from "./delivery-settings-form"
 import { DeliverySettingsSkeleton } from "./delivery-settings-skeleton"
-import { sampleConnectedCarriers, sampleDeliveryPreviews, sampleDeliveryValues } from "./delivery.fixtures"
+import { sampleConnectedCarriers, sampleConnectedUber, sampleDeliveryPreviews, sampleDeliveryValues } from "./delivery.fixtures"
 
 const CONNECT = "/api/stores/lessari/integrations/melhor-envio/connect"
 const MANAGE = "/admin/lessari/integrations"
+const UBER = "/admin/lessari/integrations/uber-direct"
 
 function renderForm(overrides: Partial<DeliverySettingsFormProps> = {}) {
   const onChange = vi.fn()
@@ -32,6 +33,8 @@ function renderForm(overrides: Partial<DeliverySettingsFormProps> = {}) {
       carriers={sampleConnectedCarriers}
       connectHref={CONNECT}
       manageHref={MANAGE}
+      uber={sampleConnectedUber}
+      uberHref={UBER}
       {...overrides}
     />,
   )
@@ -39,10 +42,10 @@ function renderForm(overrides: Partial<DeliverySettingsFormProps> = {}) {
 }
 
 describe("DeliverySettingsForm", () => {
-  it("shows the three ways out, each a card named by its title with its own switch", async () => {
+  it("shows the four ways out, each a card named by its title with its own switch", async () => {
     const { container } = renderForm()
 
-    for (const name of ["Retirada na loja", "Entrega própria", "Transportadoras (Melhor Envio)"]) {
+    for (const name of ["Retirada na loja", "Entrega própria", "Uber", "Transportadoras (Melhor Envio)"]) {
       const card = screen.getByRole("region", { name })
       expect(within(card).getByRole("switch", { name })).toBeChecked()
     }
@@ -91,13 +94,33 @@ describe("DeliverySettingsForm", () => {
     expect(screen.getByText("O Melhor Envio ainda não está disponível nesta instalação.")).toBeInTheDocument()
   })
 
+  it("switches Uber on, and warns that test keys sell a courier who never comes", async () => {
+    const { onChange } = renderForm({ value: { ...sampleDeliveryValues, uberDirectEnabled: false }, uber: { ...sampleConnectedUber, testMode: true } })
+
+    expect(screen.getByText(/nenhum entregador de verdade é chamado/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Ver a conexão com a Uber" })).toHaveAttribute("href", UBER)
+    await userEvent.click(screen.getByRole("switch", { name: "Uber" }))
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ uberDirectEnabled: true }))
+  })
+
+  it("leads to connecting Uber, or connecting it again, and offers no switch where it is not set up", () => {
+    const { unmount } = renderForm({ uber: { ...sampleConnectedUber, status: "DISCONNECTED" } })
+    expect(screen.getByRole("link", { name: "Conectar Uber" })).toHaveAttribute("href", UBER)
+    unmount()
+    const broken = renderForm({ uber: { ...sampleConnectedUber, status: "NEEDS_RECONNECT" } })
+    expect(screen.getByRole("alert")).toHaveTextContent("A Uber parou de aceitar as chaves.")
+    broken.unmount()
+    renderForm({ uber: { available: false, status: "DISCONNECTED", testMode: false } })
+    expect(screen.getByRole("switch", { name: "Uber" })).toHaveAttribute("aria-disabled", "true")
+  })
+
   it("saves the tab, and says what came of it", async () => {
     const { onSubmit, rerender } = renderForm()
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar entrega" }))
     expect(onSubmit).toHaveBeenCalledOnce()
 
-    rerender(<DeliverySettingsForm value={sampleDeliveryValues} onChange={() => {}} onSubmit={onSubmit} pickupAddress={null} map={null} carriers={sampleConnectedCarriers} connectHref={CONNECT} manageHref={MANAGE} saved />)
+    rerender(<DeliverySettingsForm value={sampleDeliveryValues} onChange={() => {}} onSubmit={onSubmit} pickupAddress={null} map={null} carriers={sampleConnectedCarriers} connectHref={CONNECT} manageHref={MANAGE} uber={sampleConnectedUber} uberHref={UBER} saved />)
     expect(screen.getByText("Entrega salva.")).toBeInTheDocument()
   })
 

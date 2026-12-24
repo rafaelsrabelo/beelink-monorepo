@@ -1,5 +1,5 @@
 // React
-import { useId } from "react"
+import { useId, type ReactNode } from "react"
 
 // Libs
 import { BikeIcon } from "lucide-react"
@@ -14,6 +14,8 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 export interface GestorCourierProps {
   /** WhatsApp with the delivery written for the courier; null when the order has no address to send. */
   whatsappHref: string | null
+  /** The delivery apps the shop calls from here, beside its own courier. */
+  children?: ReactNode
   messages?: UiMessages
 }
 
@@ -22,7 +24,7 @@ export interface GestorCourierProps {
  * message carries where, what and what to collect, and the shopkeeper picks who in their contacts.
  * Delivery apps join here, beside it — the order is where a delivery belongs.
  */
-export function GestorCourier({ whatsappHref, messages = defaultMessages }: GestorCourierProps) {
+export function GestorCourier({ whatsappHref, children, messages = defaultMessages }: GestorCourierProps) {
   const text = messages.gestor.courier
   const id = useId()
 
@@ -47,7 +49,7 @@ export function GestorCourier({ whatsappHref, messages = defaultMessages }: Gest
           </a>
         ) : null}
       </div>
-      <p className="text-shell-muted text-sm">{text.soon}</p>
+      {children}
     </section>
   )
 }

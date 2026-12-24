@@ -28,6 +28,8 @@ export interface GestorCardView {
   /** "Pix · Pago", "Dinheiro". */
   payment: string
   paymentTone: GestorPaymentTone
+  /** "Entregador indo até a loja": where the Uber courier called for it stands; absent when none is worth saying. */
+  courier?: string | null
   /** The order opened beside the board. */
   href: string
 }

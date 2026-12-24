@@ -26,6 +26,7 @@ export interface DeliverySettingsFormValues {
   pickupEnabled: boolean
   ownDeliveryEnabled: boolean
   carriersEnabled: boolean
+  uberDirectEnabled: boolean
   bands: DeliveryBandFormRow[]
   freeAbove: string
 }
@@ -43,6 +44,14 @@ export interface DeliveryCarriersView {
   status: IntegrationStatusValue
   accountName: string | null
   sandbox: boolean
+}
+
+/** The shop's Uber Direct connection, as its card says it. */
+export interface DeliveryUberView {
+  available: boolean
+  status: IntegrationStatusValue
+  /** Connected with Uber's test keys: a customer would be sold a courier who never comes. */
+  testMode: boolean
 }
 
 /** The map beside the bands: the shop's point and how far it reaches. */

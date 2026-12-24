@@ -16,6 +16,6 @@ import type { IntegrationCardMessages, IntegrationProviderMessages, UiMessages }
 export type ProviderText = IntegrationCardMessages & Partial<IntegrationProviderMessages>
 
 export function providerTextOf(messages: UiMessages, provider: IntegrationProviderValue): ProviderText {
-  const texts: Record<IntegrationProviderValue, ProviderText> = { MELHOR_ENVIO: messages.integrations.melhorEnvio, ASAAS: messages.integrations.asaas, META_PIXEL: messages.integrations.metaPixel, GOOGLE_ANALYTICS: messages.integrations.googleAnalytics }
+  const texts: Record<IntegrationProviderValue, ProviderText> = { MELHOR_ENVIO: messages.integrations.melhorEnvio, ASAAS: messages.integrations.asaas, META_PIXEL: messages.integrations.metaPixel, GOOGLE_ANALYTICS: messages.integrations.googleAnalytics, UBER_DIRECT: messages.integrations.uberDirect }
   return texts[provider]
 }
