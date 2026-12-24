@@ -17,7 +17,7 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { AppLink } from "@/components/app-link"
 import { OpeningStatusLive } from "@/components/opening/opening-status-live"
 import { PageLockGate } from "@/components/billing/page-lock-gate"
-import { gestorConversationsHrefOf, gestorCouponsHrefOf, gestorHrefOf, gestorSettingsHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
+import { gestorConversationsHrefOf, gestorCouponsHrefOf, gestorHrefOf, gestorProductsHrefOf, gestorSettingsHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
 import { useOrders } from "@/services/orders/order-hooks"
 import { usePanelCounts } from "@/services/panel/panel-counts-hooks"
 import { useStore } from "@/services/stores/store-hooks"
@@ -38,6 +38,7 @@ export interface GestorShellProps {
 }
 
 function placeOf(pathname: string): GestorNavKey {
+  if (pathname.endsWith("/gestor/produtos")) return "products"
   if (pathname.endsWith("/gestor/cupons")) return "coupons"
   if (pathname.endsWith("/gestor/conversas")) return "conversations"
   if (pathname.endsWith("/gestor/configuracoes")) return "settings"
@@ -78,10 +79,13 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
   return (
     <GestorFrame
       shopName={store.data?.name ?? ""}
+      // The square one first: a logo is often a wide word, unreadable in the tile.
+      shopIconUrl={store.data?.faviconUrl ?? store.data?.logoUrl ?? null}
       today={today}
       status={<OpeningStatusLive slug={slug} onHours={() => router.push(gestorSettingsHrefOf(slug) as Parameters<typeof router.push>[0])} locale={locale} messages={messages} />}
       nav={[
         { key: "orders", href: gestorHrefOf(slug), count: waiting },
+        { key: "products", href: gestorProductsHrefOf(slug) },
         { key: "coupons", href: gestorCouponsHrefOf(slug) },
         { key: "conversations", href: gestorConversationsHrefOf(slug), count: counts.data?.unreadConversations ?? 0 },
         { key: "settings", href: gestorSettingsHrefOf(slug) },

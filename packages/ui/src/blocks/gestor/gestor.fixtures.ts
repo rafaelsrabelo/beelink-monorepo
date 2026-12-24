@@ -1,4 +1,5 @@
 // Block
+import type { GestorProductRow } from "./gestor-product-list"
 import type { CouponListRow } from "../promotions/coupon-list"
 import type { GestorCardView, GestorColumns, GestorNavItem } from "./gestor-types"
 
@@ -33,6 +34,7 @@ export const gestorEmptyColumns: GestorColumns = { NEW: [], PREPARING: [], ON_TH
 
 export const gestorNav: GestorNavItem[] = [
   { key: "orders", href: "/gestor", count: 2 },
+  { key: "products", href: "/gestor/produtos" },
   { key: "coupons", href: "/gestor/cupons" },
   { key: "conversations", href: "/gestor/conversas", count: 1 },
   { key: "settings", href: "/gestor/configuracoes" },
@@ -42,4 +44,10 @@ export const gestorCoupons: CouponListRow[] = [
   { id: "c1", code: "PRIMEIRA10", discount: "10%", minimum: null, period: "Sem data para acabar", uses: "3 usos", status: "ACTIVE", active: true, audience: "FIRST_PURCHASE" },
   { id: "c2", code: "FRETEGRATIS60", discount: "Frete grátis", minimum: "Pedido mínimo de R$ 60,00", period: "Até 30 de nov.", uses: "5 usos", status: "ACTIVE", active: true, audience: "EVERYONE" },
   { id: "c3", code: "KITFESTA15", discount: "R$ 15,00", minimum: null, period: "Até 31 de dez.", uses: "Nenhum uso", status: "PAUSED", active: false, audience: "EVERYONE" },
+]
+
+export const gestorProducts: readonly GestorProductRow[] = [
+  { id: "coco", name: "Dindin de coco", detail: "Dindins · R$ 7,00", imageUrl: null, active: true, soldOut: false },
+  { id: "uva", name: "Dindin de uva", detail: "Dindins · R$ 7,00", imageUrl: null, active: false, soldOut: false },
+  { id: "ninho", name: "Dindin gourmet de ninho com nutella", detail: "Gourmet · R$ 12,00", imageUrl: null, active: true, soldOut: true },
 ]
