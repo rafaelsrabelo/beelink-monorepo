@@ -78,7 +78,8 @@ export function useNewOrder(slug: string, customer: OrderCustomerOption | null, 
   const [reading, setReading] = useState<string | null>(null)
 
   const search = useDebouncedValue(productQuery.trim(), SEARCH_DEBOUNCE_MS)
-  const products = useProductPages(slug, { ...(search ? { search } : {}), pageSize: SEARCH_PAGE_SIZE })
+  // On sale alone: a product the shop switched off is one it is not selling, at the counter either.
+  const products = useProductPages(slug, { ...(search ? { search } : {}), status: "ACTIVE", pageSize: SEARCH_PAGE_SIZE })
   const detail = useProduct(slug, chosen?.id ?? "", { enabled: Boolean(chosen) })
   const save = useCreateOrder(slug)
   const deliveryTo = useDeliveryTo(slug, customer, details.fulfillment)

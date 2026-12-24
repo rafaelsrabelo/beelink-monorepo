@@ -5252,15 +5252,13 @@ export const ptBR: UiMessages = {
     sound: {
       on: "Som ligado",
       off: "Som desligado",
+      silent: "Sem som",
+      held: "A campainha está sem som.",
+      heldHint: "O navegador só libera depois de um toque: toque em qualquer lugar da tela.",
       hint: "A campainha toca a cada pedido novo, sem parar, até alguém aceitar. A tela fica acesa.",
       turnOn: "Ligar o som",
       turnOff: "Desligar o som",
       test: "Testar som",
-    },
-    start: {
-      title: "Abrir o balcão",
-      text: "Toque em Começar para ligar a campainha. Ela toca a cada pedido novo até alguém aceitar, e a tela fica acesa enquanto o gestor estiver aberto.",
-      action: "Começar",
     },
     board: {
       title: "Pedidos",

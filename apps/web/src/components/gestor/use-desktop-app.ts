@@ -26,15 +26,6 @@ export function useDesktopApp(): DesktopApp | null {
   return useSyncExternalStore(never, desktopApp, () => null)
 }
 
-/**
- * Whether the manager runs in a plain browser: false in the Windows app, and until the page is live,
- * since the server cannot know. A dialog drawn open before that and closed at once in the app never
- * finishes leaving, and stays over the whole screen.
- */
-export function usePlainBrowser(): boolean {
-  return useSyncExternalStore(never, () => desktopApp() === null, () => false)
-}
-
 export interface DesktopOrders {
   slug: string
   locale: string

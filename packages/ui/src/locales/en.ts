@@ -5251,15 +5251,13 @@ export const en: UiMessages = {
     sound: {
       on: "Sound on",
       off: "Sound off",
+      silent: "No sound",
+      held: "The bell has no sound.",
+      heldHint: "The browser allows it only after a tap: tap anywhere on the screen.",
       hint: "The bell rings for every new order, without stopping, until someone accepts it. The screen stays on.",
       turnOn: "Turn the sound on",
       turnOff: "Turn the sound off",
       test: "Test the sound",
-    },
-    start: {
-      title: "Open the counter",
-      text: "Tap Start to turn the bell on. It rings for every new order until someone accepts it, and the screen stays on while manager mode is open.",
-      action: "Start",
     },
     board: {
       title: "Orders",

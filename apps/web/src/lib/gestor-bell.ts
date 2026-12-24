@@ -1,9 +1,14 @@
 /**
  * The manager's bell (plan 2026-11-10--modo-gestor), drawn with the Web Audio API: no file to load
- * or license, and it plays the same on every device. A browser keeps a page's audio suspended until
- * the page gets a tap — `unlock` is called from one; before it, `ring` is silent, never an error.
+ * or license, and it plays the same on every device. A browser may hold a page's audio until the page
+ * gets a tap, and a phone takes it back during a call: until `unlock` gets through, `ring` is silent,
+ * never an error, and `audible` says so.
  */
 export interface GestorBell {
+  /** Whether a ring would be heard now. */
+  audible: () => boolean
+  /** Calls back whenever `audible` may have changed; returns how to stop. */
+  watch: (onChange: () => void) => () => void
   unlock: () => Promise<void>
   ring: () => void
 }
@@ -39,17 +44,24 @@ function strike(context: AudioContext, at: number, frequency: number): void {
 
 export function createGestorBell(): GestorBell {
   let context: AudioContext | null = null
+  const watchers = new Set<() => void>()
   const contextOf = (): AudioContext | null => {
     if (context) return context
     const Context = audioContextClass()
     context = Context ? new Context() : null
+    context?.addEventListener("statechange", () => watchers.forEach((onChange) => onChange()))
     return context
   }
 
   return {
+    audible: () => context?.state === "running",
+    watch: (onChange) => {
+      watchers.add(onChange)
+      return () => void watchers.delete(onChange)
+    },
     unlock: async () => {
       const audio = contextOf()
-      if (audio?.state === "suspended") await audio.resume()
+      if (audio && audio.state !== "running") await audio.resume()
     },
     ring: () => {
       const audio = contextOf()

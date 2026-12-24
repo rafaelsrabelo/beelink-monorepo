@@ -16,14 +16,17 @@ import { ptBR } from "@harness-monorepo/ui/locales/pt-BR"
 // App
 import { useNewOrder } from "./use-new-order"
 
-const mocks = vi.hoisted(() => ({ push: vi.fn(), fetchProduct: vi.fn(), pages: undefined as unknown }))
+const mocks = vi.hoisted(() => ({ push: vi.fn(), fetchProduct: vi.fn(), pages: undefined as unknown, asked: vi.fn() }))
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }))
 vi.mock("./use-delivery-to", () => ({ useDeliveryTo: () => undefined }))
 vi.mock("@/services/catalog/catalog-requests", () => ({ fetchProduct: mocks.fetchProduct }))
 vi.mock("@/services/catalog/catalog-hooks", () => ({
   catalogKeys: { products: (slug: string) => ["catalog", slug, "products"], product: (slug: string, id: string) => ["catalog", slug, "product", id] },
-  useProductPages: () => ({ data: mocks.pages, hasNextPage: false, isFetching: false, error: null }),
+  useProductPages: (slug: string, query: unknown) => {
+    mocks.asked(slug, query)
+    return { data: mocks.pages, hasNextPage: false, isFetching: false, error: null }
+  },
   useProduct: () => ({ data: undefined, error: null }),
 }))
 
@@ -189,6 +192,11 @@ describe("useNewOrder, picking from the catalogue", () => {
     mocks.pages = { pages: [{ products: [row("p1"), row("k", true)] }, { products: [row("p1"), row("p2")] }] }
     expect(mounted().result.current.picker.products.map((product) => product.id)).toEqual(["p1", "p2"])
     mocks.pages = undefined
+  })
+
+  it("asks for the products on sale alone: one switched off is not sold at the counter either", () => {
+    mounted()
+    expect(mocks.asked).toHaveBeenLastCalledWith("loja", expect.objectContaining({ status: "ACTIVE" }))
   })
 
   it("adds both of two products pressed in a row, with the list still there, and counts them", async () => {

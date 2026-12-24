@@ -12,7 +12,6 @@ import { GestorAppDownload } from "./gestor-app-download"
 import { GestorFrame, initialsOf } from "./gestor-frame"
 import { GestorProductList } from "./gestor-product-list"
 import { GestorSettingsCard } from "./gestor-settings-card"
-import { GestorStart } from "./gestor-start"
 import { gestorColumns, gestorCoupons, gestorEmptyColumns, gestorNav, gestorProducts } from "./gestor.fixtures"
 
 const noop = () => undefined
@@ -35,6 +34,26 @@ describe("the manager's frame", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Desligar o som" }))
     expect(onSoundChange).toHaveBeenCalledWith(false)
     await expectNoA11yViolations(container)
+  })
+
+  it("says the browser holds the bell, until it does not, and says nothing of a bell turned off", async () => {
+    const frame = (soundOn: boolean, soundHeld: boolean) => (
+      <GestorFrame shopName="Dindin da Leia" today="hoje" nav={gestorNav} current="orders" backHref="/admin/leia" soundOn={soundOn} soundHeld={soundHeld} onSoundChange={noop} onTestSound={noop}>
+        quadro
+      </GestorFrame>
+    )
+    const { container, rerender } = render(frame(true, true))
+    expect(screen.getByRole("alert")).toHaveTextContent("A campainha está sem som.")
+    expect(screen.getByRole("button", { name: "Sem som" })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    rerender(frame(true, false))
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement()
+    expect(screen.getByRole("button", { name: "Som ligado" })).toBeInTheDocument()
+
+    rerender(frame(false, true))
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement()
+    expect(screen.getByRole("button", { name: "Som desligado" })).toBeInTheDocument()
   })
 
   it("draws the shop's icon in place of its initials, where it has one", () => {
@@ -161,13 +180,6 @@ describe("the rest of the manager", () => {
     rerender(<GestorCourier whatsappHref={null} />)
     expect(screen.queryByRole("link")).toBeNull()
     expect(screen.getByText("Este pedido não tem endereço de entrega.")).toBeInTheDocument()
-  })
-
-  it("opens with the tap the bell needs", async () => {
-    const onStart = vi.fn()
-    render(<GestorStart open onStart={onStart} />)
-    await userEvent.click(screen.getByRole("button", { name: "Começar" }))
-    expect(onStart).toHaveBeenCalled()
   })
 })
 

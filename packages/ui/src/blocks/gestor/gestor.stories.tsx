@@ -12,7 +12,6 @@ import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
 import { GestorFrame } from "./gestor-frame"
-import { GestorStart } from "./gestor-start"
 import { gestorColumns, gestorCoupons, gestorEmptyColumns, gestorNav } from "./gestor.fixtures"
 
 const noop = () => undefined
@@ -61,7 +60,13 @@ export const BaixarApp: Story = {
   ),
 }
 
-export const Comecar: Story = { render: () => <GestorStart open onStart={noop} /> }
+export const SomPreso: Story = {
+  render: (args) => (
+    <GestorFrame shopName="Dindin da Leia" today="quinta-feira, 24 de dezembro" nav={gestorNav} current="orders" backHref="#" soundOn soundHeld onSoundChange={noop} onTestSound={noop}>
+      <GestorBoard {...args} />
+    </GestorFrame>
+  ),
+}
 
 export const Configuracoes: Story = {
   render: () => (

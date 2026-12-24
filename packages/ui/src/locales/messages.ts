@@ -5820,9 +5820,8 @@ export interface UiMessages {
       acceptedTitle: string
       openOrder: string
     }
-    sound: { on: string; off: string; hint: string; turnOn: string; turnOff: string; test: string }
-    /** The tap a browser asks before it plays a sound, which is also what keeps the screen on. */
-    start: { title: string; text: string; action: string }
+    /** `silent`, `held` and `heldHint`: the bell is on, and the browser keeps it quiet until a tap. */
+    sound: { on: string; off: string; silent: string; held: string; heldHint: string; hint: string; turnOn: string; turnOff: string; test: string }
     board: {
       title: string
       search: string
