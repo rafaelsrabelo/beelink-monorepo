@@ -1,4 +1,5 @@
 // Block
+import type { GestorProductRow } from "./gestor-product-list"
 import type { CouponListRow } from "../promotions/coupon-list"
 import type { GestorCardView, GestorColumns, GestorNavItem } from "./gestor-types"
 import type { GestorUberDeliveryView } from "./gestor-uber-types"
@@ -34,6 +35,7 @@ export const gestorEmptyColumns: GestorColumns = { NEW: [], PREPARING: [], ON_TH
 
 export const gestorNav: GestorNavItem[] = [
   { key: "orders", href: "/gestor", count: 2 },
+  { key: "products", href: "/gestor/produtos" },
   { key: "coupons", href: "/gestor/cupons" },
   { key: "conversations", href: "/gestor/conversas", count: 1 },
   { key: "settings", href: "/gestor/configuracoes" },
@@ -55,3 +57,9 @@ export const gestorUberDelivery: GestorUberDeliveryView = {
   trackingHref: "https://delivery.uber.com/orders/1",
   testMode: false,
 }
+
+export const gestorProducts: readonly GestorProductRow[] = [
+  { id: "coco", name: "Dindin de coco", detail: "Dindins · R$ 7,00", imageUrl: null, active: true, soldOut: false },
+  { id: "uva", name: "Dindin de uva", detail: "Dindins · R$ 7,00", imageUrl: null, active: false, soldOut: false },
+  { id: "ninho", name: "Dindin gourmet de ninho com nutella", detail: "Gourmet · R$ 12,00", imageUrl: null, active: true, soldOut: true },
+]

@@ -5768,7 +5768,26 @@ export interface UiMessages {
     /** The way in, from the panel. */
     open: string
     navLabel: string
-    nav: { orders: string; coupons: string; conversations: string; settings: string }
+    nav: { orders: string; coupons: string; conversations: string; settings: string; products: string }
+    products: {
+      title: string
+      intro: string
+      search: string
+      filterLabel: string
+      filters: { all: string; on: string; off: string }
+      /** Beside each product's switch. */
+      on: string
+      off: string
+      soldOut: string
+      /** "{name}": the switch's name. */
+      switchLabel: string
+      empty: string
+      noResults: string
+      showMore: string
+      edit: string
+      failed: string
+      retry: string
+    }
     settings: {
       title: string
       description: string
