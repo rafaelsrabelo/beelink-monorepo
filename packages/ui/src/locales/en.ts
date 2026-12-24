@@ -5113,6 +5113,7 @@ export const en: UiMessages = {
     open: "Open manager mode",
     navLabel: "Manager mode",
     nav: { orders: "Orders", coupons: "Coupons", conversations: "Conversations", settings: "Settings", products: "Products" },
+    sale: { title: "Register a sale", intro: "A sale made at the counter, by phone or on WhatsApp. If you close it, what you typed stays here.", close: "Close" },
     products: {
       title: "Products",
       intro: "Ran out? Switch it off. The product leaves the shop at once and comes back when you switch it on again.",
@@ -5176,7 +5177,7 @@ export const en: UiMessages = {
       itemsMany: "{count} items",
       failed: "The orders could not be read.",
       retry: "Try again",
-      newSale: "Register a counter sale",
+      newSale: "Register a sale",
       allOrders: "See every order",
       refuseTitle: "Refuse order #{number}?",
       refuseText: "The order is cancelled and the customer is told.",

@@ -23,6 +23,15 @@ vi.mock("@/services/orders/order-hooks", () => ({
   useOrders: mocks.orders,
   useMoveOrder: () => ({ mutate: mocks.move, isPending: false, error: null, variables: undefined }),
 }))
+vi.mock("./gestor-sale-sheet", () => ({
+  GestorSaleSheet: ({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: (order: { number: number }) => void }) => (
+    <div data-testid="venda" data-open={open}>
+      <input aria-label="digitado" />
+      <button onClick={onClose}>fechar venda</button>
+      <button onClick={() => onSaved({ number: 40 })}>registrar</button>
+    </div>
+  ),
+}))
 vi.mock("./gestor-order-sheet", () => ({ GestorOrderSheet: ({ number, tab }: { number: number; tab: string }) => <p>pedido aberto {number} {tab}</p> }))
 
 const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "PICKUP", totalCents: 2100, deliveryFeeCents: 0, itemsCount: 3, strays: 0, autoAccepted: false, lines: [{ quantity: 3, productName: "Dindin de coco", variantLabel: null }], placedAt: "2026-11-10T17:00:00.000Z" } satisfies Partial<OrderSummary>
@@ -76,5 +85,31 @@ describe("GestorBoardScreen", () => {
     mocks.orders.mockReturnValue({ data: undefined, error: null, isPending: true })
     renderScreen()
     expect(screen.queryByRole("heading", { name: "Pedidos" })).toBeNull()
+  })
+
+  it("registers a sale beside the board, keeping what was typed while it is closed, and opens the order it wrote", async () => {
+    const { rerender } = renderScreen()
+    const again = () => rerender(<GestorBoardScreen slug="leia" locale="pt-BR" messages={ui} web={web} />)
+    expect(screen.getByRole("link", { name: "Registrar venda" })).toHaveAttribute("href", "/admin/leia/gestor?venda=nova")
+    expect(screen.queryByTestId("venda")).toBeNull()
+
+    mocks.search = new URLSearchParams("venda=nova")
+    again()
+    await userEvent.type(screen.getByRole("textbox", { name: "digitado" }), "Bia")
+    await userEvent.click(screen.getByRole("button", { name: "fechar venda" }))
+    expect(mocks.replace).toHaveBeenCalledWith("/admin/leia/gestor")
+    mocks.search = new URLSearchParams()
+    again()
+    expect(screen.getByTestId("venda")).toHaveAttribute("data-open", "false")
+    expect(screen.getByRole("textbox", { name: "digitado" })).toHaveValue("Bia")
+
+    mocks.search = new URLSearchParams("venda=nova")
+    again()
+    await userEvent.click(screen.getByRole("button", { name: "registrar" }))
+    expect(mocks.replace).toHaveBeenLastCalledWith("/admin/leia/gestor?pedido=40")
+    mocks.search = new URLSearchParams("pedido=40")
+    again()
+    expect(screen.getByTestId("venda")).toHaveAttribute("data-open", "false")
+    expect(screen.getByRole("textbox", { name: "digitado" })).toHaveValue("")
   })
 })

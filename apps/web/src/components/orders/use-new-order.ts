@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 
 // Types
+import type { Order, OrderFulfillment } from "@harness-monorepo/contracts"
 import type { OrderCustomerOption, OrderDetailsIssues, OrderDetailsValues, OrderFormLine, OrderProductOption, OrderVariantOption } from "@harness-monorepo/ui/lib/order-form"
 import { format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
@@ -39,8 +40,15 @@ function localDay(date: Date): string {
 }
 const noSubscription = () => () => {}
 
+export interface NewOrderOptions {
+  /** What follows the save; absent opens the order's own page. */
+  onSaved?: (order: Order) => void
+  /** How the sale starts out leaving: a delivery, unless the place it is opened from says otherwise. */
+  fulfillment?: OrderFulfillment
+}
+
 /** The products, lines, details and totals of the order being written, and the save that sends it. */
-export function useNewOrder(slug: string, customer: OrderCustomerOption | null, messages: UiMessages, affiliateId = "") {
+export function useNewOrder(slug: string, customer: OrderCustomerOption | null, messages: UiMessages, affiliateId = "", { onSaved, fulfillment = "DELIVERY" }: NewOrderOptions = {}) {
   const text = messages.orders.form
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -50,7 +58,7 @@ export function useNewOrder(slug: string, customer: OrderCustomerOption | null, 
   const [chosen, setChosen] = useState<OrderProductOption | null>(null)
   const [lines, setLines] = useState<OrderFormLine[]>([])
   const [details, setDetails] = useState<OrderDetailsValues>({
-    fulfillment: "DELIVERY",
+    fulfillment,
     deliveryFee: "",
     paymentMethod: null,
     discount: "",
@@ -151,7 +159,7 @@ export function useNewOrder(slug: string, customer: OrderCustomerOption | null, 
     // The amounts typed, never the API's price of them: the order is priced again as it is written.
     const payload = orderPayloadOf({ customerId: customer.id, lines, details: { ...details, placedOn }, paymentMethod: details.paymentMethod, totals: own, cashbackCents: spending ? (quoted?.cashbackUse?.appliedCents ?? 0) : 0, today, affiliateId })
     save.mutate(payload, {
-      onSuccess: (order) => router.push(`/admin/${slug}/orders/${order.number}` as Parameters<typeof router.push>[0]),
+      onSuccess: (order) => (onSaved ? onSaved(order) : router.push(`/admin/${slug}/orders/${order.number}` as Parameters<typeof router.push>[0])),
       // The stock moved since the products were read: each short line learns how many are left, and says so.
       onError: (error) => {
         const left = new Map(shortagesOf(error).map((shortage) => [shortage.variantId, shortage.available]))
