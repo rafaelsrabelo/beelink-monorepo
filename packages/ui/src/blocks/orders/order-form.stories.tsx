@@ -51,7 +51,7 @@ function NewOrder({ initialLines }: { initialLines: OrderFormLine[] }) {
           onAdd={(variant) =>
             setLines([
               ...lines,
-              { variantId: variant.id, productName: chosen?.name ?? "", variantLabel: variant.label, unitPriceCents: variant.priceCents, quantity: 1, available: variant.available },
+              { productId: "p1", variantId: variant.id, productName: chosen?.name ?? "", variantLabel: variant.label, unitPriceCents: variant.priceCents, quantity: 1, available: variant.available },
             ])
           }
           money={money}

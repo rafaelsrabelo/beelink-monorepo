@@ -20,7 +20,7 @@ import { ORDER_QUANTITY_MAX, orderTotalsOf, overStock } from "@harness-monorepo/
 
 // App
 import { useDebouncedValue } from "@/services/addresses/use-debounced-value"
-import { catalogKeys, useProduct, useProducts } from "@/services/catalog/catalog-hooks"
+import { catalogKeys, useProduct, useProductPages } from "@/services/catalog/catalog-hooks"
 import { fetchProduct } from "@/services/catalog/catalog-requests"
 import { customerKeys } from "@/services/customers/customer-hooks"
 import { orderKeys, useCreateOrder, useOrderQuote } from "@/services/orders/order-hooks"
@@ -29,7 +29,7 @@ import { cashbackOfferOf, moneyOf, orderPayloadOf, productOptionOf, saleOf, show
 import { useDeliveryTo } from "./use-delivery-to"
 
 const SEARCH_DEBOUNCE_MS = 300
-const SEARCH_PAGE_SIZE = 8
+const SEARCH_PAGE_SIZE = 30
 /** A fee or a discount is typed a digit at a time: the sale is priced once the typing rests. */
 const QUOTE_DEBOUNCE_MS = 400
 
@@ -73,11 +73,12 @@ export function useNewOrder(slug: string, customer: OrderCustomerOption | null, 
   const spending = customer !== null && spendingOf === customer.id
   /** What changed on the order, for a screen reader: an added line happens away from the focus. */
   const [announcement, setAnnouncement] = useState("")
-  /** The product being read; an answer for one the shopkeeper already left behind is ignored. */
+  /** The last product pressed: only its combinations open, however late another's answer comes. */
   const choosing = useRef<string | null>(null)
+  const [reading, setReading] = useState<string | null>(null)
 
   const search = useDebouncedValue(productQuery.trim(), SEARCH_DEBOUNCE_MS)
-  const products = useProducts(slug, { ...(search ? { search } : {}), pageSize: SEARCH_PAGE_SIZE })
+  const products = useProductPages(slug, { ...(search ? { search } : {}), pageSize: SEARCH_PAGE_SIZE })
   const detail = useProduct(slug, chosen?.id ?? "", { enabled: Boolean(chosen) })
   const save = useCreateOrder(slug)
   const deliveryTo = useDeliveryTo(slug, customer, details.fulfillment)
@@ -91,27 +92,33 @@ export function useNewOrder(slug: string, customer: OrderCustomerOption | null, 
         ? current.map((line) => (line.variantId === variant.id ? { ...line, quantity: Math.min(line.quantity + 1, ORDER_QUANTITY_MAX) } : line))
         : [
             ...current,
-            { variantId: variant.id, productName: product.name, variantLabel: variant.label, unitPriceCents: variant.priceCents, quantity: 1, available: variant.available },
+            { productId: product.id, variantId: variant.id, productName: product.name, variantLabel: variant.label, unitPriceCents: variant.priceCents, quantity: 1, available: variant.available },
           ],
     )
   }
 
-  /** A product with no options has one thing to add; it goes straight onto the order. */
+  /**
+   * A product with no options has one thing to add: it goes straight onto the order and the list
+   * stays, for the next one. Two pressed in a row are both added.
+   */
   async function choose(product: OrderProductOption) {
     choosing.current = product.id
-    setChosen(product)
+    setReading(product.id)
     // Read fresh: the price on the line is the one the API is about to charge, not a cached one.
     const read = await queryClient
       .fetchQuery({ queryKey: catalogKeys.product(slug, product.id), queryFn: () => fetchProduct(slug, product.id), staleTime: 0, retry: false })
       .catch(() => null)
-    if (choosing.current !== product.id) return
+    const last = choosing.current === product.id
+    if (last) setReading(null)
     const variants = read ? variantOptionsOf(read) : []
-    if (read && read.options.length === 0 && variants.length === 1) {
-      add(product, variants[0]!)
-      choosing.current = null
-      setChosen(null)
-    }
+    if (read && read.options.length === 0 && variants.length === 1) add(product, variants[0]!)
+    else if (last) setChosen(product)
   }
+
+  // By id: a product written between two pages can come on both.
+  const catalogue = new Map((products.data?.pages ?? []).flatMap((page) => page.products).map((product) => [product.id, product]))
+  const inOrder: Record<string, number> = {}
+  for (const line of lines) inOrder[line.productId] = (inOrder[line.productId] ?? 0) + line.quantity
 
   const placedOn = details.placedOn || today
   const feeCents = details.fulfillment === "DELIVERY" ? moneyOf(details.deliveryFee) : 0
@@ -180,8 +187,11 @@ export function useNewOrder(slug: string, customer: OrderCustomerOption | null, 
       query: productQuery,
       onQueryChange: setProductQuery,
       // A kit is put together on its page (plan 2026-11-10--kits-monte-seu-kit): a sale registered here takes none yet.
-      products: (products.data?.products ?? []).filter((product) => !product.kit).map(productOptionOf),
-      searching: search !== productQuery.trim() || products.isFetching,
+      products: [...catalogue.values()].filter((product) => !product.kit).map(productOptionOf),
+      searching: search !== productQuery.trim() || (products.isFetching && !products.isFetchingNextPage),
+      more: products.hasNextPage && !products.isPlaceholderData ? { onMore: () => void products.fetchNextPage(), loading: products.isFetchingNextPage, failed: products.isFetchNextPageError } : null,
+      reading,
+      inOrder,
       onChoose: (product: OrderProductOption) => void choose(product),
       chosen: chosen ? { product: chosen, variants: detail.data ? variantOptionsOf(detail.data) : null } : null,
       onBack: () => {

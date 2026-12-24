@@ -1891,6 +1891,8 @@ export const en: UiMessages = {
       productSearchLabel: "Search products",
       productSearchPlaceholder: "Name or code",
       productNone: "No product matches.",
+      productsMore: "Show more products",
+      productInOrder: "{count} in the order",
       productBack: "Other products",
       productChoose: "Choose {name}",
       variantAdd: "Add {name}",

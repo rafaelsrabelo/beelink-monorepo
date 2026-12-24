@@ -58,6 +58,8 @@ export interface OrderVariantOption {
 
 /** A line on the order being written. The price is shown, never sent: the API prices the variant. */
 export interface OrderFormLine {
+  /** The product the combination is of: what the catalogue list counts by. */
+  productId: string
   variantId: string
   productName: string
   variantLabel: string | null

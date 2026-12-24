@@ -2291,6 +2291,8 @@ export interface UiMessages {
       productSearchLabel: string
       productSearchPlaceholder: string
       productNone: string
+      productsMore: string
+      productInOrder: string
       productBack: string
       productChoose: string
       variantAdd: string

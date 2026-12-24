@@ -10,7 +10,7 @@ import { canonicalPhoneOf, cashbackOfferOf, moneyOf, orderPayloadOf, saleOf, sho
 
 const details: OrderDetailsValues = { fulfillment: "DELIVERY", deliveryFee: "10", paymentMethod: "PIX", discount: "", note: "  ", placedOn: "" }
 const totals = { subtotalCents: 5000, deliveryFeeCents: 1000, discountCents: 0, totalCents: 6000 }
-const lines = [{ variantId: "v1", productName: "Whey", variantLabel: null, unitPriceCents: 5000, quantity: 1, available: null }]
+const lines = [{ productId: "p1", variantId: "v1", productName: "Whey", variantLabel: null, unitPriceCents: 5000, quantity: 1, available: null }]
 
 describe("variantOptionsOf", () => {
   it("labels each combination the shop sells as the API photographs it, and marks the one with none left", () => {

@@ -1,7 +1,7 @@
 "use client"
 
 // Libs
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query"
 
 // Types
@@ -51,6 +51,8 @@ export const catalogKeys = {
    */
   productList: (slug: string, query: ProductListQuery) =>
     [...catalogKeys.products(slug), "list", query] as const,
+  /** The same filter read on, page after page: another shape than one page, so another key. */
+  productPages: (slug: string, query: ProductListQuery) => [...catalogKeys.products(slug), "pages", query] as const,
   /** Every product of the shop, unpaged. Nested too, so the same writes reach it. */
   wholeProductList: (slug: string) => [...catalogKeys.products(slug), "whole"] as const,
   product: (slug: string, productId: string) =>
@@ -121,6 +123,20 @@ export function useProducts(
     queryFn: () => fetchProducts(slug, query),
     enabled: slug !== "",
     placeholderData: (previous) => previous,
+  })
+}
+
+/** The shop's products read on as a list is scrolled, for a picker that must reach all of them. */
+export function useProductPages(slug: string, query: Omit<ProductListQuery, "page"> = {}) {
+  return useInfiniteQuery({
+    queryKey: catalogKeys.productPages(slug, query),
+    queryFn: ({ pageParam }) => fetchProducts(slug, { ...query, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.products.length > 0 && last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    enabled: slug !== "",
+    placeholderData: keepPreviousData,
+    // Every page read would be asked again on a focus, one after the other, under whoever is picking.
+    refetchOnWindowFocus: false,
   })
 }
 

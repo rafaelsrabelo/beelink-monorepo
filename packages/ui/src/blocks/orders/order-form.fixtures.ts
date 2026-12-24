@@ -18,8 +18,8 @@ export const variants: OrderVariantOption[] = [
 ]
 
 export const lines: OrderFormLine[] = [
-  { variantId: "v1", productName: "Whey Protein", variantLabel: "Sabor: Baunilha · Peso: 900 g", unitPriceCents: 12990, quantity: 2, available: 12 },
-  { variantId: "v3", productName: "Coqueteleira", variantLabel: null, unitPriceCents: 2490, quantity: 1, available: 0 },
+  { productId: "p1", variantId: "v1", productName: "Whey Protein", variantLabel: "Sabor: Baunilha · Peso: 900 g", unitPriceCents: 12990, quantity: 2, available: 12 },
+  { productId: "p2", variantId: "v3", productName: "Coqueteleira", variantLabel: null, unitPriceCents: 2490, quantity: 1, available: 0 },
 ]
 
 export const money = (cents: number) => formatCents(cents, "pt-BR", "BRL")
