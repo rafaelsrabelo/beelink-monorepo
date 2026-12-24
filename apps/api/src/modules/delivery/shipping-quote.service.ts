@@ -7,6 +7,7 @@ import type { ShippingDestination, ShippingOption, ShippingQuote, ShippingQuoteP
 // App
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { CarrierQuotes, type CarrierCartItem, type CarrierQuoteRead } from '../integrations/melhor-envio/carrier-quote.service.js';
+import { UberCheckoutQuotes, type UberQuoteRead } from '../integrations/uber-direct/uber-checkout-quotes.service.js';
 import { readOrderLines, type OrderLine } from '../orders/order-lines.js';
 import { priceOrder, type PricedOrder } from '../orders/order-pricing.js';
 import { StoresService } from '../stores/stores.service.js';
@@ -46,12 +47,13 @@ export function pricedCartOf(lines: readonly OrderLine[], priced: Pick<PricedOrd
 }
 
 const NO_CARRIERS: CarrierQuoteRead = { verdict: { status: 'OFF' }, options: [] };
+const NO_UBER: UberQuoteRead = { verdict: { status: 'OFF' }, option: null };
 
 /**
  * What a shop offers to get a cart to an address (BEELINK-176), at its two doors: the shop window's —
  * the checkout and the product page — and the panel's, which registers sales of drafts too. The
  * products are priced here, never taken from the page; the address is placed on the map only when a
- * band needs the distance; and the carriers (BEELINK-185) are asked at the same time, only of a shop
+ * band needs the distance, or Uber the point; and the carriers (BEELINK-185) are asked at the same time, only of a shop
  * that switched them on.
  */
 @Injectable()
@@ -62,6 +64,7 @@ export class ShippingQuotes {
     private readonly delivery: DeliveryService,
     private readonly geocoder: DestinationGeocoder,
     private readonly carriers: CarrierQuotes,
+    private readonly uber: UberCheckoutQuotes,
   ) {}
 
   async forShopWindow(storeSlug: string, payload: ShippingQuotePayload): Promise<ShippingQuote> {
@@ -82,14 +85,17 @@ export class ShippingQuotes {
     const destination = destinationOf(to);
     const measured = rules.ownDeliveryEnabled && rules.bands.length > 0 && shop !== null;
 
-    const [point, carriers] = await Promise.all([
-      measured ? this.geocoder.locate(destination) : null,
+    // One place on the map for both that read it, and Uber waits on it alone.
+    const placed = measured || rules.uberDirectEnabled ? this.geocoder.locate(destination) : Promise.resolve(null);
+    const [point, uber, carriers] = await Promise.all([
+      placed,
+      rules.uberDirectEnabled ? placed.then((at) => this.uber.forAddress(storeId, destination, at)) : NO_UBER,
       rules.carriersEnabled ? this.carriers.forCart(storeId, destination.zipCode, cart.items) : NO_CARRIERS,
     ]);
 
     const own = ownDeliveryOf(rules, shop, point, cart.productsCents);
-    const options = [own.option, ...carriers.options, pickupOf(rules)].filter((option): option is ShippingOption => option !== null);
-    return { options, ownDelivery: own.verdict, carriers: carriers.verdict, productsCents: cart.productsCents };
+    const options = [own.option, uber.option, ...carriers.options, pickupOf(rules)].filter((option): option is ShippingOption => option !== null);
+    return { options, ownDelivery: own.verdict, carriers: carriers.verdict, uberDirect: uber.verdict, productsCents: cart.productsCents };
   }
 
   private async shopPoint(storeId: string): Promise<GeoPoint | null> {

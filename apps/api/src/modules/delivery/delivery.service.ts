@@ -25,6 +25,7 @@ function settingsOf(row: StoredSettings | null): DeliverySettings {
     radiusMeters: radiusOf(bands),
     freeAboveCents: row.freeAboveCents,
     carriersEnabled: row.carriersEnabled,
+    uberDirectEnabled: row.uberDirectEnabled,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -62,6 +63,7 @@ export class DeliveryService {
       ownDeliveryEnabled: payload.ownDeliveryEnabled,
       freeAboveCents: payload.freeAboveCents,
       carriersEnabled: payload.carriersEnabled,
+      ...(payload.uberDirectEnabled === undefined ? {} : { uberDirectEnabled: payload.uberDirectEnabled }),
     };
     const bands = payload.bands.map(({ upToMeters, feeCents, windowFromMinutes, windowToMinutes }) => ({ upToMeters, feeCents, windowFromMinutes, windowToMinutes }));
 

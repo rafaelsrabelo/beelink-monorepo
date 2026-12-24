@@ -169,6 +169,8 @@ model Order {
   delivery OrderDelivery?
   /// Its shipping label, once the shopkeeper buys one (BEELINK-187).
   label    OrderLabel?
+  /// The Uber courier last called for it.
+  uberDelivery UberDelivery?
   /// The customer's conversation with the shop about it, once they wrote (BEELINK-160).
   conversation OrderConversation?
   /// The e-mails its moves owe the customer (BEELINK-151).

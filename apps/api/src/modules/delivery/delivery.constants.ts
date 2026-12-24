@@ -13,6 +13,7 @@ export const DELIVERY_DEFAULTS = {
   radiusMeters: null,
   freeAboveCents: null,
   carriersEnabled: false,
+  uberDirectEnabled: false,
   updatedAt: null,
 } as const satisfies DeliverySettings;
 

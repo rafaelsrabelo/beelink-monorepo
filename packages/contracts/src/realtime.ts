@@ -23,6 +23,8 @@ export type RealtimeEvent =
    * the panel tells its shop — a card's `CONFIRMED` turning `RECEIVED` a month later is not news.
    */
   | { type: "order.payment"; orderNumber: number; status: OrderPaymentStatus; stray: StrayPaymentReason | null; approved: boolean }
+  /** The Uber courier of an order moved, was called or was cancelled: the shop's alone to hear. */
+  | { type: "order.courier"; orderNumber: number }
   | { type: "conversation.message"; orderNumber: number; author: ConversationAuthor }
   | { type: "conversation.read"; orderNumber: number; reader: ConversationAuthor }
   | { type: "conversation.closed"; orderNumber: number };

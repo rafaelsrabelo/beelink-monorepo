@@ -8,6 +8,7 @@ import type { OrderCancellationRefund, OrderPayment, OrderPaymentBrief, OrderPay
 import type { CouponKind } from "./promotion.js";
 import type { CarriersVerdict, OwnDeliveryVerdict, ShippingWindow } from "./shipping.js";
 import type { PaymentMethod } from "./store.js";
+import type { UberDeliveryStatus } from "./uber-direct.js";
 
 /** Where an order stands. `CANCELLED` is final; the others move back and forth at the shopkeeper's word. */
 export type OrderStatus = "RECEIVED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
@@ -224,6 +225,8 @@ export interface OrderSummary {
   lines: OrderSummaryLine[];
   /** The shop's own setting accepted it, with nobody pressing anything: what the manager's bell still has to tell of. */
   autoAccepted: boolean;
+  /** Where the Uber courier last called for it stands; null, or absent, when none was called. */
+  uberStatus?: UberDeliveryStatus | null;
   placedAt: string;
 }
 
@@ -338,7 +341,7 @@ export interface UpdateOrderStatusPayload {
  * The way a delivery goes by, among the shipping quote's (BEELINK-186): the shop's own delivery, or
  * one of the carriers' services, by Melhor Envio's id for it.
  */
-export type OrderShippingChoice = { kind: "OWN_DELIVERY" } | { kind: "CARRIER"; serviceId: number };
+export type OrderShippingChoice = { kind: "OWN_DELIVERY" } | { kind: "CARRIER"; serviceId: number } | { kind: "UBER_DIRECT" };
 
 /**
  * The campaign the buyer arrived by at this shop, as its order records it (BEELINK-275). Read by the

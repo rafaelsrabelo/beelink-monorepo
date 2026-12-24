@@ -1,0 +1,44 @@
+/// Where a call stands at Uber Direct. The last three are its ends.
+enum UberDeliveryStatus {
+  PENDING
+  PICKUP
+  PICKED_UP
+  DROPOFF
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+/// The Uber courier last called for an order, at the shop's own account. One row an order: calling
+/// again after a call ended writes over it, and `attempt` keeps the two apart at Uber.
+model UberDelivery {
+  orderId String @id @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  storeId String @db.Uuid
+
+  /// Uber's id for the delivery: `del_…`.
+  providerId String             @unique @db.VarChar(100)
+  attempt    Int                @default(1)
+  status     UberDeliveryStatus
+  /// What Uber charges the shop.
+  feeCents    Int
+  trackingUrl String? @db.VarChar(500)
+  testMode    Boolean @default(false)
+  /// The customer chose and paid for Uber at checkout: read from the delivery record before the first call writes on it.
+  chosenAtCheckout Boolean @default(false)
+
+  courierName    String? @db.VarChar(120)
+  courierPhone   String? @db.VarChar(40)
+  courierVehicle String? @db.VarChar(40)
+  courierPlate   String? @db.VarChar(20)
+  pickupEta      DateTime?
+  dropoffEta     DateTime?
+
+  requestedAt DateTime @default(now())
+  /// When Uber was last asked about it: the routine asks the longest unasked first.
+  checkedAt   DateTime @default(now())
+
+  @@index([status, checkedAt])
+  @@index([storeId, status])
+  @@map("uber_deliveries")
+}

@@ -6,6 +6,8 @@ enum IntegrationProvider {
   META_PIXEL
   /// The shop's Google Analytics (BEELINK-301): its measurement ID in `measurementId`, public, and nothing sealed.
   GOOGLE_ANALYTICS
+  /// The shop's Uber Direct account: its three keys, sealed.
+  UBER_DIRECT
 }
 
 /// Where a connection stands. A shop with no row is disconnected.
@@ -111,6 +113,9 @@ model StoreIntegration {
   /// account read as not approved stops being charged.
   accountApproval          IntegrationAccountApproval?
   accountApprovalCheckedAt DateTime?
+
+  /// The keys are of the party's test mode (Uber Direct): what it does is simulated.
+  testMode Boolean @default(false)
 
   connectedAt DateTime @default(now())
   updatedAt   DateTime @updatedAt

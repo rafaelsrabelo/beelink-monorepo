@@ -20,6 +20,7 @@ const rules: DeliverySettings = {
   radiusMeters: 8000,
   freeAboveCents: 15000,
   carriersEnabled: false,
+  uberDirectEnabled: false,
   updatedAt: null,
 };
 

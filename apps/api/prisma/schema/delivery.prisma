@@ -9,6 +9,8 @@ model DeliverySettings {
   /// The products' subtotal from which the shop's own delivery is free; null never is.
   freeAboveCents     Int?
   carriersEnabled    Boolean
+  /// Uber offered at checkout, through the shop's own Uber Direct account.
+  uberDirectEnabled  Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
