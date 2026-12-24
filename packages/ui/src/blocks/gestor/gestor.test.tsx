@@ -8,6 +8,7 @@ import { expectNoA11yViolations } from "../../test/a11y"
 import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
+import { GestorAppDownload } from "./gestor-app-download"
 import { GestorFrame, initialsOf } from "./gestor-frame"
 import { GestorSettingsCard } from "./gestor-settings-card"
 import { GestorStart } from "./gestor-start"
@@ -36,6 +37,24 @@ describe("the manager's frame", () => {
   it("takes two words of a name for its tile, never a 'da'", () => {
     expect(initialsOf("Dindin da Leia")).toBe("DL")
     expect(initialsOf("Mutante")).toBe("MU")
+  })
+})
+
+describe("the Windows app", () => {
+  it("is offered by the frame, and downloaded from its page with Windows' warning told", async () => {
+    const frame = (appHref: string | null) => (
+      <GestorFrame shopName="Dindin da Leia" today="quinta-feira" nav={gestorNav} current={null} backHref="/admin/leia" appHref={appHref} soundOn onSoundChange={noop} onTestSound={noop}>
+        <GestorAppDownload downloadHref="/api/desktop/download" />
+      </GestorFrame>
+    )
+    const { container, rerender } = render(frame("/admin/leia/gestor/app"))
+    expect(screen.getByRole("link", { name: "Baixar o app para Windows" })).toHaveAttribute("href", "/admin/leia/gestor/app")
+    expect(screen.getByRole("link", { name: "Baixar para Windows" })).toHaveAttribute("href", "/api/desktop/download")
+    expect(screen.getByText(/Executar assim mesmo/)).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+
+    rerender(frame(null))
+    expect(screen.queryByRole("link", { name: "Baixar o app para Windows" })).toBeNull()
   })
 })
 

@@ -5126,6 +5126,27 @@ export const ptBR: UiMessages = {
       moreLink: "Abrir Minha loja",
     },
     backToPanel: "Voltar ao painel completo",
+    desktop: {
+      link: "Baixar o app para Windows",
+      title: "Gestor no seu computador",
+      intro: "O mesmo gestor, instalado no Windows, sem depender de uma aba aberta no navegador.",
+      gains: {
+        rings: "A campainha toca mesmo com a janela minimizada, e o Windows avisa cada pedido novo.",
+        opens: "Abre junto com o computador e já entra na sua loja.",
+        updates: "Atualiza sozinho, sem baixar de novo.",
+      },
+      download: "Baixar para Windows",
+      requirements: "Windows 10 ou 11, de 64 bits.",
+      stepsTitle: "Como instalar",
+      steps: [
+        "Abra o arquivo baixado. Não precisa da senha de administrador.",
+        "Se o Windows mostrar “O Windows protegeu o computador”, toque em “Mais informações” e depois em “Executar assim mesmo”. O aviso aparece porque o app ainda é novo para a Microsoft.",
+        "Entre com o e-mail e a senha que você usa aqui no painel.",
+      ],
+      closing: "Fechar a janela não desliga o app: ele fica ao lado do relógio e continua avisando. Para desligar, clique com o botão direito no ícone e escolha “Sair”. Com o gestor aberto, o computador não dorme sozinho.",
+      acceptedTitle: "Pedido novo, já aceito #{number} · {total}",
+      openOrder: "Abrir o gestor",
+    },
     sound: {
       on: "Som ligado",
       off: "Som desligado",

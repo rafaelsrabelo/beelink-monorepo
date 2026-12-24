@@ -17,18 +17,19 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { AppLink } from "@/components/app-link"
 import { OpeningStatusLive } from "@/components/opening/opening-status-live"
 import { PageLockGate } from "@/components/billing/page-lock-gate"
-import { gestorConversationsHrefOf, gestorCouponsHrefOf, gestorHrefOf, gestorSettingsHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
+import { gestorAppHrefOf, gestorConversationsHrefOf, gestorCouponsHrefOf, gestorHrefOf, gestorSettingsHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
 import { useOrders } from "@/services/orders/order-hooks"
 import { usePanelCounts } from "@/services/panel/panel-counts-hooks"
 import { useStore } from "@/services/stores/store-hooks"
 import { useGestor } from "@/stores/gestor"
 import { GestorRealtime } from "./gestor-realtime"
+import { useDesktopApp, useDesktopOrders } from "./use-desktop-app"
 import { useAutoAcceptedNews } from "./use-auto-accepted-news"
 import { useGestorBell } from "./use-gestor-bell"
 import { useWakeLock } from "./use-wake-lock"
 
 /** The most a page holds: an order paid long after it was placed is far down the list, and still has to ring. */
-const ACCEPTED_READ = 100
+const ALL_READ = 100
 
 export interface GestorShellProps {
   slug: string
@@ -37,7 +38,8 @@ export interface GestorShellProps {
   children: ReactNode
 }
 
-function placeOf(pathname: string): GestorNavKey {
+function placeOf(pathname: string): GestorNavKey | null {
+  if (pathname.endsWith("/gestor/app")) return null
   if (pathname.endsWith("/gestor/cupons")) return "coupons"
   if (pathname.endsWith("/gestor/conversas")) return "conversations"
   if (pathname.endsWith("/gestor/configuracoes")) return "settings"
@@ -54,14 +56,24 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
   const pathname = usePathname()
   const router = useRouter()
   const store = useStore(slug)
+  const desktop = useDesktopApp()
   const counts = usePanelCounts(slug)
-  const received = useOrders(slug, { status: "RECEIVED", pageSize: 1 }, { refetchInterval: WAITING_EVERY_MS })
-  const accepted = useOrders(slug, { status: "ACCEPTED", pageSize: ACCEPTED_READ }, { refetchInterval: WAITING_EVERY_MS })
+  const received = useOrders(slug, { status: "RECEIVED", pageSize: desktop ? ALL_READ : 1 }, { refetchInterval: WAITING_EVERY_MS })
+  const accepted = useOrders(slug, { status: "ACCEPTED", pageSize: ALL_READ }, { refetchInterval: WAITING_EVERY_MS })
   const news = useAutoAcceptedNews(accepted.data?.orders)
   const { started, soundOn, start, setSound } = useGestor()
   const waiting = received.data?.total ?? 0
   const bell = useGestorBell(started && soundOn && (waiting > 0 || news))
   useWakeLock(started)
+  useDesktopOrders(desktop, { slug, locale, messages, received: received.data, accepted: accepted.data })
+
+  // The Windows app plays sound with no tap, so it opens straight on the orders.
+  const { unlock } = bell
+  useEffect(() => {
+    if (!desktop || started) return
+    void unlock()
+    start()
+  }, [desktop, started, unlock, start])
 
   // A tab behind another still says an order waits.
   useEffect(() => {
@@ -88,6 +100,7 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
       ]}
       current={placeOf(pathname)}
       backHref={`/admin/${slug}`}
+      appHref={desktop ? null : gestorAppHrefOf(slug)}
       soundOn={soundOn}
       onSoundChange={(on) => {
         setSound(on)
@@ -101,7 +114,7 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
         {children}
       </PageLockGate>
       <GestorStart
-        open={!started}
+        open={!started && !desktop}
         onStart={() => {
           bell.unlock()
           start()

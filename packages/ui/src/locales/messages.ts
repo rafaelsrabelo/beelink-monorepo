@@ -5724,6 +5724,21 @@ export interface UiMessages {
       moreLink: string
     }
     backToPanel: string
+    /** The manager as a Windows app: its page, and what its notifications say besides the board's own words. */
+    desktop: {
+      link: string
+      title: string
+      intro: string
+      gains: { rings: string; opens: string; updates: string }
+      download: string
+      requirements: string
+      stepsTitle: string
+      steps: readonly string[]
+      closing: string
+      /** "{number}", "{total}": an order the shop's own setting accepted. */
+      acceptedTitle: string
+      openOrder: string
+    }
     sound: { on: string; off: string; hint: string; turnOn: string; turnOff: string; test: string }
     /** The tap a browser asks before it plays a sound, which is also what keeps the screen on. */
     start: { title: string; text: string; action: string }

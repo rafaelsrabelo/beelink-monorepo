@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 
 // Libs
-import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
+import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, MonitorDownIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
 
 // UI
 import { Button } from "@harness-monorepo/ui/components/button"
@@ -27,9 +27,12 @@ export interface GestorFrameProps {
   /** Whether the shop takes orders now, and its switch: on every place of the manager. */
   status?: ReactNode
   nav: readonly GestorNavItem[]
-  current: GestorNavKey
+  /** The place on screen; null on a page of the manager's that is none of them. */
+  current: GestorNavKey | null
   /** The full panel, which the manager leaves out. */
   backHref: string
+  /** Where the Windows app is offered; null inside it. Drawn on a wide screen alone: a phone has no use for it. */
+  appHref?: string | null
   soundOn: boolean
   onSoundChange: (on: boolean) => void
   onTestSound: () => void
@@ -50,7 +53,7 @@ export function initialsOf(name: string): string {
  * whether the shop is open, and the bell's switch — a rail beside the screen on a wide one, a band over it on a phone. The
  * panel's menu is left out on purpose: the manager is the counter, not the back office.
  */
-export function GestorFrame({ shopName, today, status, nav, current, backHref, soundOn, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
+export function GestorFrame({ shopName, today, status, nav, current, backHref, appHref = null, soundOn, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
   const text = messages.gestor
 
   return (
@@ -105,6 +108,12 @@ export function GestorFrame({ shopName, today, status, nav, current, backHref, s
             </Button>
           </div>
         </div>
+        {appHref ? (
+          <Link href={appHref} className="text-shell-text focus-visible:ring-ring hidden items-center gap-2 rounded-sm px-1.5 text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 lg:flex">
+            <MonitorDownIcon aria-hidden="true" className="size-4" />
+            {text.desktop.link}
+          </Link>
+        ) : null}
         <Link href={backHref} className="text-shell-text focus-visible:ring-ring rounded-sm px-1.5 text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2">
           {text.backToPanel}
         </Link>
