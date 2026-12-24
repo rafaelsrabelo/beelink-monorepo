@@ -5114,6 +5114,7 @@ export const ptBR: UiMessages = {
     open: "Abrir modo gestor",
     navLabel: "Modo gestor",
     nav: { orders: "Pedidos", coupons: "Cupons", conversations: "Conversas", settings: "Configurações", products: "Produtos" },
+    sale: { title: "Registrar venda", intro: "Venda feita no balcão, por telefone ou WhatsApp. Se precisar fechar, o que você digitou continua aqui.", close: "Fechar" },
     products: {
       title: "Produtos",
       intro: "Acabou? Desligue. O produto some da loja na hora e volta quando você ligar de novo.",
@@ -5177,7 +5178,7 @@ export const ptBR: UiMessages = {
       itemsMany: "{count} itens",
       failed: "Não foi possível ler os pedidos.",
       retry: "Tentar de novo",
-      newSale: "Registrar venda no balcão",
+      newSale: "Registrar venda",
       allOrders: "Ver todos os pedidos",
       refuseTitle: "Recusar o pedido #{number}?",
       refuseText: "O pedido é cancelado e o cliente fica sabendo.",

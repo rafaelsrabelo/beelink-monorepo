@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }))
 vi.mock("./use-delivery-to", () => ({ useDeliveryTo: () => undefined }))
 vi.mock("@/services/catalog/catalog-requests", () => ({ fetchProduct: mocks.fetchProduct }))
 vi.mock("@/services/catalog/catalog-hooks", () => ({
-  catalogKeys: { product: (slug: string, id: string) => ["catalog", slug, "product", id] },
+  catalogKeys: { products: (slug: string) => ["catalog", slug, "products"], product: (slug: string, id: string) => ["catalog", slug, "product", id] },
   useProducts: () => ({ data: undefined, isFetching: false, error: null }),
   useProduct: () => ({ data: undefined, error: null }),
 }))
@@ -155,5 +155,23 @@ describe("useNewOrder, with the customer's cashback (BEELINK-244)", () => {
 
     await waitFor(() => expect(result.current.save.isError).toBe(true))
     await waitFor(() => expect(bodiesTo(fetched, QUOTE).length).toBeGreaterThan(asked))
+  })
+})
+
+describe("useNewOrder, opened from the manager (plan 2026-12-24--venda-no-gestor)", () => {
+  it("starts as the place asks, and hands the order over in place of leaving for its page", async () => {
+    network()
+    const onSaved = vi.fn()
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    const { result } = renderHook(() => useNewOrder("loja", bia, ptBR, "", { onSaved, fulfillment: "PICKUP" }), { wrapper })
+    expect(result.current.details.value.fulfillment).toBe("PICKUP")
+
+    await act(async () => result.current.picker.onChoose(whey))
+    await waitFor(() => expect(result.current.lines.lines).toHaveLength(1))
+    act(() => result.current.details.onChange({ ...result.current.details.value, paymentMethod: "PIX" }))
+    act(() => void result.current.submit())
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ number: 7 }))
+    expect(mocks.push).not.toHaveBeenCalled()
   })
 })

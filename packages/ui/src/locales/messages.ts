@@ -5712,6 +5712,7 @@ export interface UiMessages {
     open: string
     navLabel: string
     nav: { orders: string; coupons: string; conversations: string; settings: string; products: string }
+    sale: { title: string; intro: string; close: string }
     products: {
       title: string
       intro: string

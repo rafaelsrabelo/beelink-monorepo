@@ -17,6 +17,8 @@ export type GestorOrderTab = "pedido" | "conversa"
 
 /** The manager's own addresses: its board, and an order opened beside it — on its conversation, if asked. */
 export const gestorHrefOf = (slug: string) => `/admin/${slug}/gestor`
+/** The board with the sheet that registers a sale open beside it. */
+export const gestorSaleHrefOf = (slug: string) => `${gestorHrefOf(slug)}?venda=nova`
 export const gestorProductsHrefOf = (slug: string) => `/admin/${slug}/gestor/produtos`
 export const gestorCouponsHrefOf = (slug: string) => `/admin/${slug}/gestor/cupons`
 export const gestorConversationsHrefOf = (slug: string) => `/admin/${slug}/gestor/conversas`
