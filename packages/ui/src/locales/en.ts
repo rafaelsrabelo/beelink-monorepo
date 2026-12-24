@@ -3125,7 +3125,9 @@ export const en: UiMessages = {
     orders: {
       legend: "New orders",
       autoAccept: "Accept orders automatically",
-      autoAcceptHint: "A customer's order arrives already accepted, with nobody pressing Accept. One paid online is accepted once the payment is confirmed. A delivery whose fee is still to be agreed keeps waiting for you. Once accepted, only the shop can cancel.",
+      autoAcceptOff: "Off: the shop accepts each order by hand. No order is accepted by itself.",
+      autoAcceptOn: "On: orders are accepted by themselves.",
+      autoAcceptHint: "With this on, a customer's order arrives already accepted, with nobody pressing Accept. One paid online is accepted once the payment is confirmed. A delivery whose fee is still to be agreed keeps waiting for you. Once accepted, only the shop can cancel.",
     },
     customers: {
       legend: "Customer stage",

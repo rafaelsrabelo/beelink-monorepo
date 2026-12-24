@@ -29,7 +29,10 @@ export function StoreOrdersFields({ value, onChange, disabled = false, messages 
       <Field orientation="horizontal">
         <FieldContent>
           <FieldLabel htmlFor={id}>{text.autoAccept}</FieldLabel>
-          <FieldDescription id={`${id}-hint`}>{text.autoAcceptHint}</FieldDescription>
+          <FieldDescription id={`${id}-hint`}>
+            <strong className="text-foreground block font-medium">{value.autoAccept ? text.autoAcceptOn : text.autoAcceptOff}</strong>
+            {text.autoAcceptHint}
+          </FieldDescription>
         </FieldContent>
         <Switch id={id} checked={value.autoAccept} disabled={disabled} aria-describedby={`${id}-hint`} onCheckedChange={(autoAccept: boolean) => onChange({ autoAccept })} />
       </Field>

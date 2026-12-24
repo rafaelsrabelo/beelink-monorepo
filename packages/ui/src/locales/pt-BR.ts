@@ -3126,7 +3126,9 @@ export const ptBR: UiMessages = {
     orders: {
       legend: "Pedidos novos",
       autoAccept: "Aceitar pedidos automaticamente",
-      autoAcceptHint: "O pedido do cliente já chega aceito, sem ninguém apertar Aceitar. Pago online, é aceito quando o pagamento for confirmado. Entrega com frete a combinar continua esperando você. Depois de aceito, só a loja pode cancelar.",
+      autoAcceptOff: "Desligado: a loja aceita cada pedido na mão. Nenhum pedido é aceito sozinho.",
+      autoAcceptOn: "Ligado: os pedidos são aceitos sozinhos.",
+      autoAcceptHint: "Com a opção ligada, o pedido do cliente já chega aceito, sem ninguém apertar Aceitar. Pago online, é aceito quando o pagamento for confirmado. Entrega com frete a combinar continua esperando você. Depois de aceito, só a loja pode cancelar.",
     },
     customers: {
       legend: "Estágio dos clientes",

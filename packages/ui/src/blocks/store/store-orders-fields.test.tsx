@@ -20,4 +20,11 @@ describe("StoreOrdersFields", () => {
     expect(onChange).toHaveBeenCalledWith({ autoAccept: true })
     await expectNoA11yViolations(container)
   })
+
+  it("says that, switched off, the shop accepts each order by hand", () => {
+    const { rerender } = render(<StoreOrdersFields value={{ autoAccept: false }} onChange={() => undefined} />)
+    expect(screen.getByText("Desligado: a loja aceita cada pedido na mão. Nenhum pedido é aceito sozinho.")).toBeInTheDocument()
+    rerender(<StoreOrdersFields value={{ autoAccept: true }} onChange={() => undefined} />)
+    expect(screen.getByText("Ligado: os pedidos são aceitos sozinhos.")).toBeInTheDocument()
+  })
 })

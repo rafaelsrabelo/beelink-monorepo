@@ -3733,6 +3733,8 @@ export interface UiMessages {
       legend: string
       autoAccept: string
       autoAcceptHint: string
+      autoAcceptOff: string
+      autoAcceptOn: string
     }
     customers: {
       legend: string
