@@ -38,7 +38,6 @@ export class UberDeliveryOverviewResponse implements UberDeliveryOverview {
   @ApiProperty({ nullable: true, type: UberDeliveryResponse }) delivery!: UberDeliveryResponse | null;
   @ApiProperty({ type: [String], description: 'Why a courier cannot be called; empty when one can.' }) blockers!: UberDeliveryBlocker[];
   @ApiProperty() chosenAtCheckout!: boolean;
-  @ApiProperty({ description: "Settled with the customer, not charged online: Uber's courier takes no payment." }) collectsPayment!: boolean;
 }
 
 export class UberDeliveryQuoteResponse implements UberDeliveryQuote {

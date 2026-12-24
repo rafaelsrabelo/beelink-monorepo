@@ -97,15 +97,17 @@ export function useCartCheckout({ slug, view, shopper, paymentMethods, paymentOp
   // A delivery whose fee is to be agreed leaves the total open: it is what the API will not charge yet.
   // With no address yet, nothing was quoted to agree on: the payment is not told the fee is open.
   const closed = addressless || !(delivering && pricing.deliveryFeeCents === null)
+  const byUber = carrier?.kind === "UBER_DIRECT"
+  const byCarrier = carrier?.kind === "CARRIER"
   const plan = useMemo(
-    () => checkoutPaymentOf(paymentOptions, paymentMethods, { cents: pricing.totalCents, closed }, { money: (cents) => formatCents(cents, locale, "BRL"), text }),
-    [paymentOptions, paymentMethods, pricing.totalCents, closed, locale, text],
+    () => checkoutPaymentOf(paymentOptions, paymentMethods, { cents: pricing.totalCents, closed, byUber }, { money: (cents) => formatCents(cents, locale, "BRL"), text }),
+    [paymentOptions, paymentMethods, pricing.totalCents, closed, byUber, locale, text],
   )
   const held = heldPaymentOf(picked, plan)
   const paysOnline = held.paymentChannel === "ONLINE" && held.paymentMethod !== null
 
   // A carrier's label is bought with the CPF of who receives it, and Asaas charges a person by theirs: asked here while the record has none, checked for its length.
-  const askCpf = (carrier !== null || paysOnline) && shopper !== null && !shopper.cpf
+  const askCpf = (byCarrier || paysOnline) && shopper !== null && !shopper.cpf
   const cpfField = askCpf ? { value: cpf, onChange: setCpf } : null
   const cpfDigits = cpf.replace(/\D/g, "")
   // Its check digits too: eleven that are no CPF would only be refused by the API once the order is sent.
@@ -118,7 +120,7 @@ export function useCartCheckout({ slug, view, shopper, paymentMethods, paymentOp
         ? text.checkoutAddressMissing
         : delivering && shipping && shipping.ways.length === 0
           ? shipping.note
-          : carrier && askCpf && !cpfOk
+          : byCarrier && askCpf && !cpfOk
             ? text.checkoutRecipientDocumentIssue
             : null
   const blocked =
@@ -144,9 +146,9 @@ export function useCartCheckout({ slug, view, shopper, paymentMethods, paymentOp
     blocked,
     deliveryIssue,
     sent,
-    recipientDocument: carrier ? cpfField : null,
+    recipientDocument: byCarrier ? cpfField : null,
     offlineMethods: plan.offlineMethods,
-    online: plan.online ? { ...plan.online, document: carrier ? null : cpfField } : null,
+    online: plan.online ? { ...plan.online, document: byCarrier ? null : cpfField } : null,
     nothingToPay: plan.nothingToPay,
     payment: paymentPayloadOf(held, plan, paymentMethods),
   }

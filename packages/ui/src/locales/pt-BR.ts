@@ -349,6 +349,7 @@ export const ptBR: UiMessages = {
     checkoutCouponGone: "O cupom não entrou no pedido. {reason} Confira o total e faça o pedido de novo.",
     checkoutCashbackGone: "Seu saldo de cashback mudou e o pedido não foi feito. Atualizamos o valor: confira o total e faça o pedido de novo.",
     checkoutPayNow: "Pagar agora",
+    checkoutUberPaysNow: "A entrega pela Uber é paga agora, pelo site. Para pagar na entrega, escolha outra forma de receber.",
     checkoutPayLater: "Pagar na entrega ou na retirada",
     checkoutPayPixHint: "O QR code e o código aparecem assim que você fechar o pedido.",
     checkoutPayCardHint: "Você informa o cartão numa página segura do Asaas, que abre em nova aba.",
@@ -3540,7 +3541,7 @@ export const ptBR: UiMessages = {
     },
     uber: {
       title: "Uber",
-      description: "O cliente vê o frete da Uber na hora da compra e você chama o entregador pelo gestor. Usa a conta Uber Direct da sua loja.",
+      description: "O cliente vê o frete da Uber na hora da compra e você chama o entregador pelo gestor. Usa a conta Uber Direct da sua loja. Só aparece se a loja recebe pelo site (Asaas), e vale só para pedido pago na hora da compra.",
       unavailable: "A Uber ainda não está disponível nesta instalação.",
       disconnected: "Conecte a conta Uber Direct da loja. Enquanto não conectar, o cliente não vê o frete da Uber.",
       connect: "Conectar Uber",
@@ -4660,7 +4661,7 @@ export const ptBR: UiMessages = {
         notes: {
           price: "O cliente paga o frete mostrado na compra. Se a Uber cobrar outro valor quando você chamar o entregador, a diferença fica com a loja.",
           vehicle: "Quem escolhe o veículo é a Uber. Pode vir de moto, de carro ou de bicicleta.",
-          payment: "O entregador da Uber não recebe pagamento. Prefira usar em pedidos já pagos.",
+          payment: "O entregador da Uber não recebe pagamento, então ela só vale para pedido pago pelo site. A loja precisa receber pelo Asaas para oferecer a Uber.",
           approval: "Contas novas começam com chaves de teste. Para entregas de verdade, a Uber precisa liberar a conta.",
         },
       },
@@ -5311,7 +5312,6 @@ export const ptBR: UiMessages = {
       call: "Chamar entregador por {fee}",
       calling: "Chamando…",
       again: "Chamar outro entregador",
-      collects: "Este pedido não foi pago pelo site. O entregador da Uber não recebe pagamento: combine com o cliente antes de chamar.",
       testMode: "Modo de teste: o entregador é simulado e ninguém vai buscar o pedido.",
       statuses: {
         PENDING: "Procurando entregador",
@@ -5347,6 +5347,7 @@ export const ptBR: UiMessages = {
         NOT_CONNECTED: "Conecte a conta Uber Direct da loja para chamar entregadores daqui.",
         NEEDS_RECONNECT: "A Uber parou de aceitar as chaves da loja. Conecte de novo.",
         ORDER_NOT_ACCEPTED: "Aceite o pedido para chamar o entregador.",
+        ORDER_NOT_PAID: "Este pedido ainda não foi pago pelo site. O entregador da Uber não recebe pagamento, então só dá para chamar em pedido já pago.",
         SHOP_ADDRESS_INCOMPLETE: "Complete o endereço da loja, com rua, número e CEP.",
         SHOP_PHONE_MISSING: "Informe o WhatsApp da loja, com DDD. A Uber liga para ele.",
         CUSTOMER_PHONE_MISSING: "O cliente não tem telefone com DDD. A Uber exige um.",

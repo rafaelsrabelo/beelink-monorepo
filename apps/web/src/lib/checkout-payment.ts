@@ -12,6 +12,8 @@ export interface CheckoutTotal {
   cents: number | null
   /** False while a delivery's fee is to be agreed: the total is not what will be charged. */
   closed: boolean
+  /** The delivery picked is Uber's, whose courier takes no payment: the shop's own labels are not offered. */
+  byUber?: boolean
 }
 
 /** How the cart's order can be paid right now, as the checkout draws it. */
@@ -43,11 +45,13 @@ export interface CheckoutPaymentContext {
  * - A closed total of zero has nothing to pay: no way is asked, and the order is settled with the shop.
  * - A closed total under the least charge switches the online ways off, saying why.
  * - A card splits into as many instalments as the shop offers and the total holds, each at its amount.
+ * - Uber's delivery is paid now: paying on delivery is not offered, saying why.
  * - A total still open — a fee to be agreed — can be paid online, afterwards: the instalments promise
  *   no amount, and the least charge is checked when the charge is made, as the API does.
  */
 export function checkoutPaymentOf(options: StorefrontPaymentOptions, shopMethods: readonly PaymentMethod[], total: CheckoutTotal, { money, text }: CheckoutPaymentContext): CheckoutPaymentPlan {
-  const offlineMethods = options.offline ? shopMethods : []
+  const offline = options.offline && !total.byUber
+  const offlineMethods = offline ? shopMethods : []
   const takes = options.online
   if (!takes) return { offlineMethods, online: null, nothingToPay: null }
   if (total.closed && total.cents === 0) return { offlineMethods, online: null, nothingToPay: text.checkoutNothingToPay }
@@ -68,8 +72,9 @@ export function checkoutPaymentOf(options: StorefrontPaymentOptions, shopMethods
     offlineMethods,
     online: {
       methods,
-      unavailable: short ? format(options.offline ? text.checkoutOnlineBelowMinimum : text.checkoutOnlineOnlyBelowMinimum, { minimum: money(takes.minimumChargeCents) }) : null,
+      unavailable: short ? format(offline ? text.checkoutOnlineBelowMinimum : text.checkoutOnlineOnlyBelowMinimum, { minimum: money(takes.minimumChargeCents) }) : null,
       installments,
+      ...(options.offline && total.byUber ? { only: text.checkoutUberPaysNow } : {}),
       note: total.closed ? null : text.checkoutOnlineFeeLater,
     },
     nothingToPay: null,

@@ -45,7 +45,7 @@ export interface Placement {
   /** The instalments of an online card; absent is 1. */
   installments?: number;
   /**
-   * The shop takes no payment on delivery, and this order names one (BEELINK-205): it stands only
+   * Nobody takes a payment on delivery — the shop (BEELINK-205) or Uber's courier — and this order names one: it stands only
    * with nothing to pay — a closed total of zero, covered by a coupon or by credit — and is refused otherwise.
    */
   onlyIfNothingToPay?: boolean;

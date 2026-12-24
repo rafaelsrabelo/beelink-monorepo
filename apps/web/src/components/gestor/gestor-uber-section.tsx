@@ -46,7 +46,7 @@ export function GestorUberSection({ slug, number, open, locale, messages }: Gest
     )
   }
 
-  const { delivery, blockers, chosenAtCheckout, collectsPayment } = overview.data
+  const { delivery, blockers, chosenAtCheckout } = overview.data
   if (!open && !delivery) return null
 
   const failed = call.error ?? cancel.error ?? quote.error
@@ -62,7 +62,6 @@ export function GestorUberSection({ slug, number, open, locale, messages }: Gest
       blockers={uberNotesOf(blockers, text, { integration: integrationPagesOf(slug).uberDirect, store: `/admin/${encodeURIComponent(slug)}/store` })}
       open={open}
       chosen={chosenAtCheckout}
-      collects={collectsPayment}
       quote={quote.data ? uberQuoteViewOf(quote.data, { text, money }) : null}
       onQuote={() => {
         reset()

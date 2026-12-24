@@ -32,6 +32,13 @@ describe("checkoutPaymentOf — what the checkout offers for a cart", () => {
     expect(checkoutPaymentOf(ONLINE_ONLY, SHOP, closed(12000), context).offlineMethods).toEqual([])
   })
 
+  it("leaves only paying now to a delivery by Uber, and says why where there was another way", () => {
+    const byUber = { ...closed(12000), byUber: true }
+    expect(checkoutPaymentOf(BOTH, SHOP, byUber, context)).toMatchObject({ offlineMethods: [], online: { methods: ["PIX", "CREDIT_CARD"], only: ptBR.storefront.checkoutUberPaysNow } })
+    expect(checkoutPaymentOf(ONLINE_ONLY, SHOP, byUber, context).online).not.toHaveProperty("only")
+    expect(checkoutPaymentOf(BOTH, SHOP, { ...closed(0), byUber: true }, context).nothingToPay).toBe(ptBR.storefront.checkoutNothingToPay)
+  })
+
   it("splits a card from 1 to the shop's most, each instalment at its amount, with no interest", () => {
     expect(checkoutPaymentOf(BOTH, SHOP, closed(12000), context).online?.installments).toEqual([
       { count: 1, label: "1x de R$ 120,00 (à vista)" },
