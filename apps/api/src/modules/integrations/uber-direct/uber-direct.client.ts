@@ -38,7 +38,7 @@ export interface UberPlace {
   city: string;
   state: string;
   zipCode: string;
-  /** Some regions ask for the point; sent whenever it is known. */
+  /** The map's guess at the door, sent only when Uber cannot place the address as written. */
   point: { latitude: number; longitude: number } | null;
 }
 
@@ -107,6 +107,11 @@ const STATUSES: Record<string, UberDeliveryStatus> = {
   returned: 'RETURNED',
 };
 
+/** Uber's words for an address it could not place, or a request that lacks the point some regions ask for. */
+const UNPLACED: readonly string[] = ['invalid_params', 'unknown_location', 'address_undeliverable'];
+/** The quotes remembered as made with the points: more than any shop calls within the fifteen minutes one lasts. */
+const POINTED_MAX = 1_000;
+
 const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const centsOf = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null);
 
@@ -120,10 +125,10 @@ function addressOf(place: UberPlace): string {
   return JSON.stringify({ street_address: [place.street, place.complement ?? ''], city: place.city, state: place.state, zip_code: place.zipCode, country: 'BR' });
 }
 
-function placeOf(end: 'pickup' | 'dropoff', place: UberPlace): Record<string, unknown> {
+function placeOf(end: 'pickup' | 'dropoff', place: UberPlace, pointed: boolean): Record<string, unknown> {
   return {
     [`${end}_address`]: addressOf(place),
-    ...(place.point ? { [`${end}_latitude`]: place.point.latitude, [`${end}_longitude`]: place.point.longitude } : {}),
+    ...(pointed && place.point ? { [`${end}_latitude`]: place.point.latitude, [`${end}_longitude`]: place.point.longitude } : {}),
   };
 }
 
@@ -150,9 +155,14 @@ function stateOf(answer: unknown): UberDeliveryState {
 /**
  * Uber Direct over HTTP (https://developer.uber.com/docs/deliveries), with a shop's own keys. A
  * provider of its own, so a test stands a fake Uber in its place. Nothing here keeps or logs a key.
+ *
+ * Uber places the addresses itself, from what is written, as its own app does: a point of ours that
+ * is streets away changes the distance, and with it the price. The points go only once it could not.
  */
 @Injectable()
 export class UberDirectClient {
+  private readonly pointedQuotes = new Set<string>();
+
   async token(keys: UberKeys): Promise<UberToken> {
     const body = new URLSearchParams({ client_id: keys.clientId, client_secret: keys.clientSecret, grant_type: 'client_credentials', scope: SCOPE });
     const answer = (await this.call(TOKEN_URL, { method: 'POST', body, headers: {} }, TIMEOUT_MS)) as Record<string, unknown> | null;
@@ -167,20 +177,26 @@ export class UberDirectClient {
   }
 
   async quote(access: UberAccess, from: UberPlace, to: UberPlace): Promise<UberQuote> {
-    const answer = (await this.asking(access, 'POST', '/delivery_quotes', { ...placeOf('pickup', from), ...placeOf('dropoff', to) }, UBER_QUOTE_TIMEOUT_MS)) as Record<string, unknown> | null;
+    const until = Date.now() + UBER_QUOTE_TIMEOUT_MS;
+    const { answer: raw, pointed } = await this.placing([from, to], false, (withPoints) =>
+      this.asking(access, 'POST', '/delivery_quotes', { ...placeOf('pickup', from, withPoints), ...placeOf('dropoff', to, withPoints) }, Math.max(1, until - Date.now())),
+    );
+    const answer = raw as Record<string, unknown> | null;
     const id = textOf(answer?.id);
     const feeCents = centsOf(answer?.fee);
     if (!id || feeCents === null) throw new UberUnreachable('Uber answered a quote without a price');
+    if (pointed) this.rememberPointed(id);
     return { id, feeCents, minutes: centsOf(answer?.duration), expiresAt: dateOf(answer?.expires) };
   }
 
   async create(access: UberAccess, request: UberDeliveryRequest): Promise<UberDeliveryState> {
-    return stateOf(
-      await this.asking(access, 'POST', '/deliveries', {
+    // The two ends as the quote had them: Uber holds its price to the same addresses.
+    const { answer } = await this.placing([request.pickup, request.dropoff], this.pointedQuotes.has(request.quoteId), (withPoints) =>
+      this.asking(access, 'POST', '/deliveries', {
         quote_id: request.quoteId,
-        ...placeOf('pickup', request.pickup),
+        ...placeOf('pickup', request.pickup, withPoints),
         ...contactOf('pickup', request.pickup),
-        ...placeOf('dropoff', request.dropoff),
+        ...placeOf('dropoff', request.dropoff, withPoints),
         ...contactOf('dropoff', request.dropoff),
         manifest_reference: request.reference,
         manifest_total_value: request.totalCents,
@@ -192,6 +208,7 @@ export class UberDirectClient {
         ...(request.simulated ? { test_specifications: { robo_courier_specification: { mode: 'auto' } } } : {}),
       }),
     );
+    return stateOf(answer);
   }
 
   async delivery(access: UberAccess, id: string): Promise<UberDeliveryState> {
@@ -200,6 +217,22 @@ export class UberDirectClient {
 
   async cancel(access: UberAccess, id: string): Promise<void> {
     await this.asking(access, 'POST', `/deliveries/${encodeURIComponent(id)}/cancel`, {});
+  }
+
+  /** Sends the two ends as written; refused for want of a place, once more with the points there are. */
+  private async placing(ends: readonly UberPlace[], pointed: boolean, send: (withPoints: boolean) => Promise<unknown>): Promise<{ answer: unknown; pointed: boolean }> {
+    try {
+      return { answer: await send(pointed), pointed };
+    } catch (error) {
+      if (pointed || !(error instanceof UberRefused) || !UNPLACED.includes(error.code) || !ends.some((end) => end.point)) throw error;
+      return { answer: await send(true), pointed: true };
+    }
+  }
+
+  private rememberPointed(quoteId: string): void {
+    this.pointedQuotes.add(quoteId);
+    // A Set keeps its insertion order: the first one is the oldest.
+    if (this.pointedQuotes.size > POINTED_MAX) this.pointedQuotes.delete(this.pointedQuotes.values().next().value!);
   }
 
   private asking(access: UberAccess, method: 'GET' | 'POST', path: string, body?: object, timeoutMs = TIMEOUT_MS): Promise<unknown> {
