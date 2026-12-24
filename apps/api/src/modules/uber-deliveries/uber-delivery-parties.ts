@@ -4,6 +4,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 
 // App
 import type { UberDeliveryRequest, UberPlace } from '../integrations/uber-direct/uber-direct.client.js';
+import { holdsMoney } from '../payments/payment-status.js';
 import { SHOP_PLACE, shopPlaceOf, uberPlaceOf } from '../integrations/uber-direct/uber-place.js';
 
 /** What an order and its shop are read with to call a courier. */
@@ -12,6 +13,7 @@ export const CALL_INCLUDE = {
   items: { orderBy: { position: 'asc' } },
   delivery: true,
   uberDelivery: true,
+  payments: { select: { status: true } },
   store: { select: { name: true, whatsappPhone: true, ...SHOP_PLACE } },
 } as const satisfies Prisma.OrderInclude;
 
@@ -32,6 +34,11 @@ export function dropoffOf(order: CallOrder, point: UberPlace['point']): UberPlac
   );
 }
 
+/** Nothing is left to collect at the door: it was paid online, or a coupon or credit covered it whole. */
+function isSettled(order: Pick<CallOrder, 'totalCents' | 'deliveryFeeCents' | 'payments'>): boolean {
+  return (order.totalCents === 0 && order.deliveryFeeCents !== null) || order.payments.some((payment) => holdsMoney(payment.status));
+}
+
 /** What keeps a courier from being called, in the order the screen says them. */
 export function blockersOf(order: CallOrder, account: 'DISCONNECTED' | 'CONNECTED' | 'NEEDS_RECONNECT'): UberDeliveryBlocker[] {
   if (order.fulfillment !== 'DELIVERY') return ['NOT_DELIVERY'];
@@ -40,6 +47,7 @@ export function blockersOf(order: CallOrder, account: 'DISCONNECTED' | 'CONNECTE
   if (account === 'NEEDS_RECONNECT') blockers.push('NEEDS_RECONNECT');
   if (order.status === 'RECEIVED') blockers.push('ORDER_NOT_ACCEPTED');
   if (order.status === 'DELIVERED' || order.status === 'CANCELLED') blockers.push('ORDER_CLOSED');
+  if (!isSettled(order)) blockers.push('ORDER_NOT_PAID');
   if (!shopPlaceOf(order.store)) blockers.push('SHOP_ADDRESS_INCOMPLETE');
   if (!uberPhoneOf(order.store.whatsappPhone)) blockers.push('SHOP_PHONE_MISSING');
   if (!uberPhoneOf(order.customer.phone)) blockers.push('CUSTOMER_PHONE_MISSING');

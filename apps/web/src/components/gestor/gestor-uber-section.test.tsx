@@ -13,7 +13,7 @@ import { ptBR as ui } from "@harness-monorepo/ui/locales/pt-BR"
 // App
 import { GestorUberSection } from "./gestor-uber-section"
 
-const none: UberDeliveryOverview = { delivery: null, blockers: [], chosenAtCheckout: true, collectsPayment: false }
+const none: UberDeliveryOverview = { delivery: null, blockers: [], chosenAtCheckout: true }
 const called: UberDeliveryOverview = {
   ...none,
   delivery: { status: "PENDING", feeCents: 1290, trackingUrl: "https://delivery.uber.com/orders/1", courier: null, testMode: false, pickupEta: null, dropoffEta: null, requestedAt: "2026-12-24T12:00:00.000Z" },
@@ -79,6 +79,13 @@ describe("calling Uber from the opened order", () => {
     overview = { ...none, chosenAtCheckout: false, blockers: ["NOT_CONNECTED"] }
     draw()
     expect(await screen.findByRole("link", { name: "Abrir a integração" })).toHaveAttribute("href", "/admin/leia/integrations/uber-direct")
+  })
+
+  it("offers no price nor call on an order still to be paid", async () => {
+    overview = { ...none, blockers: ["ORDER_NOT_PAID"] }
+    draw()
+    expect(await screen.findByText(/ainda não foi pago pelo site/)).toBeInTheDocument()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
   it("says nothing of Uber on an order that is over and never had it", async () => {

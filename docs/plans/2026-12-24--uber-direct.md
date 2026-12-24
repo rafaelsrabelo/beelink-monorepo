@@ -34,3 +34,10 @@
 
 - Conta única da bee-link para todas as lojas; mapa com o entregador ao vivo; entrega agendada.
 - Cobrar na entrega: o entregador da Uber não recebe pagamento. O gestor avisa; o checkout não impede.
+
+## Depois da entrega (24/12/2026)
+
+- **A Uber só leva pedido já pago** (escolha do dono, no lugar de "o gestor avisa; o checkout não impede"). No checkout,
+  a loja que não recebe pelo site não oferece a Uber, e quem a escolhe só vê as formas de pagar agora. No gestor, pedido
+  para pagar na entrega, ou online ainda sem pagamento, não abre a cotação nem a chamada. A API recusa os dois.
+- Um Pix combinado direto com a loja conta como "a pagar": a bee-link não tem como saber que ele chegou.

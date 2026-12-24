@@ -30,6 +30,8 @@ export interface StorefrontCheckoutOnline {
   unavailable: string | null
   /** The instalments a card can be charged in for this total, each already written: "3x de R$ 40,00 sem juros". */
   installments: readonly { count: number; label: string }[]
+  /** Why paying now is the only way for the delivery picked; absent when it is not so. */
+  only?: string
   /** Said under an online way once chosen — the fee is still to be agreed, and the payment comes after it; null with nothing to say. */
   note: string | null
   /** The payer's CPF, asked while their record has none; null asks for none. */
@@ -123,6 +125,11 @@ export function StorefrontCheckoutPayment<Value extends StorefrontCheckoutPaymen
               </span>
             </label>
           ))}
+          {online.only ? (
+            <p role="status" className="text-xs font-medium">
+              {online.only}
+            </p>
+          ) : null}
           {online.unavailable ? (
             <p role="status" className="text-xs font-medium">
               {online.unavailable}

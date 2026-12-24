@@ -29,8 +29,6 @@ export interface GestorUberProps {
   open: boolean
   /** The customer chose Uber at checkout. */
   chosen: boolean
-  /** The order is settled with the customer, and Uber's courier takes no payment. */
-  collects: boolean
   quote: GestorUberQuoteView | null
   onQuote: () => void
   onCall: () => void
@@ -46,7 +44,7 @@ export interface GestorUberProps {
  * Uber's courier, inside the order it is for: the price first, then the call at that price — two
  * presses, since the second one spends the shop's money — and from there where the courier is.
  */
-export function GestorUber({ delivery, blockers, open, chosen, collects, quote, onQuote, onCall, onCancel, pending, error, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorUberProps) {
+export function GestorUber({ delivery, blockers, open, chosen, quote, onQuote, onCall, onCancel, pending, error, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorUberProps) {
   const text = messages.gestor.uber
   const id = useId()
   const [confirming, setConfirming] = useState(false)
@@ -86,7 +84,6 @@ export function GestorUber({ delivery, blockers, open, chosen, collects, quote, 
 
       {callable ? (
         <>
-          {collects ? <p className="bg-warning text-warning-foreground rounded-lg px-3 py-2 text-sm">{text.collects}</p> : null}
           {/* In the page before there is a price, so a reader hears it arrive. */}
           <p aria-live="polite" className="text-foreground text-sm font-semibold empty:hidden">
             {quote?.text}

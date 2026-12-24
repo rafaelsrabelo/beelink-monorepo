@@ -80,7 +80,8 @@ export class CustomerOrdersService {
       paymentMethod: dto.paymentMethod,
       paymentChannel: online ? 'ONLINE' : 'OFFLINE',
       installments: dto.installments ?? 1,
-      onlyIfNothingToPay,
+      // Uber's courier takes no payment at the door.
+      onlyIfNothingToPay: onlyIfNothingToPay || (terms.byUber && !online),
       deliveryFeeCents: terms.deliveryFeeCents,
       deliveryWindow: terms.window,
       deliveryCarrier: terms.carrier,

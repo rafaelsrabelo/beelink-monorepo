@@ -508,6 +508,8 @@ export interface UiMessages {
     checkoutCashbackGone: string
     /** The checkout's online ways, charged at the shop's own Asaas account (BEELINK-205). */
     checkoutPayNow: string
+    /** Why paying on delivery is not among the ways: the delivery picked is Uber's, whose courier takes no payment. */
+    checkoutUberPaysNow: string
     checkoutPayLater: string
     checkoutPayPixHint: string
     checkoutPayCardHint: string
@@ -5879,8 +5881,6 @@ export interface UiMessages {
       call: string
       calling: string
       again: string
-      /** An order to be settled with the customer, which Uber's courier cannot do. */
-      collects: string
       testMode: string
       statuses: Record<"PENDING" | "PICKUP" | "PICKED_UP" | "DROPOFF" | "DELIVERED" | "CANCELLED" | "RETURNED", string>
       /** {time} */
@@ -5905,7 +5905,7 @@ export interface UiMessages {
       cancelBody: string
       cancelConfirm: string
       cancelKeep: string
-      blockers: Record<"NOT_CONNECTED" | "NEEDS_RECONNECT" | "ORDER_NOT_ACCEPTED" | "SHOP_ADDRESS_INCOMPLETE" | "SHOP_PHONE_MISSING" | "CUSTOMER_PHONE_MISSING" | "CUSTOMER_ADDRESS_INCOMPLETE", string>
+      blockers: Record<"NOT_CONNECTED" | "NEEDS_RECONNECT" | "ORDER_NOT_ACCEPTED" | "ORDER_NOT_PAID" | "SHOP_ADDRESS_INCOMPLETE" | "SHOP_PHONE_MISSING" | "CUSTOMER_PHONE_MISSING" | "CUSTOMER_ADDRESS_INCOMPLETE", string>
       openIntegration: string
       openStore: string
       failed: string

@@ -9,7 +9,7 @@ import { GestorUber, type GestorUberProps } from "./gestor-uber"
 import { gestorUberDelivery } from "./gestor.fixtures"
 
 const noop = () => undefined
-const block = (props: Partial<GestorUberProps> = {}) => <GestorUber delivery={null} blockers={[]} open chosen={false} collects={false} quote={null} onQuote={noop} onCall={noop} onCancel={noop} pending={null} {...props} />
+const block = (props: Partial<GestorUberProps> = {}) => <GestorUber delivery={null} blockers={[]} open chosen={false} quote={null} onQuote={noop} onCall={noop} onCancel={noop} pending={null} {...props} />
 
 describe("Uber's courier in the order", () => {
   it("shows the price before it lets anyone be called, and calls at it", async () => {
@@ -48,12 +48,13 @@ describe("Uber's courier in the order", () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
-  it("says what is missing in place of the price, and that Uber takes no payment", () => {
+  it("says what is missing in place of the price", () => {
     const { rerender } = render(block({ blockers: [{ text: "Conecte a conta.", href: "/uber", linkLabel: "Abrir a integração" }] }))
     expect(screen.getByRole("link", { name: "Abrir a integração" })).toHaveAttribute("href", "/uber")
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
-    rerender(block({ collects: true }))
-    expect(screen.getByText(/não recebe pagamento/)).toBeInTheDocument()
+    rerender(block({ blockers: [{ text: "Este pedido ainda não foi pago pelo site." }] }))
+    expect(screen.getByText(/ainda não foi pago/)).toBeInTheDocument()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
   it("only says how it went once the order is over", () => {
