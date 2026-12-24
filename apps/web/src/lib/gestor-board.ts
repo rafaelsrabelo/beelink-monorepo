@@ -23,6 +23,9 @@ export const gestorProductsHrefOf = (slug: string) => `/admin/${slug}/gestor/pro
 export const gestorCouponsHrefOf = (slug: string) => `/admin/${slug}/gestor/cupons`
 export const gestorConversationsHrefOf = (slug: string) => `/admin/${slug}/gestor/conversas`
 
+/** The manager as a Windows app: what it is, and its installer. */
+export const gestorAppHrefOf = (slug: string) => `/admin/${slug}/gestor/app`
+
 /** The manager's settings, a tab each, as the address names them. */
 export const GESTOR_SETTINGS_TABS = ["horario", "pedidos", "entrega", "pagamento"] as const
 export type GestorSettingsTab = (typeof GESTOR_SETTINGS_TABS)[number]

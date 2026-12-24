@@ -31,3 +31,7 @@ blob-report/
 # Snapshots a Playwright MCP session drops where it was run. They are a debugging by-product,
 # never an input to anything here.
 .playwright-mcp/
+
+# The Windows app (apps/desktop): Rust's build output and the schemas Tauri writes on every build
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/

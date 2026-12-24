@@ -30,8 +30,12 @@ The local mirror of CI. It runs **every** step even after one fails, then summar
 | `web` | web or packages changed | type-check · lint · build |
 | `api` | api or packages changed | type-check · lint · test · build, after one Prisma generate |
 | `mobile` | mobile or packages changed | type-check · lint · `expo-doctor` |
+| `desktop` | desktop or `ci.yml` changed | on Windows: fmt · clippy · test, then the built app opened over a stand-in for the site |
+| `desktop-installer` | desktop or `ci.yml` changed | on Windows: the installer, unsigned, kept a week as an artifact of the run |
 | `e2e` | api or web changed | API e2e against a real Postgres and Mailpit, then Playwright through a real browser |
 | `changeset` | mobile changed | a PR touching the app must add a changeset — the app's version is its OTA runtime |
+
+[desktop-release.yml](../../.github/workflows/desktop-release.yml) is no check: it publishes the Windows app when `main` receives a new version of it ([apps/desktop](../../apps/desktop/AGENTS.md)).
 
 ### Why `e2e` calls pnpm directly instead of turbo
 

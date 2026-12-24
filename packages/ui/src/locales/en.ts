@@ -5143,6 +5143,27 @@ export const en: UiMessages = {
       moreLink: "Open My shop",
     },
     backToPanel: "Back to the full panel",
+    desktop: {
+      link: "Get the Windows app",
+      title: "The manager on your computer",
+      intro: "The same manager, installed on Windows, with no browser tab to keep open.",
+      gains: {
+        rings: "The bell rings even with the window minimized, and Windows tells you of each new order.",
+        opens: "Opens with the computer, straight into your shop.",
+        updates: "Updates itself, with nothing to download again.",
+      },
+      download: "Download for Windows",
+      requirements: "Windows 10 or 11, 64-bit.",
+      stepsTitle: "How to install",
+      steps: [
+        "Open the downloaded file. No administrator password is needed.",
+        "If Windows says “Windows protected your PC”, choose “More info” and then “Run anyway”. It says so because the app does not have a Windows publisher certificate yet.",
+        "Sign in with the e-mail and password you use here.",
+      ],
+      closing: "Closing the window does not turn the app off: it stays beside the clock and goes on telling you. To turn it off, right-click the icon and choose “Sair”. While the manager is open, the computer does not go to sleep.",
+      acceptedTitle: "New order, already accepted #{number} · {total}",
+      openOrder: "Open the manager",
+    },
     sound: {
       on: "Sound on",
       off: "Sound off",

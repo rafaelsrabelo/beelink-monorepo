@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gestor bee-link</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        background: #f5c518;
+        color: #141414;
+        font: 16px "Segoe UI", system-ui, sans-serif;
+        text-align: center;
+      }
+      h1 { margin: 0; font-size: 24px; }
+      p { margin: 0; min-height: 3em; max-width: 26em; }
+    </style>
+  </head>
+  <body>
+    <h1>Gestor bee-link</h1>
+    <p id="said" role="status">Abrindo o seu gestor.</p>
+    <script>
+      // The computer is often on before its internet is, and the browser's own error page never tries
+      // again. This one asks for the site every few seconds, and leaves for it once it answers.
+      const start = window.beelinkDesktop.start
+      async function leave() {
+        try {
+          await fetch(new URL("/favicon.ico", start), { mode: "no-cors", cache: "no-store" })
+          location.replace(start)
+        } catch {
+          document.getElementById("said").textContent = "Sem internet no momento. O gestor abre sozinho assim que a conexão voltar."
+          setTimeout(leave, 3000)
+        }
+      }
+      void leave()
+    </script>
+  </body>
+</html>

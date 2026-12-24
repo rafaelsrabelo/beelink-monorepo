@@ -7,6 +7,7 @@ import { GestorProductList } from "./gestor-product-list"
 import { gestorProducts } from "./gestor.fixtures"
 import { GestorSettingsCard } from "./gestor-settings-card"
 import { OpeningStatus } from "../opening/opening-status"
+import { GestorAppDownload } from "./gestor-app-download"
 import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
@@ -48,6 +49,14 @@ export const ChamarEntregador: Story = {
     <div className="max-w-md p-6">
       <GestorCourier whatsappHref="https://wa.me/?text=Entrega" />
     </div>
+  ),
+}
+
+export const BaixarApp: Story = {
+  render: () => (
+    <GestorFrame shopName="Dindin da Leia" today="quinta-feira, 24 de dezembro" nav={gestorNav} current={null} backHref="#" appHref="#" soundOn onSoundChange={noop} onTestSound={noop}>
+      <GestorAppDownload downloadHref="#" />
+    </GestorFrame>
   ),
 }
 

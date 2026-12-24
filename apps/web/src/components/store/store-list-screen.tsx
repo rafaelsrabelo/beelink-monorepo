@@ -13,11 +13,14 @@ import type { WebMessages } from "@/locales"
 import { AppLink } from "@/components/app-link"
 import { StoreErrorAlert } from "@/components/store/store-error-alert"
 import { storeErrorCopy } from "@/components/store/store-error-copy"
+import { gestorHrefOf } from "@/lib/gestor-board"
 import { useMyStores } from "@/services/stores/store-hooks"
 
 export interface StoreListScreenProps {
   ui: UiMessages
   web: WebMessages
+  /** Entering a shop leads to its order manager: the Windows app's door. */
+  toGestor?: boolean
 }
 
 /**
@@ -25,7 +28,7 @@ export interface StoreListScreenProps {
  * does. The storefront link was withheld while `/<slug>` did not exist — a button that 404s is
  * worse than no button — and that page is now built.
  */
-export function StoreListScreen({ ui, web }: StoreListScreenProps) {
+export function StoreListScreen({ ui, web, toGestor = false }: StoreListScreenProps) {
   const stores = useMyStores()
 
   if (stores.isPending) return <StoreListSkeleton messages={ui} />
@@ -58,7 +61,7 @@ export function StoreListScreen({ ui, web }: StoreListScreenProps) {
             // The shop's own home, not its settings. Picking a shop here is entering it, and what
             // somebody entering a shop wants is the shop — what is left to set up, the products,
             // the orders. Settings is one of the things inside, not the front door to them.
-            panelHref={`/admin/${store.slug}`}
+            panelHref={toGestor ? gestorHrefOf(store.slug) : `/admin/${store.slug}`}
             storefrontHref={`/${store.slug}`}
             linkComponent={AppLink}
             messages={ui}

@@ -48,6 +48,7 @@ Index of every doc: [docs/README.md](docs/README.md). How the harness itself wor
 |---|---|---|
 | `apps/web` | The bee-link browser surface — storefront and panel. Next.js 16 · shadcn/ui · Zustand · TanStack Query | [AGENTS.md](apps/web/AGENTS.md) |
 | `apps/api` | NestJS 12 on Fastify · Prisma · pino · Swagger | [AGENTS.md](apps/api/AGENTS.md) |
+| `apps/desktop` | The order manager as a Windows app, over the web's own screens. Tauri 2 | [AGENTS.md](apps/desktop/AGENTS.md) |
 | `packages/contracts` | Wire types shared by the apps — types only | [AGENTS.md](packages/contracts/AGENTS.md) |
 | `packages/ui` | The web's design system — tokens, shadcn primitives, blocks · Storybook | [AGENTS.md](packages/ui/AGENTS.md) |
 
@@ -77,7 +78,8 @@ Index of every doc: [docs/README.md](docs/README.md). How the harness itself wor
 beelink-monorepo/
 ├── apps/
 │   ├── web/          # Next.js — the storefront at /<slug> and the panel at /admin/<slug>
-│   └── api/          # NestJS — the backend
+│   ├── api/          # NestJS — the backend
+│   └── desktop/      # Tauri — the order manager installed on Windows
 ├── packages/
 │   ├── contracts/    # wire types, types only — the one place a shape is defined
 │   └── ui/           # the web's design system — tokens, primitives, blocks, Storybook

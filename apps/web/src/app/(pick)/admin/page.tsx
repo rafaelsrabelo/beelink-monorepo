@@ -1,9 +1,10 @@
 // Next
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 // App
 import { StoreListScreen } from "@/components/store/store-list-screen"
+import { isDesktopAgent } from "@/lib/desktop-app"
 import { getMessages } from "@/lib/locale"
 import { callApi } from "@/lib/api"
 import { ACCESS_COOKIE } from "@/lib/session-cookies"
@@ -49,7 +50,9 @@ export default async function WorkspacePickPage() {
     because of what you did yesterday is not a door you chose to walk through. The remembering is
     gone rather than switched off — a cookie nothing reads is a thing to explain later.
   */
-  if (shops.length === 1) redirect(`/admin/${shops[0].slug}`)
+  // The Windows app is the order manager and nothing else, so its door leads there.
+  const toGestor = isDesktopAgent((await headers()).get("user-agent"))
+  if (shops.length === 1) redirect(toGestor ? `/admin/${shops[0].slug}/gestor` : `/admin/${shops[0].slug}`)
 
   const { ui, web } = await getMessages()
 
@@ -59,7 +62,7 @@ export default async function WorkspacePickPage() {
         <h1 className="text-2xl font-semibold">{format(web.dashboard.welcome, { name: user.name })}</h1>
         <p className="text-muted-foreground text-sm">{web.stores.list.description}</p>
       </div>
-      <StoreListScreen ui={ui} web={web} />
+      <StoreListScreen toGestor={toGestor} ui={ui} web={web} />
     </section>
   )
 }
