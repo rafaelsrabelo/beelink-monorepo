@@ -220,6 +220,8 @@ export interface OrderSummary {
   deliveryFeeCents: number | null;
   /** How many units, across every line. */
   itemsCount: number;
+  /** The shop's own setting accepted it, with nobody pressing anything: what the manager's bell still has to tell of. */
+  autoAccepted: boolean;
   placedAt: string;
 }
 

@@ -11,7 +11,7 @@ import type { FieldErrors } from "react-hook-form"
 // UI
 import { Button } from "@harness-monorepo/ui/components/button"
 import { Card, CardContent } from "@harness-monorepo/ui/components/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@harness-monorepo/ui/components/tabs"
+import { Tabs, TabsContent } from "@harness-monorepo/ui/components/tabs"
 
 // Locales
 import { defaultMessages } from "@harness-monorepo/ui/locales/index"
@@ -21,8 +21,10 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { StoreAddressFields } from "./store-address-fields"
 import { StoreCustomersFields } from "./store-customers-fields"
 import { StoreIdentityFields } from "./store-identity-fields"
+import { StoreOrdersFields } from "./store-orders-fields"
 import { StorePaymentMethodsFields } from "./store-payment-methods-fields"
 import type { StoreSettingsFormProps } from "./store-settings-form.types"
+import { StoreSettingsTabs } from "./store-settings-tabs"
 import { createStoreSettingsSchema, type StoreSettingsValues } from "./store-schemas"
 import { StoreSocialFields } from "./store-social-fields"
 
@@ -33,12 +35,13 @@ const TAB_OF_SLICE = {
   social: "social",
   paymentMethods: "payment",
   customers: "customers",
+  orders: "orders",
 } as const satisfies Record<keyof StoreSettingsValues, string>
 
 export type { StoreSettingsExtraTab, StoreSettingsFormProps } from "./store-settings-form.types"
 
 /**
- * Everything the panel edits about a shop, in one form over five tabs and one save — the legacy
+ * Everything the panel edits about a shop, in one form over six tabs and one save — the legacy
  * panel's single "Salvar alterações", and the shape `PUT /stores/:slug` replaces whole. The tabs
  * are panels of this form, not forms of their own: a partial save would clear what another tab holds.
  *
@@ -98,23 +101,7 @@ export function StoreSettingsForm({
       </header>
 
       <Tabs value={tab} onValueChange={setTab}>
-        {/*
-          Scrolls sideways on a narrow screen, with no bar: a classic scrollbar takes its height out of
-          the row and cuts the tabs, and `overflow-x-auto` turns the other axis to auto as well — the
-          row's content measures a pixel taller than the row, a thumb beside the last tab on a wide one.
-        */}
-        <TabsList className="no-scrollbar w-full justify-start overflow-x-auto">
-          <TabsTrigger value="identity">{text.tabIdentity}</TabsTrigger>
-          <TabsTrigger value="address">{text.tabAddress}</TabsTrigger>
-          <TabsTrigger value="social">{text.tabSocial}</TabsTrigger>
-          <TabsTrigger value="payment">{text.tabPayment}</TabsTrigger>
-          <TabsTrigger value="customers">{text.tabCustomers}</TabsTrigger>
-          {extraTabs.map((extra) => (
-            <TabsTrigger key={extra.value} value={extra.value}>
-              {extra.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <StoreSettingsTabs extraTabs={extraTabs} messages={messages} />
 
         <form noValidate hidden={!onStoreTab} onSubmit={form.handleSubmit(onSubmit, openFirstRefusedTab)}>
           <Card>
@@ -205,6 +192,14 @@ export function StoreSettingsForm({
                     messages={messages}
                   />
                 )}
+              />
+            </TabsContent>
+
+            <TabsContent value="orders" className="pt-4">
+              <Controller
+                control={form.control}
+                name="orders"
+                render={({ field }) => <StoreOrdersFields value={field.value} onChange={field.onChange} disabled={pending} messages={messages} />}
               />
             </TabsContent>
 

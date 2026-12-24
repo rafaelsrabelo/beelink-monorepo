@@ -153,6 +153,7 @@ export function createStoreSettingsSchema(messages: ValidationMessages) {
           .min(7, messages.inactiveAfterDaysRange)
           .max(365, messages.inactiveAfterDaysRange),
       }),
+      orders: z.object({ autoAccept: z.boolean() }),
     })
     .superRefine((values, ctx) => requireWhatsappOnShop(values, ctx, messages))
 }

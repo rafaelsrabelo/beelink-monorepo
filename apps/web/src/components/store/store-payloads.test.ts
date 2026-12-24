@@ -11,6 +11,7 @@ const STORE: Store = {
   id: "01931f2e-1111-7000-8000-000000000001",
   ownerId: "01931f2e-0000-7000-8000-000000000009",
   inactiveAfterDays: 45,
+  autoAcceptOrders: true,
   slug: "doces-da-ana",
   routeWords: { products: "produtos", categories: "categorias", search: "busca", cart: "carrinho", signIn: "entrar", verifyEmail: "confirmar-email", resetPassword: "nova-senha", account: "conta", affiliateJoin: "seja-afiliado", accountTabs: { orders: "pedidos", favorites: "favoritos", reviews: "avaliacoes", cashback: "cashback", profile: "perfil", messages: "conversas" } },
   name: "Doces da Ana",
@@ -85,6 +86,8 @@ describe("toUpdatePayload", () => {
 
   it("reads and sends back after how many days a customer turns inactive", () => {
     expect(values.customers).toEqual({ inactiveAfterDays: 45 })
+    expect(values.orders).toEqual({ autoAccept: true })
+    expect(toUpdatePayload(STORE, { ...values, orders: { autoAccept: false } }).autoAcceptOrders).toBe(false)
     expect(toUpdatePayload(STORE, { ...values, customers: { inactiveAfterDays: 90 } }).inactiveAfterDays).toBe(90)
   })
 

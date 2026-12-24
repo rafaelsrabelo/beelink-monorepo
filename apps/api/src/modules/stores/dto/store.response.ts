@@ -164,6 +164,9 @@ export class StoreResponse extends PublicStoreResponse implements Store {
   @ApiProperty({ minimum: 7, maximum: 365, description: 'Days without a valid order before a customer reads as inactive.' })
   inactiveAfterDays!: number;
 
+  @ApiProperty({ description: "Whether a customer's order is accepted by itself: at once when settled with the shop, once paid when charged online." })
+  autoAcceptOrders!: boolean;
+
   @ApiProperty({ type: StoreAddressResponse })
   address!: StoreAddressResponse;
 

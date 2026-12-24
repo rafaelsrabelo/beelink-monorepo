@@ -2997,6 +2997,7 @@ export const ptBR: UiMessages = {
       tabSocial: "Redes sociais",
       tabPayment: "Pagamento",
       tabCustomers: "Clientes",
+      tabOrders: "Pedidos",
       save: "Salvar alterações",
       saving: "Salvando…",
       loading: "Carregando os dados da loja",
@@ -3120,6 +3121,11 @@ export const ptBR: UiMessages = {
       previewLabel: "Prévia das cores",
       previewSample: "Assim a sua loja aparece para o cliente",
       previewAction: "Comprar",
+    },
+    orders: {
+      legend: "Pedidos novos",
+      autoAccept: "Aceitar pedidos automaticamente",
+      autoAcceptHint: "O pedido do cliente já chega aceito, sem ninguém apertar Aceitar. Pago online, é aceito quando o pagamento for confirmado. Entrega com frete a combinar continua esperando você. Depois de aceito, só a loja pode cancelar.",
     },
     customers: {
       legend: "Estágio dos clientes",

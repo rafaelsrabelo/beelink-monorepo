@@ -394,6 +394,18 @@ describe('StoresService.update, the inactive threshold', () => {
   });
 });
 
+describe('StoresService.update, accepting orders by itself', () => {
+  it('keeps the stored choice when the body leaves it out, and writes it when sent', async () => {
+    const { service, fakes } = build();
+
+    await service.update('padaria-do-bairro', OWNER, updateDto);
+    await service.update('padaria-do-bairro', OWNER, { ...updateDto, autoAcceptOrders: false });
+
+    expect(fakes.update.mock.calls[0]?.[0].data).not.toHaveProperty('autoAcceptOrders');
+    expect(fakes.update.mock.calls[1]?.[0].data).toMatchObject({ autoAcceptOrders: false });
+  });
+});
+
 describe('StoresService.publicBySlug', () => {
   it('serves the storefront shape and nothing an owner alone may read', async () => {
     const { service } = build();

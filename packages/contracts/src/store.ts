@@ -256,6 +256,11 @@ export interface Store extends PublicStore {
    * shopkeeper changed it. Owner-only — how a shop sorts its customers is nobody else's business.
    */
   inactiveAfterDays: number;
+  /**
+   * Whether a customer's order is accepted with nobody pressing anything: at once when it is settled
+   * with the shop, once paid when it is charged online, and never while its delivery fee is not agreed.
+   */
+  autoAcceptOrders: boolean;
   address: StoreAddress;
   /** Decimal degrees. Null until the address is complete enough for the API to geocode it. */
   latitude: number | null;
@@ -347,6 +352,8 @@ export interface UpdateStorePayload {
   paymentMethods: PaymentMethod[];
   /** 7 to 365. Absent keeps what is stored, so a client that does not know it cannot reset it. */
   inactiveAfterDays?: number;
+  /** Absent keeps what is stored, as above. */
+  autoAcceptOrders?: boolean;
 }
 
 /** The `errorCode` values the store endpoints answer, beyond the HTTP-status fallbacks (`BAD_REQUEST`, …). */
