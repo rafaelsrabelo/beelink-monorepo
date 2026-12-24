@@ -31,7 +31,7 @@ export const ORDER_INCLUDE = {
 /** What a row of the list is read with: the units, not the lines. */
 export const ORDER_SUMMARY_INCLUDE = {
   customer: { select: customerSelect },
-  items: { select: { quantity: true } },
+  items: { select: { quantity: true, productName: true, variantLabel: true }, orderBy: { position: 'asc' } },
   payments: { select: { status: true, expiresAt: true, paidAt: true, createdAt: true, refundingCents: true } },
   // Only the ones the shop still has to settle (BEELINK-208).
   _count: { select: { strayPayments: { where: { resolvedAt: null } } } },
@@ -108,6 +108,7 @@ export function toOrderSummary(row: OrderSummaryRow): OrderSummary {
     totalCents: row.totalCents,
     deliveryFeeCents: row.deliveryFeeCents,
     itemsCount: row.items.reduce((sum, item) => sum + item.quantity, 0),
+    lines: row.items.map(({ quantity, productName, variantLabel }) => ({ quantity, productName, variantLabel })),
     placedAt: row.placedAt.toISOString(),
   } satisfies OrderSummary;
 }

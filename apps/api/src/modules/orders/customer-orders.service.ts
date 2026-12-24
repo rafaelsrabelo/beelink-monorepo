@@ -19,6 +19,7 @@ import { OrderShipping } from './order-shipping.js';
 import { reorderOf } from './order-reorder.js';
 import { CUSTOMER_ORDER_SITUATIONS, CUSTOMER_ORDERS_PAGE_SIZE, CUSTOMER_ORDERS_PAGE_SIZE_MAX, orderError } from './orders.constants.js';
 import { noteOrderStatus } from '../conversations/order-status-notice.js';
+import { refuseClosedShop } from '../opening/opening-read.js';
 import { OrderPayments } from '../payments/order-payments.service.js';
 import { refusePaidOrder } from '../payments/payment-guards.js';
 import { isOnlineMethod } from '../payments/payment-terms.js';
@@ -56,6 +57,7 @@ export class CustomerOrdersService {
    */
   async place(storeSlug: string, buyer: Buyer, dto: PlaceCustomerOrderDto): Promise<CustomerOrder> {
     const { storeId, customerId, userId, purchase, purchaseId } = await this.buyers.at(storeSlug, buyer);
+    await refuseClosedShop(this.prisma, storeId, new Date());
     // A purchase session spends none of the record's credit: it is the account's (plan 2026-11-06--whatsapp-primeiro).
     if (purchaseId && (dto.cashbackCents ?? 0) > 0) throw new BadRequestException(orderError('ORDER_CASHBACK_REFUSED', 'A purchase session spends no cashback'));
     // A visitor delivers to the address they typed, never to one of the record's (plan 2026-11-06--P0-checkout-sem-codigo).

@@ -3,6 +3,7 @@ import type { PublicCashback } from "./cashback.js";
 import type { PublicCustomDomain } from "./custom-domain.js";
 import type { PublicPageLink } from "./store-pages.js";
 import type { PublicSection } from "./page.js";
+import type { PublicOpening } from "./opening.js";
 import type { StorefrontRouteWords } from "./catalog.js";
 import type { OpeningTemplateId } from "./page-templates.js";
 
@@ -202,6 +203,11 @@ export interface PublicStore {
    * absent or null whenever visitors do not see the page. Only the shop window's read carries it.
    */
   affiliatePage?: PublicAffiliatePagePlacement | null;
+  /**
+   * Whether the shop takes orders now (plan 2026-12-24--horario-e-gestor). Only a shop's own public read
+   * carries it; absent on a site and on every other answer, which reads as open.
+   */
+  opening?: PublicOpening;
   /**
    * The shop's Meta Pixel ID (BEELINK-269), digits only; null with none saved. Public on purpose —
    * any page that loads a pixel shows its ID — and the only thing of the pixel a shop gives: the

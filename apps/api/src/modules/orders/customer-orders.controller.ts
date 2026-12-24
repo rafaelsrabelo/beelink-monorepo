@@ -132,7 +132,7 @@ export class CustomerOrdersController {
   @ApiBadRequestResponse({
     description: 'ORDER_DELIVERY_ADDRESS_MISSING · ORDER_ADDRESS_NOT_FOUND · ORDER_VARIANT_INVALID · ORDER_ITEM_DUPLICATE · ORDER_KIT_INVALID · ORDER_PAYMENT_NOT_ACCEPTED — the channel, the way or the instalments are not what the shop takes now · ORDER_PAYER_DOCUMENT_MISSING · ORDER_TOTAL_TOO_LARGE',
   })
-  @ApiConflictResponse({ description: 'ORDER_STOCK_INSUFFICIENT — `details` is `OrderStockDetails` · ORDER_COUPON_REFUSED — `details` is `OrderCouponRefusedDetails` · ORDER_PAYMENT_BELOW_MINIMUM — `details` is `OrderPaymentBelowMinimumDetails`' })
+  @ApiConflictResponse({ description: 'ORDER_SHOP_CLOSED — `details` is `PublicOpening` · ORDER_STOCK_INSUFFICIENT — `details` is `OrderStockDetails` · ORDER_COUPON_REFUSED — `details` is `OrderCouponRefusedDetails` · ORDER_PAYMENT_BELOW_MINIMUM — `details` is `OrderPaymentBelowMinimumDetails`' })
   @ApiTooManyRequestsResponse({ description: 'Too many orders from this address' })
   place(
     @Param('storeSlug') storeSlug: string,

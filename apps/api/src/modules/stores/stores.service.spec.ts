@@ -129,6 +129,8 @@ function build(stored: StoreRow | null = row): { service: StoresService; fakes: 
       create: fakes.freeze,
     },
     storeSlugHistory: { findUnique: vi.fn().mockResolvedValue(null) },
+    // No hours saved: always open.
+    storeOpening: { findUnique: vi.fn().mockResolvedValue(null) },
     $queryRaw: fakes.taken,
     $executeRaw: fakes.lock,
     // The callback form, handed the same client: what is asserted is the writes, not the boundary.
