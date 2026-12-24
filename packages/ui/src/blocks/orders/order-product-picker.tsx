@@ -10,20 +10,26 @@ import { Button } from "@harness-monorepo/ui/components/button"
 import { Input } from "@harness-monorepo/ui/components/input"
 import { Skeleton } from "@harness-monorepo/ui/components/skeleton"
 import { useFocusOnSwap } from "@harness-monorepo/ui/hooks/use-focus-on-swap"
-import { productImageOf } from "@harness-monorepo/ui/lib/product-image"
 
 // Locales
 import { defaultMessages, format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // Block
+import { OrderProductList, type OrderProductMore } from "./order-product-list"
 import type { OrderProductOption, OrderVariantOption } from "@harness-monorepo/ui/lib/order-form"
 
 export interface OrderProductPickerProps {
   query: string
   onQueryChange: (query: string) => void
-  /** The catalogue's answer for the query — its first page when nothing is typed. */
+  /** The catalogue's answer for the query, as far as it was read; the whole catalogue when nothing is typed. */
   products: readonly OrderProductOption[]
+  /** What is left to read of that answer; null once all of it is on the list. */
+  more?: OrderProductMore | null
+  /** The product just pressed, while its combinations are read. */
+  reading?: string | null
+  /** How many of each product the order carries, by the product's id. */
+  inOrder?: Readonly<Record<string, number>>
   searching?: boolean
   onChoose: (product: OrderProductOption) => void
   /** The product whose combinations are on screen; `variants` is null while they are read. */
@@ -53,6 +59,9 @@ export function OrderProductPicker({
   query,
   onQueryChange,
   products,
+  more = null,
+  reading = null,
+  inOrder = {},
   searching = false,
   onChoose,
   chosen,
@@ -63,6 +72,8 @@ export function OrderProductPicker({
 }: OrderProductPickerProps) {
   const text = messages.orders.form
   const container = useRef<HTMLDivElement>(null)
+  // Where the catalogue was scrolled to: choosing a flavour takes the list away, and the next product is picked from there.
+  const place = useRef(0)
   useFocusOnSwap(chosen ? `product:${chosen.product.id}` : "search", container)
 
   if (chosen) {
@@ -131,26 +142,7 @@ export function OrderProductPicker({
       ) : products.length === 0 ? (
         <p className="text-muted-foreground text-sm">{text.productNone}</p>
       ) : (
-        <ul className="divide-border flex flex-col divide-y rounded-lg border" aria-label={text.products}>
-          {products.map((product) => (
-            <li key={product.id}>
-              <button
-                type="button"
-                aria-label={format(text.productChoose, { name: product.name })}
-                onClick={() => onChoose(product)}
-                className="hover:bg-muted focus-visible:ring-ring flex w-full items-center gap-3 px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset"
-              >
-                <img src={productImageOf(product.imageUrl)} alt="" className="size-10 shrink-0 rounded-md object-cover" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-medium">{product.name}</span>
-                  <span className="text-muted-foreground text-xs tabular-nums">
-                    {[money(product.priceCents), product.sku].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <OrderProductList key={query} products={products} onChoose={onChoose} reading={reading} inOrder={inOrder} more={more} place={query === "" ? place : null} money={money} messages={messages} />
       )}
     </div>
   )

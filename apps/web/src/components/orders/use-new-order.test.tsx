@@ -16,14 +16,14 @@ import { ptBR } from "@harness-monorepo/ui/locales/pt-BR"
 // App
 import { useNewOrder } from "./use-new-order"
 
-const mocks = vi.hoisted(() => ({ push: vi.fn(), fetchProduct: vi.fn() }))
+const mocks = vi.hoisted(() => ({ push: vi.fn(), fetchProduct: vi.fn(), pages: undefined as unknown }))
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }))
 vi.mock("./use-delivery-to", () => ({ useDeliveryTo: () => undefined }))
 vi.mock("@/services/catalog/catalog-requests", () => ({ fetchProduct: mocks.fetchProduct }))
 vi.mock("@/services/catalog/catalog-hooks", () => ({
   catalogKeys: { products: (slug: string) => ["catalog", slug, "products"], product: (slug: string, id: string) => ["catalog", slug, "product", id] },
-  useProducts: () => ({ data: undefined, isFetching: false, error: null }),
+  useProductPages: () => ({ data: mocks.pages, hasNextPage: false, isFetching: false, error: null }),
   useProduct: () => ({ data: undefined, error: null }),
 }))
 
@@ -173,5 +173,40 @@ describe("useNewOrder, opened from the manager (plan 2026-12-24--venda-no-gestor
     act(() => void result.current.submit())
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ number: 7 }))
     expect(mocks.push).not.toHaveBeenCalled()
+  })
+})
+
+describe("useNewOrder, picking from the catalogue", () => {
+  const mounted = () => {
+    network()
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    return renderHook(() => useNewOrder("loja", bia, ptBR), { wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> })
+  }
+  const read = (id: string, options: unknown[] = []) => ({ id, name: id, options, variants: [{ id: `v-${id}`, optionValueIds: [], isActive: true, priceCents: 5000, sku: null, trackStock: false, stockQuantity: null }] })
+
+  it("lists every page read, one row a product and no kit", () => {
+    const row = (id: string, kit = false) => ({ ...whey, id, kit })
+    mocks.pages = { pages: [{ products: [row("p1"), row("k", true)] }, { products: [row("p1"), row("p2")] }] }
+    expect(mounted().result.current.picker.products.map((product) => product.id)).toEqual(["p1", "p2"])
+    mocks.pages = undefined
+  })
+
+  it("adds both of two products pressed in a row, with the list still there, and counts them", async () => {
+    mocks.fetchProduct.mockImplementation((_slug: string, id: string) => Promise.resolve(read(id)))
+    const { result } = mounted()
+    await act(async () => {
+      result.current.picker.onChoose(whey)
+      result.current.picker.onChoose({ ...whey, id: "p2" })
+    })
+    await waitFor(() => expect(result.current.picker.inOrder).toEqual({ p1: 1, p2: 1 }))
+    expect(result.current.picker).toMatchObject({ chosen: null, reading: null })
+  })
+
+  it("opens the combinations of a product that has options", async () => {
+    mocks.fetchProduct.mockResolvedValue(read("p1", [{ id: "o", name: "Sabor", values: [] }]))
+    const { result } = mounted()
+    await act(async () => result.current.picker.onChoose(whey))
+    await waitFor(() => expect(result.current.picker.chosen?.product.id).toBe("p1"))
+    expect(result.current.lines.lines).toEqual([])
   })
 })

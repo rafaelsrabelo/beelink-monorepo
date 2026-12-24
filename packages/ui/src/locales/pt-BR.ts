@@ -1892,6 +1892,8 @@ export const ptBR: UiMessages = {
       productSearchLabel: "Buscar produto",
       productSearchPlaceholder: "Nome ou código",
       productNone: "Nenhum produto com essa busca.",
+      productsMore: "Ver mais produtos",
+      productInOrder: "{count} no pedido",
       productBack: "Outros produtos",
       productChoose: "Escolher {name}",
       variantAdd: "Adicionar {name}",
