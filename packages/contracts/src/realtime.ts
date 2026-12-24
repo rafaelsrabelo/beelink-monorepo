@@ -9,8 +9,12 @@ import type { OrderPaymentStatus, StrayPaymentReason } from "./payment.js";
  * which comes from the REST with the checks it always has.
  */
 export type RealtimeEvent =
-  /** Who placed it: the panel tells only of what came from outside (BEELINK-163). */
-  | { type: "order.created"; orderNumber: number; placedBy: OrderPlacedBy }
+  /**
+   * Who placed it: the panel tells only of what came from outside (BEELINK-163).
+   * `awaitingPayment` is an order charged online and not paid yet: not news to the shop, whose news
+   * is the `order.payment` that approves it.
+   */
+  | { type: "order.created"; orderNumber: number; placedBy: OrderPlacedBy; awaitingPayment: boolean }
   | { type: "order.status"; orderNumber: number; status: OrderStatus }
   /**
    * Where the order's charge stands changed, as Asaas told it (BEELINK-206). `stray` names money

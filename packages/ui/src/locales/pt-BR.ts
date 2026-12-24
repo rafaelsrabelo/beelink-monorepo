@@ -1801,7 +1801,7 @@ export const ptBR: UiMessages = {
       },
     },
     title: "Pedidos",
-    description: "Os pedidos da loja, do mais recente ao mais antigo.",
+    description: "Os pedidos da loja, do mais recente ao mais antigo. O pedido pago pelo site entra quando o pagamento é aprovado; antes disso, fica em Aguardando pagamento.",
     newOrder: "Registrar pedido",
     searchLabel: "Buscar pedidos",
     searchPlaceholder: "Número, nome ou celular",

@@ -6,7 +6,7 @@ import { panelKeysOf, shopperReadOf } from "./realtime-invalidation"
 
 describe("what an event reads again", () => {
   it("in the panel: the lists, the customers and the stock for a new order, the opened order and its conversation for a move", () => {
-    expect(panelKeysOf({ type: "order.created", orderNumber: 7, placedBy: "CUSTOMER" }, "loja")).toEqual([
+    expect(panelKeysOf({ type: "order.created", orderNumber: 7, placedBy: "CUSTOMER", awaitingPayment: false }, "loja")).toEqual([
       ["orders", "loja", "list"],
       ["store-customers", "loja"],
       ["catalog", "loja", "products"],
@@ -29,8 +29,8 @@ describe("what an event reads again", () => {
 
   /** BEELINK-309: whatever moves a number in the menu reads the counts again — of that shop, and of no other. */
   it.each([
-    { type: "order.created", orderNumber: 7, placedBy: "CUSTOMER" },
-    { type: "order.created", orderNumber: 7, placedBy: "SHOP" },
+    { type: "order.created", orderNumber: 7, placedBy: "CUSTOMER", awaitingPayment: false },
+    { type: "order.created", orderNumber: 7, placedBy: "SHOP", awaitingPayment: false },
     { type: "order.status", orderNumber: 7, status: "ACCEPTED" },
     { type: "order.status", orderNumber: 7, status: "DELIVERED" },
     { type: "order.status", orderNumber: 7, status: "CANCELLED" },
@@ -42,8 +42,9 @@ describe("what an event reads again", () => {
     expect(panelKeysOf(event, "loja")).not.toContainEqual(["panel-counts", "outra"])
   })
 
-  it("in the panel: a payment moves no count of the menu", () => {
-    expect(panelKeysOf({ type: "order.payment", orderNumber: 7, status: "RECEIVED", stray: null, approved: true }, "loja")).not.toContainEqual(["panel-counts", "loja"])
+  /** An order charged online counts as open only once it is paid: the payment is what moves the number. */
+  it("in the panel: the menu's counts again on a payment", () => {
+    expect(panelKeysOf({ type: "order.payment", orderNumber: 7, status: "RECEIVED", stray: null, approved: true }, "loja")).toContainEqual(["panel-counts", "loja"])
   })
 
   /** A payment that moved (BEELINK-206): the panel reads the list and the order; the shop window, that order's charge and the page. */
@@ -52,6 +53,7 @@ describe("what an event reads again", () => {
     expect(panelKeysOf(paid, "loja")).toEqual([
       ["orders", "loja", "list"],
       ["orders", "loja", "detail", 7],
+      ["panel-counts", "loja"],
     ])
     expect(shopperReadOf(paid, "loja")).toEqual({ keys: [["storefront", "loja", "payment", 7]], page: true })
   })

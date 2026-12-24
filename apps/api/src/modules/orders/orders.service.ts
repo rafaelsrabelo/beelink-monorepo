@@ -27,7 +27,7 @@ import { noteOrderStatus } from '../conversations/order-status-notice.js';
 import { OrderPayments } from '../payments/order-payments.service.js';
 import { OrderRefunds } from '../payments/order-refunds.service.js';
 import { markPaidSeen } from '../payments/payment-facts.js';
-import { paymentFilterOf } from '../payments/payment-filter.js';
+import { NOT_ARRIVED, paymentFilterOf } from '../payments/payment-filter.js';
 import { refuseUnrefundedOrder } from '../payments/payment-guards.js';
 import { RealtimePublisher } from '../realtime/realtime-publisher.js';
 
@@ -85,7 +85,7 @@ export class OrdersService {
       affiliateChoice: dto.affiliateId ?? null,
       customerOf: (tx) => this.customerOf(tx, storeId, dto.customer),
     });
-    this.realtime.publish({ storeId, customerId: order.customerId }, { type: 'order.created', orderNumber: order.number, placedBy: 'SHOP' });
+    this.realtime.publish({ storeId, customerId: order.customerId }, { type: 'order.created', orderNumber: order.number, placedBy: 'SHOP', awaitingPayment: false });
     return toOrder(order);
   }
 
@@ -99,8 +99,12 @@ export class OrdersService {
     const byNumberOnly = raw.startsWith('#');
     const term = raw.replace(/^#/, '');
     const digits = term.replace(/\D/g, '');
+    // An order nobody paid yet has not reached the shop. It is still found by whoever looks for it: by
+    // its payment, its number or name, its customer or affiliate, or among the cancelled ones.
+    const lookedFor = Boolean(query.payment || term || query.customerId || query.affiliateId) || query.status === 'CANCELLED';
     const where: Prisma.OrderWhereInput = {
       storeId,
+      ...(lookedFor ? {} : { NOT: NOT_ARRIVED }),
       // Both asked: an order waiting for money that is also in that status. The payment's own
       // condition on the status gives way to the one asked.
       ...(query.payment ? paymentFilterOf(query.payment) : {}),

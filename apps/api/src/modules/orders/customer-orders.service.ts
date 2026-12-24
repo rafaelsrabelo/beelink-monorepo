@@ -21,6 +21,7 @@ import { CUSTOMER_ORDER_SITUATIONS, CUSTOMER_ORDERS_PAGE_SIZE, CUSTOMER_ORDERS_P
 import { noteOrderStatus } from '../conversations/order-status-notice.js';
 import { OrderPayments } from '../payments/order-payments.service.js';
 import { refusePaidOrder } from '../payments/payment-guards.js';
+import { awaitsPayment } from '../payments/payment-filter.js';
 import { isOnlineMethod } from '../payments/payment-terms.js';
 import { PLACE_CHARGE_BUDGET_MS } from '../payments/payments.constants.js';
 import { RealtimePublisher } from '../realtime/realtime-publisher.js';
@@ -100,7 +101,7 @@ export class CustomerOrdersService {
       affiliateVisit: placedAffiliateVisitOf(dto.affiliateVisit),
       customerOf: async () => customerId,
     });
-    this.realtime.publish({ storeId, customerId }, { type: 'order.created', orderNumber: placed.number, placedBy: 'CUSTOMER' });
+    this.realtime.publish({ storeId, customerId }, { type: 'order.created', orderNumber: placed.number, placedBy: 'CUSTOMER', awaitingPayment: awaitsPayment(placed) });
     // After the commit, with no lock held, and never failing the order: should Asaas not answer, the
     // order goes back without a charge and its customer makes one from it. A fee not agreed yet is
     // no total to charge.

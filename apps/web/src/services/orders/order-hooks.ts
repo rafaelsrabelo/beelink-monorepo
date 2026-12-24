@@ -182,6 +182,8 @@ export function useOrderDeliveryFee(slug: string, number: number): UseMutationRe
       queryClient.setQueryData(orderKeys.detail(slug, number), order)
       void queryClient.invalidateQueries({ queryKey: orderKeys.lists(slug) })
       void queryClient.invalidateQueries({ queryKey: customerKeys.store(slug) })
+      // With its total closed, an order charged online waits for its payment and leaves the open ones.
+      void queryClient.invalidateQueries({ queryKey: panelCountsKeys.shop(slug) })
     },
     onError: () => queryClient.invalidateQueries({ queryKey: orderKeys.detail(slug, number) }),
   })

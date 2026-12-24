@@ -265,7 +265,7 @@ export class ListOrdersDto implements OrderListQuery {
 
   @ApiPropertyOptional({
     enum: ORDER_PAYMENT_FILTERS,
-    description: 'By where the money stands (BEELINK-207): PAID holds the customer\'s money; PENDING is charged online, not cancelled and never paid; PAID_UNSEEN is paid and not opened since; STRAY has money it did not ask for.',
+    description: 'By where the money stands (BEELINK-207): PAID holds the customer\'s money; PENDING is charged online, not cancelled and never paid; PAID_UNSEEN is paid and not opened since; STRAY has money it did not ask for. Absent leaves out an order charged online and not paid yet, unless q, customerId, affiliateId or status CANCELLED looks for it.',
   })
   @IsOptional()
   @blankToNull

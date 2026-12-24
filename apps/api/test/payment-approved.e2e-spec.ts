@@ -5,7 +5,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { MockInstance } from 'vitest';
 
 // Types
-import type { CustomerConversation, Order, OrderPage, RealtimeEvent, ShopConversation } from '@harness-monorepo/contracts';
+import type { CustomerConversation, Order, OrderPage, PanelCounts, RealtimeEvent, ShopConversation } from '@harness-monorepo/contracts';
 
 // App
 import { AsaasClient, AsaasUnreachable } from '../src/modules/integrations/asaas/asaas.client.js';
@@ -193,13 +193,50 @@ describe('a paid order tells its customer and its shop (BEELINK-207)', () => {
       expect(await numbers('payment=PENDING&status=RECEIVED')).toEqual([2]);
       expect(await numbers('payment=PAID&status=DELIVERED')).toEqual([]);
       expect(await numbers('payment=STRAY')).toEqual([]);
-      expect(await numbers('')).toEqual([4, 3, 2, 1]);
+      // The second has not reached the shop: nobody paid it. Nor did the fourth, which its customer gave up on.
+      expect(await numbers('')).toEqual([3, 1]);
       expect((await shop.call('GET', '/api/stores/lessari/orders?payment=SOMETHING', shop.owner)).statusCode).toBe(400);
 
-      const rows = (await list('')).orders;
+      const rows = [...(await list('')).orders, ...(await list('payment=PENDING')).orders];
       expect(rows.find((order) => order.number === 1)).toMatchObject({ paymentChannel: 'ONLINE', payment: { status: 'RECEIVED', paidAt: expect.any(String) }, strays: 0 });
       expect(rows.find((order) => order.number === 2)).toMatchObject({ payment: { status: 'PENDING', paidAt: null }, strays: 0 });
       expect(rows.find((order) => order.number === 3)).toMatchObject({ paymentChannel: 'OFFLINE', payment: null });
+    });
+
+    it('keeps an order charged online from the shop until it is paid', async () => {
+      const open = async () => (await shop.call('GET', '/api/stores/lessari/panel-counts', shop.owner)).json<PanelCounts>().openOrders;
+      await shop.place();
+      await shop.place({ paymentMethod: 'CREDIT_CARD' });
+
+      expect(told.mock.calls.map(([, event]) => event).filter((event) => event.type === 'order.created')).toEqual([
+        { type: 'order.created', orderNumber: 1, placedBy: 'CUSTOMER', awaitingPayment: true },
+        { type: 'order.created', orderNumber: 2, placedBy: 'CUSTOMER', awaitingPayment: true },
+      ]);
+      for (const query of ['', 'status=RECEIVED', 'status=OPEN']) expect(await numbers(query), query).toEqual([]);
+      expect(await open()).toBe(0);
+      // Whoever looks for it finds it.
+      expect(await numbers('payment=PENDING')).toEqual([2, 1]);
+      expect(await numbers('q=%231')).toEqual([1]);
+      expect(await numbers('q=Bia')).toEqual([2, 1]);
+
+      asaas.pay(asaas.payments[0]!.id);
+      await hear('evt_1');
+
+      for (const query of ['', 'status=RECEIVED', 'status=OPEN']) expect(await numbers(query), query).toEqual([1]);
+      expect(await open()).toBe(1);
+    });
+
+    it('gives the shop at once what is not waiting for money: a fee to agree, and an order it took unpaid', async () => {
+      await shop.place();
+      await prisma.order.update({ where: { id: await shop.orderId(1) }, data: { fulfillment: 'DELIVERY', deliveryFeeCents: null, paymentDueAt: null } });
+      expect(await numbers('status=RECEIVED')).toEqual([1]);
+
+      expect((await shop.call('PUT', '/api/stores/lessari/orders/1/delivery-fee', shop.owner, { deliveryFeeCents: 500 })).statusCode).toBe(200);
+      expect(await numbers('status=RECEIVED')).toEqual([]);
+
+      // Accepted all the same — paid at the counter, say: it is on the shop's hands from then on.
+      expect((await shop.call('PATCH', '/api/stores/lessari/orders/1/status', shop.owner, { status: 'ACCEPTED' })).statusCode).toBe(200);
+      expect(await numbers('status=OPEN')).toEqual([1]);
     });
 
     it('finds the orders with money they did not ask for', async () => {

@@ -653,8 +653,10 @@ describe("an order's charge at the shop's own Asaas account (BEELINK-204)", () =
 
       expect(await panelOrder(1)).toMatchObject({ paymentChannel: 'ONLINE', installments: 2, payment: { status: 'PENDING', method: 'CREDIT_CARD', installments: 2, amountCents: 5990, providerStatus: 'PENDING', lastError: null } });
       expect(await panelOrder(2)).toMatchObject({ paymentChannel: 'OFFLINE', installments: 1, payment: null });
-      const list = (await call('GET', '/api/stores/lessari/orders', owner)).json<OrderPage>().orders;
-      expect(list).toMatchObject([{ number: 2, paymentChannel: 'OFFLINE', payment: null }, { number: 1, paymentChannel: 'ONLINE', payment: { status: 'PENDING', expiresAt: endOfBrasiliaDay(dayIn(3)).toISOString() } }]);
+      // The one not paid yet is not among the shop's orders: it is on the list of those waiting for payment.
+      const list = async (query: string) => (await call('GET', `/api/stores/lessari/orders${query}`, owner)).json<OrderPage>().orders;
+      expect(await list('')).toMatchObject([{ number: 2, paymentChannel: 'OFFLINE', payment: null }]);
+      expect(await list('?payment=PENDING')).toMatchObject([{ number: 1, paymentChannel: 'ONLINE', payment: { status: 'PENDING', expiresAt: endOfBrasiliaDay(dayIn(3)).toISOString() } }]);
       const mine = (await call('GET', '/api/stores/lessari/customer/orders', shopper)).json<CustomerOrderPage>().orders;
       expect(mine).toMatchObject([{ number: 2, paymentChannel: 'OFFLINE', payment: null }, { number: 1, paymentChannel: 'ONLINE', payment: { status: 'PENDING' } }]);
     });
