@@ -49,6 +49,12 @@ const site = createServer((request, response) => {
 
 const powershell = (script) => execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim()
 
+/** The app's own window, by its title: the process has others that nobody sees. `close` is what the X sends. */
+const TITLE = "Gestor bee-link"
+const NATIVE = `Add-Type -Namespace Smoke -Name Native -MemberDefinition '[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(IntPtr c, string t); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'; $h = [Smoke.Native]::FindWindow([IntPtr]::Zero, '${TITLE}');`
+const isVisible = () => powershell(`${NATIVE} [Smoke.Native]::IsWindowVisible($h)`) === "True"
+const close = () => powershell(`${NATIVE} [Smoke.Native]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)`)
+
 async function until(what, holds) {
   for (let waited = 0; waited < 60_000; waited += 250) {
     if (holds()) return
@@ -85,9 +91,10 @@ try {
     powershell(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${process.env.SMOKE_SCREENSHOT}')`)
   }
 
-  check("the window takes a close", powershell(`(Get-Process -Id ${app.pid}).CloseMainWindow()`) === "True")
+  check("the window is on the screen", isVisible())
+  close()
   await sleep(2000)
-  check("a closed window is hidden", powershell(`(Get-Process -Id ${app.pid}).MainWindowHandle`) === "0")
+  check("a closed window is hidden", !isVisible())
   const closedAt = Date.now()
   await sleep(HIDDEN_MS)
   const heard = beats.filter((at) => at > closedAt)
