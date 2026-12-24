@@ -7,6 +7,7 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -210,4 +211,9 @@ export class UpdateStoreDto implements UpdateStorePayload {
   @Min(INACTIVE_AFTER_DAYS_MIN)
   @Max(INACTIVE_AFTER_DAYS_MAX)
   inactiveAfterDays?: number;
+
+  @ApiPropertyOptional({ description: "Whether a customer's order is accepted by itself. Absent keeps what is stored." })
+  @ValidateIf((_dto: unknown, value: unknown) => value !== undefined)
+  @IsBoolean()
+  autoAcceptOrders?: boolean;
 }

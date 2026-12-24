@@ -159,6 +159,7 @@ export function toStore(row: StoreRow, now: Date = new Date()): WireStore {
     ...toPublicStore(row),
     ownerId: row.ownerId,
     inactiveAfterDays: row.inactiveAfterDays,
+    autoAcceptOrders: row.autoAcceptOrders,
     address: {
       street: row.addressStreet,
       number: row.addressNumber,

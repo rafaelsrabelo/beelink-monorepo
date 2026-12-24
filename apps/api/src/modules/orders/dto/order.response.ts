@@ -168,6 +168,7 @@ export class OrderSummaryResponse implements OrderSummary {
   @ApiProperty({ type: Number, nullable: true, description: 'Null while a delivery\'s fee is not agreed ("a combinar"); zero is a free delivery.' }) deliveryFeeCents!: number | null;
   @ApiProperty({ description: 'Units across every line.' }) itemsCount!: number;
   @ApiProperty({ type: [OrderSummaryLineResponse] }) lines!: OrderSummaryLineResponse[];
+  @ApiProperty({ description: "Accepted by the shop's own setting, with nobody pressing anything." }) autoAccepted!: boolean;
   @ApiProperty({ format: 'date-time' }) placedAt!: string;
 }
 

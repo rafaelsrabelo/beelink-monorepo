@@ -7,6 +7,7 @@ import type { OrderPaymentModel } from '../../generated/prisma/models.js';
 import { methodOfPlan, type ChargePlan } from './charge-plan.js';
 import { nextCheckAfter } from './payment-checks.js';
 import { notePaymentApproved } from '../conversations/order-status-notice.js';
+import { acceptByItself } from '../orders/order-auto-accept.js';
 import { owePurchase } from '../integrations/meta-pixel/meta-purchase-outbox.js';
 import { DEAD_STATUSES, holdsMoney, isLive, statusAfter, statusSaidBy, wasPaid } from './payment-status.js';
 import { reconcileRefunds, settleRefundMoney, unrefundedOf } from './payment-refunds.js';
@@ -106,7 +107,10 @@ async function tellPaid(tx: Tx, order: { id: string; storeId: string }, at: Date
 
   const owed = Boolean(current.customer.user?.emailVerifiedAt) && current.customer.notifyOrders;
   const { count } = await tx.orderPaidNotice.createMany({ data: [{ orderId: order.id, storeId: order.storeId, createdAt: at, nextAttemptAt: at, sentAt: owed ? null : at }], skipDuplicates: true });
-  if (count > 0) await notePaymentApproved(tx, { id: order.id, customerId: current.customerId }, at);
+  if (count === 0) return;
+  await notePaymentApproved(tx, { id: order.id, customerId: current.customerId }, at);
+  // The money was all it waited for, at a shop that accepts by itself. Its e-mail goes at the outbox's next sweep.
+  await acceptByItself(tx, order.id);
 }
 
 /** Somebody at the shop opened a paid order: the bell stops telling of it. Answers whether it was still telling. */

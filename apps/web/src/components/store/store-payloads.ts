@@ -95,6 +95,7 @@ export function toSettingsValues(store: Store): StoreSettingsValues {
     },
     paymentMethods: store.paymentMethods,
     customers: { inactiveAfterDays: store.inactiveAfterDays },
+    orders: { autoAccept: store.autoAcceptOrders },
   }
 }
 
@@ -122,6 +123,7 @@ export function toUpdatePayload(store: Store, values: StoreSettingsValues): Upda
     layoutSettings: store.layoutSettings,
     paymentMethods: values.paymentMethods,
     inactiveAfterDays: values.customers.inactiveAfterDays,
+    autoAcceptOrders: values.orders.autoAccept,
   } satisfies UpdateStorePayload
 }
 

@@ -11,7 +11,7 @@ import { ptBR as messages } from "@harness-monorepo/ui/locales/pt-BR"
 import { ageOf, gestorCardOf, gestorColumnsOf, gestorOrderHrefOf, nextStatusOf } from "./gestor-board"
 
 const now = new Date("2026-11-10T17:30:00.000Z")
-const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "DELIVERY", totalCents: 4786, deliveryFeeCents: 700, itemsCount: 7, strays: 0 } as const
+const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "DELIVERY", totalCents: 4786, deliveryFeeCents: 700, itemsCount: 7, strays: 0, autoAccepted: false } as const
 const lines = [{ quantity: 2, productName: "Dindin de coco", variantLabel: null }]
 
 const order = (number: number, status: OrderSummary["status"], minutesAgo: number, patch: Partial<OrderSummary> = {}): OrderSummary => ({

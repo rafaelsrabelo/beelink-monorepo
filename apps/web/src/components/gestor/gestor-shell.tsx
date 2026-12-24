@@ -23,8 +23,12 @@ import { useStore } from "@/services/stores/store-hooks"
 import { useGestor } from "@/stores/gestor"
 import { GestorOpening } from "./gestor-opening"
 import { GestorRealtime } from "./gestor-realtime"
+import { useAutoAcceptedNews } from "./use-auto-accepted-news"
 import { useGestorBell } from "./use-gestor-bell"
 import { useWakeLock } from "./use-wake-lock"
+
+/** The most a page holds: an order paid long after it was placed is far down the list, and still has to ring. */
+const ACCEPTED_READ = 100
 
 export interface GestorShellProps {
   slug: string
@@ -42,17 +46,19 @@ function placeOf(pathname: string): GestorNavKey {
 /**
  * The manager around its three screens (plan 2026-11-10--modo-gestor): the frame, the channel, and
  * the bell — here and not on the board, so it rings on the coupons and the conversations too. It
- * rings while any order waits to be accepted, once the opening tap gave it the browser's leave, and
- * that same tap keeps the screen on.
+ * rings while any order waits to be accepted, and a few times for one the shop accepted by itself,
+ * once the opening tap gave it the browser's leave, and that same tap keeps the screen on.
  */
 export function GestorShell({ slug, locale, messages, children }: GestorShellProps) {
   const pathname = usePathname()
   const store = useStore(slug)
   const counts = usePanelCounts(slug)
   const received = useOrders(slug, { status: "RECEIVED", pageSize: 1 }, { refetchInterval: WAITING_EVERY_MS })
+  const accepted = useOrders(slug, { status: "ACCEPTED", pageSize: ACCEPTED_READ }, { refetchInterval: WAITING_EVERY_MS })
+  const news = useAutoAcceptedNews(accepted.data?.orders)
   const { started, soundOn, start, setSound } = useGestor()
   const waiting = received.data?.total ?? 0
-  const bell = useGestorBell(started && soundOn && waiting > 0)
+  const bell = useGestorBell(started && soundOn && (waiting > 0 || news))
   useWakeLock(started)
 
   // A tab behind another still says an order waits.

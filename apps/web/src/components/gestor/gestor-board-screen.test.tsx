@@ -25,7 +25,7 @@ vi.mock("@/services/orders/order-hooks", () => ({
 }))
 vi.mock("./gestor-order-sheet", () => ({ GestorOrderSheet: ({ number, tab }: { number: number; tab: string }) => <p>pedido aberto {number} {tab}</p> }))
 
-const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "PICKUP", totalCents: 2100, deliveryFeeCents: 0, itemsCount: 3, strays: 0, lines: [{ quantity: 3, productName: "Dindin de coco", variantLabel: null }], placedAt: "2026-11-10T17:00:00.000Z" } satisfies Partial<OrderSummary>
+const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "PICKUP", totalCents: 2100, deliveryFeeCents: 0, itemsCount: 3, strays: 0, autoAccepted: false, lines: [{ quantity: 3, productName: "Dindin de coco", variantLabel: null }], placedAt: "2026-11-10T17:00:00.000Z" } satisfies Partial<OrderSummary>
 const unpaid: OrderSummary = { ...base, number: 12, status: "RECEIVED", paymentMethod: "MONEY", paymentChannel: "OFFLINE", payment: null }
 const paid: OrderSummary = { ...base, number: 11, status: "RECEIVED", paymentMethod: "PIX", paymentChannel: "ONLINE", payment: { status: "RECEIVED", expiresAt: null, paidAt: base.placedAt, refundingCents: 0 } }
 const pageOf = (orders: OrderSummary[]): OrderPage => ({ orders, total: orders.length, page: 1, pageSize: 100 })

@@ -17,6 +17,7 @@ import { refreshBooks } from '../customers/customer-books.js';
 import { lockCustomer } from '../customers/customer-lock.js';
 import { owePurchase } from '../integrations/meta-pixel/meta-purchase-outbox.js';
 import { redeemCoupon } from '../promotions/order-discounts.js';
+import { acceptByItself } from './order-auto-accept.js';
 import { businessDaysAfter } from './business-days.js';
 import { deliveryOf, deliveryWindowColumnsOf, type CustomerAddressRow } from './order-delivery.js';
 import { readOrderLines } from './order-lines.js';
@@ -255,8 +256,10 @@ export class OrderPlacement {
       // An order settled with the shop is a purchase the moment it is placed (BEELINK-274): what that
       // owes Meta is written with it, and sent by nobody here. One charged online owes it when paid.
       if (actor === 'CUSTOMER' && placement.marketingConsent) await owePurchase(tx, order.id, 'PLACED', placement.placedAt);
+      // Only a customer's order waits to be accepted: the shopkeeper's own is born so.
+      const auto = await acceptByItself(tx, order.id);
       // Read once everything placing it did is written: its cashback's lot included.
-      return { order: await tx.order.findUniqueOrThrow({ where: { id: order.id }, include: ORDER_INCLUDE }), owed };
+      return { order: await tx.order.findUniqueOrThrow({ where: { id: order.id }, include: ORDER_INCLUDE }), owed: owed || auto.owed };
     });
     if (placed.owed) this.mailer.dispatch();
     return placed.order;

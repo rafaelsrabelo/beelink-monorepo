@@ -166,6 +166,9 @@ model Store {
   /// computed from it when read, never stored, so changing it moves every customer at once.
   inactiveAfterDays Int @default(60)
 
+  /// Whether a customer's order is accepted by itself (`orders/order-auto-accept.ts`). Off until the shop asks.
+  autoAcceptOrders Boolean @default(false)
+
   /// When the owner last opened the panel's reviews (BEELINK-158): those written after it are the
   /// menu's "new". Null counts every one — none was seen yet.
   reviewsSeenAt DateTime?

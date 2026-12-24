@@ -2997,6 +2997,7 @@ export const en: UiMessages = {
       tabSocial: "Social networks",
       tabPayment: "Payment",
       tabCustomers: "Customers",
+      tabOrders: "Orders",
       save: "Save changes",
       saving: "Saving…",
       loading: "Loading the shop data",
@@ -3120,6 +3121,11 @@ export const en: UiMessages = {
       previewLabel: "Colour preview",
       previewSample: "This is how your shop looks to a customer",
       previewAction: "Buy",
+    },
+    orders: {
+      legend: "New orders",
+      autoAccept: "Accept orders automatically",
+      autoAcceptHint: "A customer's order arrives already accepted, with nobody pressing Accept. One paid online is accepted once the payment is confirmed. A delivery whose fee is still to be agreed keeps waiting for you. Once accepted, only the shop can cancel.",
     },
     customers: {
       legend: "Customer stage",

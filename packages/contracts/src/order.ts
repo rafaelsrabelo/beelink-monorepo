@@ -222,6 +222,8 @@ export interface OrderSummary {
   itemsCount: number;
   /** What was ordered, a line each, in the order's own order: what the counter prepares without opening it. */
   lines: OrderSummaryLine[];
+  /** The shop's own setting accepted it, with nobody pressing anything: what the manager's bell still has to tell of. */
+  autoAccepted: boolean;
   placedAt: string;
 }
 

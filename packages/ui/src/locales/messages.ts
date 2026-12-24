@@ -3594,6 +3594,7 @@ export interface UiMessages {
       tabSocial: string
       tabPayment: string
       tabCustomers: string
+      tabOrders: string
       save: string
       saving: string
       loading: string
@@ -3727,6 +3728,11 @@ export interface UiMessages {
       previewLabel: string
       previewSample: string
       previewAction: string
+    }
+    orders: {
+      legend: string
+      autoAccept: string
+      autoAcceptHint: string
     }
     customers: {
       legend: string

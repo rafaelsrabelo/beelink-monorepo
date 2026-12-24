@@ -274,6 +274,7 @@ export class StoresService {
         layoutSettings: { ...dto.layoutSettings },
         paymentMethods: dto.paymentMethods,
         ...(dto.inactiveAfterDays === undefined ? {} : { inactiveAfterDays: dto.inactiveAfterDays }),
+        ...(dto.autoAcceptOrders === undefined ? {} : { autoAcceptOrders: dto.autoAcceptOrders }),
       },
       include: storeInclude,
     });
