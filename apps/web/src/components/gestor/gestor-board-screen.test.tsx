@@ -13,7 +13,7 @@ import { ptBR as ui } from "@harness-monorepo/ui/locales/pt-BR"
 import { ptBR as web } from "@/locales/pt-BR"
 import { GestorBoardScreen } from "./gestor-board-screen"
 
-const mocks = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), search: new URLSearchParams(), orders: vi.fn(), move: vi.fn() }))
+const mocks = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), search: new URLSearchParams(), orders: vi.fn(), move: vi.fn(), wide: false }))
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
@@ -32,7 +32,15 @@ vi.mock("./gestor-sale-sheet", () => ({
     </div>
   ),
 }))
-vi.mock("./gestor-order-sheet", () => ({ GestorOrderSheet: ({ number, tab }: { number: number; tab: string }) => <p>pedido aberto {number} {tab}</p> }))
+vi.mock("./gestor-order-sheet", () => ({
+  GestorOrderSheet: ({ number, docked, tab }: { number: number; docked: boolean; tab: string }) => (
+    <div>
+      <p>pedido aberto {number} {tab} {docked ? "ao lado" : "por cima"}</p>
+      <input aria-label="mensagem" />
+    </div>
+  ),
+}))
+vi.mock("./use-wide-screen", () => ({ useWideScreen: () => mocks.wide }))
 
 const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "PICKUP", totalCents: 2100, deliveryFeeCents: 0, itemsCount: 3, strays: 0, autoAccepted: false, lines: [{ quantity: 3, productName: "Dindin de coco", variantLabel: null }], placedAt: "2026-11-10T17:00:00.000Z" } satisfies Partial<OrderSummary>
 const unpaid: OrderSummary = { ...base, number: 12, status: "RECEIVED", paymentMethod: "MONEY", paymentChannel: "OFFLINE", payment: null }
@@ -41,6 +49,7 @@ const pageOf = (orders: OrderSummary[]): OrderPage => ({ orders, total: orders.l
 
 beforeEach(() => {
   mocks.search = new URLSearchParams()
+  mocks.wide = false
   mocks.orders.mockImplementation((_slug: string, query: { status?: string }) => ({ data: pageOf(query.status === "OPEN" ? [unpaid, paid] : []), error: null, isPending: false }))
 })
 afterEach(() => vi.clearAllMocks())
@@ -78,7 +87,20 @@ describe("GestorBoardScreen", () => {
   it("opens the order the address names, on the tab it names", () => {
     mocks.search = new URLSearchParams("pedido=12&aba=conversa")
     renderScreen()
-    expect(screen.getByText("pedido aberto 12 conversa")).toBeInTheDocument()
+    expect(screen.getByText("pedido aberto 12 conversa por cima")).toBeInTheDocument()
+  })
+
+  it("docks the opened order on a wide screen, and carries nothing typed on one to the next", async () => {
+    mocks.wide = true
+    mocks.search = new URLSearchParams("pedido=12")
+    const { rerender } = renderScreen()
+    expect(screen.getByText("pedido aberto 12 pedido ao lado")).toBeInTheDocument()
+    await userEvent.type(screen.getByRole("textbox", { name: "mensagem" }), "já saiu")
+
+    mocks.search = new URLSearchParams("pedido=11")
+    rerender(<GestorBoardScreen slug="leia" locale="pt-BR" messages={ui} web={web} />)
+    expect(screen.getByText("pedido aberto 11 pedido ao lado")).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "mensagem" })).toHaveValue("")
   })
 
   it("draws a skeleton while the orders come", () => {

@@ -94,7 +94,7 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
       // The square one first: a logo is often a wide word, unreadable in the tile.
       shopIconUrl={store.data?.faviconUrl ?? store.data?.logoUrl ?? null}
       today={today}
-      status={<OpeningStatusLive slug={slug} onHours={() => router.push(gestorSettingsHrefOf(slug) as Parameters<typeof router.push>[0])} locale={locale} messages={messages} />}
+      status={<OpeningStatusLive slug={slug} className="lg:w-104 lg:bg-transparent lg:p-0" onHours={() => router.push(gestorSettingsHrefOf(slug) as Parameters<typeof router.push>[0])} locale={locale} messages={messages} />}
       nav={[
         { key: "orders", href: gestorHrefOf(slug), count: waiting },
         { key: "products", href: gestorProductsHrefOf(slug) },

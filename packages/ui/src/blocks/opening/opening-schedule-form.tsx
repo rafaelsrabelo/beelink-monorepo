@@ -75,7 +75,7 @@ export function OpeningScheduleForm({ value, onChange, onSubmit, issues = {}, pe
         ) : null}
       </section>
 
-      <div className="bg-card border-border sticky bottom-0 flex flex-wrap items-center justify-end gap-3 rounded-lg border px-6 py-4 shadow-sm">
+      <div className="bg-card border-border sticky bottom-[var(--frame-bottom,0px)] flex flex-wrap items-center justify-end gap-3 rounded-lg border px-6 py-4 shadow-sm">
         {/* In the page before there is anything to say, so a reader hears the answer arrive. */}
         <p aria-live="polite" className={said ? "text-destructive mr-auto text-sm" : "text-muted-foreground mr-auto text-sm"}>
           {said ?? (saved ? text.saved : null)}

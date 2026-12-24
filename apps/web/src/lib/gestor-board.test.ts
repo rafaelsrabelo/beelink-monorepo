@@ -49,6 +49,11 @@ describe("the manager's board", () => {
     expect(gestorColumnsOf([], [order(7, "DELIVERED", 90)], context).DONE[0]).toMatchObject({ paymentTone: "neutral" })
   })
 
+  it("keeps a pick-up waiting at the shop apart from a delivery on its way", () => {
+    const columns = gestorColumnsOf([order(2, "OUT_FOR_DELIVERY", 1, { fulfillment: "PICKUP" }), order(1, "OUT_FOR_DELIVERY", 2, { fulfillment: "DELIVERY" })], [], context)
+    expect([columns.READY, columns.ON_THE_WAY].map((cards) => cards.map((card) => card.number))).toEqual([[2], [1]])
+  })
+
   it("says where the Uber courier stands, until the order is delivered", () => {
     const courier = (uberStatus: OrderSummary["uberStatus"]) => gestorColumnsOf([order(1, "PREPARING", 1, { uberStatus })], [], context).PREPARING[0]?.courier
     expect([courier("PICKUP"), courier("CANCELLED"), courier("DELIVERED"), courier(null)]).toEqual(["Entregador indo até a loja", "Chamada cancelada", null, null])

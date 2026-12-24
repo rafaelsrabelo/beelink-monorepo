@@ -23,6 +23,7 @@ import { gestorColumnsOf, gestorHrefOf, gestorOrderHrefOf, gestorSaleHrefOf, nex
 import { useMoveOrder, useOrders } from "@/services/orders/order-hooks"
 import { GestorOrderSheet } from "./gestor-order-sheet"
 import { GestorSaleSheet } from "./gestor-sale-sheet"
+import { useWideScreen } from "./use-wide-screen"
 
 /** As many open orders as a counter holds at once; past it, the oldest are still in "Ver todos os pedidos". */
 const OPEN_SHOWN = 100
@@ -37,7 +38,7 @@ export interface GestorBoardScreenProps {
 }
 
 /**
- * The manager's board (plan 2026-11-10--modo-gestor): the open orders in their columns and the last
+ * The manager's board (plan 2026-11-10--modo-gestor): the open orders in their sections and the last
  * ones delivered, an order opened beside them by the address (`?pedido=`) or a sale being registered (`?venda=nova`), accepting and taking
  * an order a step on from its card, and refusing with a yes — or, for an order that holds its customer's money, on its refund's screen.
  */
@@ -48,6 +49,7 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
   const opened = Math.max(Number(params.get("pedido")) || 0, 0) || null
   const tab = params.get("aba") === "conversa" ? "conversa" : "pedido"
 
+  const wide = useWideScreen()
   const selling = params.get("venda") === "nova"
   // The sale being typed stays drawn while its sheet is closed.
   const [saleBegun, setSaleBegun] = useState(false)
@@ -69,11 +71,11 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
 
   if (open.isPending) {
     return (
-      <div className="flex flex-col gap-5">
-        <Skeleton className="h-9 w-40" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((column) => (
-            <Skeleton key={column} className="h-72 w-full rounded-2xl" />
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-11 w-full rounded-xl lg:max-w-sm" />
+        <div className="grid gap-2 lg:grid-cols-2">
+          {[0, 1, 2, 3].map((section) => (
+            <Skeleton key={section} className="h-56 w-full rounded-2xl" />
           ))}
         </div>
       </div>
@@ -106,6 +108,23 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
     if (next) move.mutate({ number, status: next })
   }
 
+  // One order at a time: docked, the next one opens with no closing between, and a courier's quote or
+  // a half-written message must not pass on to it.
+  const order = opened ? (
+    <GestorOrderSheet
+      key={opened}
+      slug={slug}
+      number={opened}
+      docked={wide}
+      tab={tab}
+      onTab={(next) => router.replace(gestorOrderHrefOf(slug, opened, next) as Parameters<typeof router.replace>[0])}
+      onClose={() => router.replace(gestorHrefOf(slug) as Parameters<typeof router.replace>[0])}
+      locale={locale}
+      messages={messages}
+      web={web}
+    />
+  ) : null
+
   return (
     <>
       {move.error ? (
@@ -120,6 +139,7 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
         onAdvance={advance}
         pendingNumber={move.isPending ? (move.variables?.number ?? null) : null}
         current={opened}
+        opened={wide ? order : null}
         allOrdersHref={`/admin/${slug}/orders`}
         newSaleHref={gestorSaleHrefOf(slug)}
         linkComponent={AppLink}
@@ -162,18 +182,7 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
         />
       ) : null}
 
-      {opened ? (
-        <GestorOrderSheet
-          slug={slug}
-          number={opened}
-          tab={tab}
-          onTab={(next) => router.replace(gestorOrderHrefOf(slug, opened, next) as Parameters<typeof router.replace>[0])}
-          onClose={() => router.replace(gestorHrefOf(slug) as Parameters<typeof router.replace>[0])}
-          locale={locale}
-          messages={messages}
-          web={web}
-        />
-      ) : null}
+      {wide ? null : order}
     </>
   )
 }
