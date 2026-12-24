@@ -23,7 +23,7 @@ import { usePanelCounts } from "@/services/panel/panel-counts-hooks"
 import { useStore } from "@/services/stores/store-hooks"
 import { useGestor } from "@/stores/gestor"
 import { GestorRealtime } from "./gestor-realtime"
-import { useDesktopApp, useDesktopOrders } from "./use-desktop-app"
+import { useDesktopApp, useDesktopOrders, usePlainBrowser } from "./use-desktop-app"
 import { useAutoAcceptedNews } from "./use-auto-accepted-news"
 import { useGestorBell } from "./use-gestor-bell"
 import { useWakeLock } from "./use-wake-lock"
@@ -58,6 +58,7 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
   const router = useRouter()
   const store = useStore(slug)
   const desktop = useDesktopApp()
+  const inBrowser = usePlainBrowser()
   const counts = usePanelCounts(slug)
   const received = useOrders(slug, { status: "RECEIVED", pageSize: desktop ? ALL_READ : 1 }, { refetchInterval: WAITING_EVERY_MS })
   const accepted = useOrders(slug, { status: "ACCEPTED", pageSize: ALL_READ }, { refetchInterval: WAITING_EVERY_MS })
@@ -117,14 +118,16 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
       <PageLockGate realtime={<GestorRealtime slug={slug} />} locale={locale} messages={messages}>
         {children}
       </PageLockGate>
-      <GestorStart
-        open={!started && !desktop}
-        onStart={() => {
-          bell.unlock()
-          start()
-        }}
-        messages={messages}
-      />
+      {inBrowser ? (
+        <GestorStart
+          open={!started}
+          onStart={() => {
+            bell.unlock()
+            start()
+          }}
+          messages={messages}
+        />
+      ) : null}
     </GestorFrame>
   )
 }

@@ -1,6 +1,7 @@
 // Libs
-import { act, renderHook } from "@testing-library/react"
+import { act, render, renderHook } from "@testing-library/react"
 import { focusManager } from "@tanstack/react-query"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // Types
@@ -11,7 +12,7 @@ import { ptBR as messages } from "@harness-monorepo/ui/locales/pt-BR"
 
 // App
 import type { DesktopApp } from "@/lib/desktop-app"
-import { useDesktopOrders } from "./use-desktop-app"
+import { useDesktopOrders, usePlainBrowser } from "./use-desktop-app"
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), move: vi.fn() }))
 const router = { push: mocks.push }
@@ -95,5 +96,31 @@ describe("useDesktopOrders", () => {
     expect(clickLink("/admin/leia/orders")).toBe(false)
     mount(app, none).unmount()
     expect(setFocused.mock.calls).toEqual([[true], [undefined]])
+  })
+})
+
+describe("usePlainBrowser", () => {
+  /** What the hook says on each render of a page the server drew first. */
+  function saidOn(within: DesktopApp | undefined): boolean[] {
+    const said: boolean[] = []
+    const Probe = () => {
+      said.push(usePlainBrowser())
+      return null
+    }
+    const container = document.createElement("div")
+    container.innerHTML = renderToString(<Probe />)
+    vi.stubGlobal("beelinkDesktop", within)
+    render(<Probe />, { container, hydrate: true })
+    return said
+  }
+
+  it("never takes the app for a browser, not even before the page is live", () => {
+    expect(saidOn(app)).not.toContain(true)
+  })
+
+  it("knows a browser once the page is live", () => {
+    const said = saidOn(undefined)
+    expect(said[0]).toBe(false)
+    expect(said.at(-1)).toBe(true)
   })
 })
