@@ -21,6 +21,7 @@ import { useOrders } from "@/services/orders/order-hooks"
 import { usePanelCounts } from "@/services/panel/panel-counts-hooks"
 import { useStore } from "@/services/stores/store-hooks"
 import { useGestor } from "@/stores/gestor"
+import { GestorOpening } from "./gestor-opening"
 import { GestorRealtime } from "./gestor-realtime"
 import { useGestorBell } from "./use-gestor-bell"
 import { useWakeLock } from "./use-wake-lock"
@@ -70,6 +71,7 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
     <GestorFrame
       shopName={store.data?.name ?? ""}
       today={today}
+      status={<GestorOpening slug={slug} locale={locale} messages={messages} />}
       nav={[
         { key: "orders", href: gestorHrefOf(slug), count: waiting },
         { key: "coupons", href: gestorCouponsHrefOf(slug) },

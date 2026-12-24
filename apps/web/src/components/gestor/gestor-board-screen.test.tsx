@@ -25,7 +25,7 @@ vi.mock("@/services/orders/order-hooks", () => ({
 }))
 vi.mock("./gestor-order-sheet", () => ({ GestorOrderSheet: ({ number, tab }: { number: number; tab: string }) => <p>pedido aberto {number} {tab}</p> }))
 
-const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "PICKUP", totalCents: 2100, deliveryFeeCents: 0, itemsCount: 3, strays: 0, placedAt: "2026-11-10T17:00:00.000Z" } as const
+const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "PICKUP", totalCents: 2100, deliveryFeeCents: 0, itemsCount: 3, strays: 0, lines: [{ quantity: 3, productName: "Dindin de coco", variantLabel: null }], placedAt: "2026-11-10T17:00:00.000Z" } satisfies Partial<OrderSummary>
 const unpaid: OrderSummary = { ...base, number: 12, status: "RECEIVED", paymentMethod: "MONEY", paymentChannel: "OFFLINE", payment: null }
 const paid: OrderSummary = { ...base, number: 11, status: "RECEIVED", paymentMethod: "PIX", paymentChannel: "ONLINE", payment: { status: "RECEIVED", expiresAt: null, paidAt: base.placedAt, refundingCents: 0 } }
 const pageOf = (orders: OrderSummary[]): OrderPage => ({ orders, total: orders.length, page: 1, pageSize: 100 })
@@ -56,6 +56,14 @@ describe("GestorBoardScreen", () => {
     await userEvent.click(within(screen.getAllByRole("region", { name: /Pedido novo #12/ }).at(-1)!).getByRole("button", { name: "Recusar" }))
     await userEvent.click(await screen.findByRole("button", { name: "Recusar pedido" }))
     expect(mocks.move).toHaveBeenCalledWith({ number: 12, status: "CANCELLED" })
+  })
+
+  it("takes an accepted order a step on from its card", async () => {
+    mocks.orders.mockImplementation((_slug: string, query: { status?: string }) => ({ data: pageOf(query.status === "OPEN" ? [{ ...unpaid, status: "ACCEPTED" }] : []), error: null, isPending: false }))
+    renderScreen()
+    expect(screen.getByText("3× Dindin de coco")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Pronto para retirar #12" }))
+    expect(mocks.move).toHaveBeenCalledWith({ number: 12, status: "OUT_FOR_DELIVERY" })
   })
 
   it("opens the order the address names, on the tab it names", () => {

@@ -19,7 +19,7 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import type { WebMessages } from "@/locales"
 import { AppLink } from "@/components/app-link"
 import { pageErrorCopy } from "@/components/design/page-error-copy"
-import { gestorColumnsOf, gestorHrefOf, gestorOrderHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
+import { gestorColumnsOf, gestorHrefOf, gestorOrderHrefOf, nextStatusOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
 import { useMoveOrder, useOrders } from "@/services/orders/order-hooks"
 import { GestorOrderSheet } from "./gestor-order-sheet"
 
@@ -37,8 +37,8 @@ export interface GestorBoardScreenProps {
 
 /**
  * The manager's board (plan 2026-11-10--modo-gestor): the open orders in their columns and the last
- * ones delivered, an order opened beside them by the address (`?pedido=`), accepting from a card and
- * refusing with a yes — or, for an order that holds its customer's money, on its refund's screen.
+ * ones delivered, an order opened beside them by the address (`?pedido=`), accepting and taking
+ * an order a step on from its card, and refusing with a yes — or, for an order that holds its customer's money, on its refund's screen.
  */
 export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardScreenProps) {
   const text = messages.gestor.board
@@ -93,6 +93,11 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
     else setRefusing(number)
   }
 
+  const advance = (number: number) => {
+    const next = nextStatusOf(orders.find((order) => order.number === number)?.status ?? "RECEIVED")
+    if (next) move.mutate({ number, status: next })
+  }
+
   return (
     <>
       {move.error ? (
@@ -104,6 +109,7 @@ export function GestorBoardScreen({ slug, locale, messages, web }: GestorBoardSc
         columns={gestorColumnsOf(orders, done.data?.orders ?? [], { slug, locale, messages, now })}
         onAccept={(number) => move.mutate({ number, status: "ACCEPTED" })}
         onRefuse={refuse}
+        onAdvance={advance}
         pendingNumber={move.isPending ? (move.variables?.number ?? null) : null}
         current={opened}
         allOrdersHref={`/admin/${slug}/orders`}

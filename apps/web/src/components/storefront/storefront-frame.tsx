@@ -14,10 +14,12 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { StorefrontAffiliateBand } from "./affiliate/storefront-affiliate-band"
 import { ctaOf, menuOf, pageLinksOf, siteFooterColumnsOf } from "./site-chrome"
 import { shopFooterColumnsOf } from "./shop-chrome"
+import { StorefrontClosedStripLive } from "./storefront-closed-strip-live"
 import { announcementOf } from "./announcement-of"
 import { shopHeaderOf } from "./shop-header"
 import { addressLineOf, orderHrefOf, storefrontLinksOf } from "./storefront-links"
 import { joinBannerOf, joinMarksOf, joinStripOf, recruitingOf } from "@/lib/affiliate-join"
+import { shopClosedOf } from "@/lib/shop-closed"
 import { storefrontRoutes } from "@/lib/storefront-routes"
 
 export interface StorefrontFrameProps {
@@ -154,6 +156,8 @@ export function StorefrontFrame({
   // band. Its header is the page's own named bands, as anchors. One frame and a branch, not two
   // frames: everything else about the window — colours, footer, strip — is the same thing.
   const site = store.type === "INSTITUTIONAL"
+  // Not in the design preview, the one that draws its own links: what is arranged there is not whether the shop is open.
+  const closed = linkComponent ? null : shopClosedOf(store, "pt-BR", messages)
 
   // The menu is the first level. A shop with five headings and nineteen subheadings in one row is
   // not a menu, and the subcategories are one click away on the page of the category they are in.
@@ -216,6 +220,7 @@ export function StorefrontFrame({
       notice={
         <>
           <StorefrontAffiliateBand messages={messages} />
+          {closed ? <StorefrontClosedStripLive closed={closed} messages={messages} /> : null}
           {notice}
         </>
       }

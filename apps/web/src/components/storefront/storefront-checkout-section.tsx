@@ -20,6 +20,7 @@ import { errorSentenceOf } from "@/lib/error-sentence"
 import { getMessages } from "@/lib/locale"
 import { cartFirstOrderOf } from "@/lib/offer-strip"
 import { ADDRESS_ERROR_KEY, ADDRESS_KEY, checkoutAddressesOf, checkoutAddressIdOf, DELIVER_TO_KEY, NEW_ADDRESS } from "@/lib/saved-address"
+import { shopClosedOf } from "@/lib/shop-closed"
 import { purchaseAt, shopperAt } from "@/lib/shopper"
 import { offersAt, paymentOptionsAt } from "@/lib/storefront-data"
 import { BACK_KEY, paramOf, storefrontRoutes } from "@/lib/storefront-routes"
@@ -100,6 +101,7 @@ export async function StorefrontCheckoutSection({ place, query }: StorefrontChec
         servedOffers={servedOffers}
         signedOutBenefit={publicOffers ? cartFirstOrderOf(publicOffers.firstOrder, locale, ui) : null}
         coupon={coupon}
+        closed={shopClosedOf(store, locale, ui)}
         locale={locale}
         messages={ui}
       />

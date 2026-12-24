@@ -38,6 +38,7 @@ import { pendingReviewsAt } from "@/lib/customer-reviews"
 import { OVERVIEW_FAVORITES } from "@/lib/overview-parts"
 import { customerOrdersAt, customerReorderAt } from "@/lib/customer-orders"
 import { reorderNoticeOf } from "@/lib/reorder-view"
+import { shopClosedOf } from "@/lib/shop-closed"
 import { homeMetadataOf } from "@/lib/shop-home-metadata"
 import { shopShareOf } from "@/lib/shop-share"
 import { offTheAirAt, unavailableMetadata } from "@/lib/shop-unavailable"
@@ -223,6 +224,7 @@ export default async function StorefrontSectionPage({ params, searchParams }: Pa
             served={served}
             coupon={couponIn(paramOf(query[COUPON_KEY]))}
             {...(installments ? { installments } : {})}
+            closed={shopClosedOf(store, locale, ui)}
             locale={locale}
             messages={ui}
           />
@@ -236,13 +238,7 @@ export default async function StorefrontSectionPage({ params, searchParams }: Pa
           />
         </>
       ) : (
-        <StorefrontCategoryGrid
-          categories={navigation.categories}
-          href={routes.category}
-          catalogHref={routes.catalog()}
-          locale={locale}
-          messages={ui}
-        />
+        <StorefrontCategoryGrid categories={navigation.categories} href={routes.category} catalogHref={routes.catalog()} locale={locale} messages={ui} />
       )}
     </StorefrontFrame>
   )

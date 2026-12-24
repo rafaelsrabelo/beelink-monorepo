@@ -131,6 +131,13 @@ afterEach(() => {
 })
 
 describe("StorefrontCartLive — the cart's own page", () => {
+  it("keeps the cart of a closed shop, whose checkout waits for it to open", () => {
+    renderCart({ closed: { sentence: "Loja fechada agora. Abre amanhã às 08:00.", opensAt: new Date(Date.now() + 3_600_000).toISOString() } })
+    expect(screen.getByText("Loja fechada agora. Abre amanhã às 08:00.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Finalizar compra" })).toBeDisabled()
+    expect(screen.queryByRole("link", { name: "Finalizar compra" })).toBeNull()
+  })
+
   it("changes a quantity in place, the total with it, and writes the cookie", () => {
     renderCart()
 

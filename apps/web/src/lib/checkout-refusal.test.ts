@@ -28,6 +28,11 @@ const text = ptBR.storefront
 const context = { pickup: false, money: (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}` }
 
 describe("checkoutRefusalOf", () => {
+  it("says the shop closed meanwhile, and reads the page again, which then says until when", () => {
+    expect(checkoutRefusalOf({ errorCode: "ORDER_SHOP_CLOSED" }, rows, text, context)).toBe("A loja fechou e não está recebendo pedidos agora. Seu carrinho continua guardado.")
+    expect(rereadsTheCart("ORDER_SHOP_CLOSED")).toBe(true)
+  })
+
   it("names every short line, with how many are left or that none is", () => {
     const details = { shortages: [{ variantId: "v1", available: 1 }, { variantId: "v2", available: 0 }] }
 

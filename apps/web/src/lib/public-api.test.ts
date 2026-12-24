@@ -55,6 +55,13 @@ describe("the storefront's public read", () => {
     expect(fetched.mock.calls[1]?.[1]).toMatchObject({ method: "GET", cache: "no-store" })
   })
 
+  it("does not serve a shop kept past the instant it opened or closed by its hours", async () => {
+    const fetched = vi.fn<Fetched>(async (_url, init) => (init?.cache === "no-store" ? Response.json({ open: false }) : Response.json({ open: true }, { headers: { "x-opening-changes-at": minutesFromNow(-1) } })))
+    vi.stubGlobal("fetch", fetched)
+
+    expect(await (await callPublicApi({ path: "/stores/loja/public", tags: ["store:loja"] })).json()).toEqual({ open: false })
+  })
+
   it("serves a shop kept while neither its prices nor its lock may have moved, and asks again once the first of the two has", async () => {
     const both = (prices: number, lock: number) => vi.fn<Fetched>(async () => Response.json({ name: "Loja" }, { headers: { "x-prices-change-at": minutesFromNow(prices), "x-lock-changes-at": minutesFromNow(lock) } }))
 

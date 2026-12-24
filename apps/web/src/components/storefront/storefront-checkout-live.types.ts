@@ -6,6 +6,7 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import type { ServedOffers } from "@/lib/cart-offers"
 import type { ServedQuote } from "@/lib/cart-pricing"
 import type { CheckoutIdentityState } from "@/lib/checkout-identity"
+import type { ShopClosed } from "@/lib/shop-closed"
 
 export interface StorefrontCheckoutLiveProps {
   slug: string
@@ -47,6 +48,8 @@ export interface StorefrontCheckoutLiveProps {
   signedOutBenefit?: string | null
   /** The coupon the page's address named (`?cupom=`), to be checked on arrival; null with none. */
   coupon?: string | null
+  /** The shop takes no orders now: said by the button, which waits for it to open. */
+  closed?: ShopClosed | null
   locale: string
   messages: UiMessages
 }
