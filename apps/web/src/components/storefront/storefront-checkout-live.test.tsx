@@ -232,6 +232,17 @@ describe("StorefrontCheckoutLive", () => {
     expect(cookieLines()).toEqual([])
   })
 
+  it("takes no order while the shop is closed, and says when it opens", () => {
+    const fetched = network()
+    renderCart(false, bia, { closed: { sentence: "Loja fechada agora. Abre hoje às 14:00.", opensAt: new Date(Date.now() + 3_600_000).toISOString() } })
+
+    expect(screen.getByText("Loja fechada agora. Abre hoje às 14:00.")).toBeInTheDocument()
+    const place = screen.getByRole("button", { name: "Fechar pedido pelo WhatsApp" })
+    expect(place).toBeDisabled()
+    fireEvent.click(place)
+    expect(bodiesTo(fetched, "/loja/api/orders")).toEqual([])
+  })
+
   it("places the order first, then sends the tab to the shop's WhatsApp with its number, empties the cart and keeps the link", async () => {
     const fetched = network()
     const tab = openedTab()

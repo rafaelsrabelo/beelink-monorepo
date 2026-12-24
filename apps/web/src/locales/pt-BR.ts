@@ -245,6 +245,7 @@ export const ptBR: WebMessages = {
     ORDER_VARIANT_INVALID: "Um dos produtos saiu de venda. Remova-o e escolha de novo.",
     ORDER_ITEM_DUPLICATE: "O mesmo produto aparece em duas linhas. Junte as quantidades numa só.",
     ORDER_KIT_INVALID: "Um kit do pedido não está completo, ou tem um item que não faz parte dele. Monte o kit de novo.",
+    ORDER_SHOP_CLOSED: "A loja está fechada e não recebe pedidos agora.",
     ORDER_PAYMENT_NOT_ACCEPTED: "A loja não aceita mais essa forma de pagamento. Escolha outra.",
     ORDER_PLACED_IN_FUTURE: "A data do pedido não pode ser depois de hoje.",
     ORDER_DISCOUNT_TOO_LARGE: "O desconto passa do valor do pedido.",

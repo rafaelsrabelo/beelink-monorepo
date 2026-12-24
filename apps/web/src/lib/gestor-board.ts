@@ -19,6 +19,12 @@ export type GestorOrderTab = "pedido" | "conversa"
 export const gestorHrefOf = (slug: string) => `/admin/${slug}/gestor`
 export const gestorCouponsHrefOf = (slug: string) => `/admin/${slug}/gestor/cupons`
 export const gestorConversationsHrefOf = (slug: string) => `/admin/${slug}/gestor/conversas`
+
+/** The manager's settings, a tab each, as the address names them. */
+export const GESTOR_SETTINGS_TABS = ["horario", "pedidos", "entrega", "pagamento"] as const
+export type GestorSettingsTab = (typeof GESTOR_SETTINGS_TABS)[number]
+export const gestorSettingsHrefOf = (slug: string, tab: GestorSettingsTab = "horario") => `/admin/${slug}/gestor/configuracoes${tab === "horario" ? "" : `?aba=${tab}`}`
+
 export function gestorOrderHrefOf(slug: string, number: number, tab: GestorOrderTab = "pedido"): string {
   return `${gestorHrefOf(slug)}?pedido=${number}${tab === "conversa" ? "&aba=conversa" : ""}`
 }
@@ -53,6 +59,30 @@ function paymentOf(order: OrderSummary, messages: UiMessages): { payment: string
   return { payment: way, paymentTone: order.status === "DELIVERED" ? "neutral" : "due" }
 }
 
+/** As many lines as a card shows before "e mais 2": the board is a queue, and the opened order has them all. */
+const LINES_SHOWN = 4
+
+/** Where a card's button takes its order: out of the kitchen, then to its customer. "Em preparo" is no step here — accepting starts it. */
+export function nextStatusOf(status: OrderSummary["status"]): "OUT_FOR_DELIVERY" | "DELIVERED" | null {
+  if (status === "ACCEPTED" || status === "PREPARING") return "OUT_FOR_DELIVERY"
+  return status === "OUT_FOR_DELIVERY" ? "DELIVERED" : null
+}
+
+function advanceOf({ status, fulfillment }: OrderSummary, text: UiMessages["gestor"]["board"]["advance"]): string | null {
+  const next = nextStatusOf(status)
+  if (!next) return null
+  if (next === "DELIVERED") return fulfillment === "PICKUP" ? text.PICKED_UP : text.DELIVERED
+  return fulfillment === "PICKUP" ? text.READY : text.OUT_FOR_DELIVERY
+}
+
+function linesOf({ lines }: OrderSummary, text: UiMessages["gestor"]["board"]): Pick<GestorCardView, "lines" | "moreLines"> {
+  const left = lines.length - LINES_SHOWN
+  return {
+    lines: lines.slice(0, LINES_SHOWN).map(({ quantity, productName, variantLabel }) => format(text.line, { quantity: String(quantity), name: variantLabel ? `${productName} (${variantLabel})` : productName })),
+    moreLines: left > 0 ? format(text.moreLines, { count: String(left) }) : null,
+  }
+}
+
 export function gestorCardOf(order: OrderSummary, { slug, locale, messages, now }: BoardContext): GestorCardView {
   const text = messages.gestor.board
   return {
@@ -61,6 +91,8 @@ export function gestorCardOf(order: OrderSummary, { slug, locale, messages, now 
     age: ageOf(order.placedAt, now, locale),
     total: orderTotalText(formatCents(order.totalCents, locale, "BRL"), order, messages.orders.totalPlusFee),
     items: order.itemsCount === 1 ? text.itemsOne : format(text.itemsMany, { count: String(order.itemsCount) }),
+    ...linesOf(order, text),
+    advance: advanceOf(order, text.advance),
     fulfillment: order.fulfillment,
     fulfillmentLabel: messages.orders.fulfillments[order.fulfillment],
     ...paymentOf(order, messages),

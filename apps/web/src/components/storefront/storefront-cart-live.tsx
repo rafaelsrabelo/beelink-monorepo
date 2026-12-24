@@ -24,9 +24,11 @@ import { StorefrontAffiliateNoteLive } from "./affiliate/storefront-affiliate-no
 import { CartPriceControls } from "./cart-price-controls"
 import { useCart } from "./cart-provider"
 import { useCartPricing } from "./use-cart-pricing"
+import { useShopClosed } from "./use-shop-closed"
 import { pathWithCoupon } from "@/lib/cart-coupon"
 import type { ServedQuote } from "@/lib/cart-pricing"
 import { cartViewOf, rowKeyOf } from "@/lib/cart-view"
+import type { ShopClosed } from "@/lib/shop-closed"
 
 export interface StorefrontCartLiveProps {
   slug: string
@@ -55,6 +57,8 @@ export interface StorefrontCartLiveProps {
   coupon?: string | null
   /** The shop's card terms, for "em até 6x" under the total; absent when it splits nothing. */
   installments?: StorefrontInstallmentTerms
+  /** The shop takes no orders now: the cart is kept, and "Finalizar compra" waits. */
+  closed?: ShopClosed | null
   locale: string
   messages: UiMessages
 }
@@ -71,8 +75,9 @@ export interface StorefrontCartLiveProps {
  * A product added from the suggestions under the cart is a line the page was not served with: the
  * page is read again for it, so it is priced and drawn like any other.
  */
-export function StorefrontCartLive({ slug, products, askedIds, hrefs, continueHref, checkoutHref, goneOnArrival, shopper, arrival, served = null, coupon = null, installments, locale, messages }: StorefrontCartLiveProps) {
+export function StorefrontCartLive({ slug, products, askedIds, hrefs, continueHref, checkoutHref, goneOnArrival, shopper, arrival, served = null, coupon = null, installments, closed = null, locale, messages }: StorefrontCartLiveProps) {
   const router = useRouter()
+  const closedNow = useShopClosed(closed)
   const lines = useCart((cart) => cart.lines)
   const setQty = useCart((cart) => cart.setQty)
   const remove = useCart((cart) => cart.remove)
@@ -127,6 +132,7 @@ export function StorefrontCartLive({ slug, products, askedIds, hrefs, continueHr
               href={pathWithCoupon(checkoutHref, pricing.carried)}
               installments={split ? format(messages.storefront.installments, { count: String(split.count), amount: money(split.amountCents) }) : null}
               disabled={view.count === 0}
+              closed={closedNow}
               linkComponent={AppLink}
               messages={messages}
             />

@@ -14,6 +14,7 @@ import type { WebMessages } from "@/locales"
 // App
 import { AppLink } from "@/components/app-link"
 import { StoreDeliveryTab } from "@/components/store/store-delivery-tab"
+import { StoreOpeningTab } from "@/components/store/store-opening-tab"
 import { StoreErrorAlert } from "@/components/store/store-error-alert"
 import { firstStoreErrorCopy, storeErrorCopy } from "@/components/store/store-error-copy"
 import { toSettingsValues, toUpdatePayload } from "@/components/store/store-payloads"
@@ -41,7 +42,7 @@ export interface StoreSettingsScreenProps {
  * The panel's one form over its tabs, at the panel's full width. Everything the tabs cannot do for
  * themselves is handed in as a callback: the postcode lookup and the image upload. A block reaches
  * nothing — it is the screen that owns a request, which is what keeps every tab renderable in
- * Storybook. The Delivery tab saves on its own (BEELINK-177), so it is handed in whole.
+ * Storybook. The Delivery tab (BEELINK-177) and the hours' save on their own, so they are handed in whole.
  */
 export function StoreSettingsScreen({ slug, locale, ui, web }: StoreSettingsScreenProps) {
   const store = useStore(slug)
@@ -99,7 +100,11 @@ export function StoreSettingsScreen({ slug, locale, ui, web }: StoreSettingsScre
         pending={update.isPending}
         error={firstStoreErrorCopy([update.error, image.error, icon.error, zipCode.error], web)}
         messages={ui}
-        extraTabs={[{ value: "delivery", label: ui.delivery.tab, content: <StoreDeliveryTab store={current} locale={locale} messages={ui} /> }]}
+        extraTabs={[
+          { value: "delivery", label: ui.delivery.tab, content: <StoreDeliveryTab store={current} locale={locale} messages={ui} /> },
+          // A site takes no orders, so it has no hours to take them in.
+          ...(current.type === "INSTITUTIONAL" ? [] : [{ value: "opening", label: ui.opening.tab, content: <StoreOpeningTab slug={current.slug} locale={locale} messages={ui} /> }]),
+        ]}
         onSubmit={(values) => {
           // A lookup that failed ten minutes ago is not what a save is refused for. The card has
           // one place for a sentence, so the older failures are cleared before a new one can arrive.

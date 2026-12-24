@@ -1,5 +1,5 @@
 // Types
-import type { LockChangesAtHeader, PricesChangeAtHeader } from "@harness-monorepo/contracts"
+import type { LockChangesAtHeader, OpeningChangesAtHeader, PricesChangeAtHeader } from "@harness-monorepo/contracts"
 
 // App
 import { serverEnv } from "./server-env"
@@ -14,6 +14,7 @@ export interface PublicApiCall {
 
 const PRICES_CHANGE_AT_HEADER = "x-prices-change-at" satisfies PricesChangeAtHeader
 const LOCK_CHANGES_AT_HEADER = "x-lock-changes-at" satisfies LockChangesAtHeader
+const OPENING_CHANGES_AT_HEADER = "x-opening-changes-at" satisfies OpeningChangesAtHeader
 
 /**
  * The anonymous read path of the public storefront: a Server Component calls this directly, and
@@ -36,14 +37,15 @@ const LOCK_CHANGES_AT_HEADER = "x-lock-changes-at" satisfies LockChangesAtHeader
  *
  * A page that stops paying is the same (BEELINK-223): the shop's own read says when its lock may
  * close by the clock — a trial, a paid period, a grace ending — and, once it is locked, that it is
- * worth no more than a minute, since only a payment opens it. Whichever instant comes first counts.
+ * worth no more than a minute, since only a payment opens it. So is a shop
+ * opening or closing by its hours. Whichever instant comes first counts.
  */
 export async function callPublicApi({ path, revalidate = 60, tags }: PublicApiCall): Promise<Response> {
   const url = `${serverEnv.API_URL}${path}`
   const headers = { accept: "application/json" }
   const kept = await fetch(url, { method: "GET", headers, next: { revalidate, tags } })
 
-  const changes = [kept.headers.get(PRICES_CHANGE_AT_HEADER), kept.headers.get(LOCK_CHANGES_AT_HEADER)].map((instant) => Date.parse(instant ?? "")).filter((instant) => !Number.isNaN(instant))
+  const changes = [PRICES_CHANGE_AT_HEADER, LOCK_CHANGES_AT_HEADER, OPENING_CHANGES_AT_HEADER].map((header) => Date.parse(kept.headers.get(header) ?? "")).filter((instant) => !Number.isNaN(instant))
   if (changes.every((instant) => instant > Date.now())) return kept
   return fetch(url, { method: "GET", headers, cache: "no-store" })
 }

@@ -129,6 +129,8 @@ function build(stored: StoreRow | null = row): { service: StoresService; fakes: 
       create: fakes.freeze,
     },
     storeSlugHistory: { findUnique: vi.fn().mockResolvedValue(null) },
+    // No hours saved: always open.
+    storeOpening: { findUnique: vi.fn().mockResolvedValue(null) },
     $queryRaw: fakes.taken,
     $executeRaw: fakes.lock,
     // The callback form, handed the same client: what is asserted is the writes, not the boundary.
@@ -391,6 +393,18 @@ describe('StoresService.update, the inactive threshold', () => {
 
     expect(fakes.update.mock.calls[0]?.[0].data).not.toHaveProperty('inactiveAfterDays');
     expect(fakes.update.mock.calls[1]?.[0].data).toMatchObject({ inactiveAfterDays: 90 });
+  });
+});
+
+describe('StoresService.update, accepting orders by itself', () => {
+  it('keeps the stored choice when the body leaves it out, and writes it when sent', async () => {
+    const { service, fakes } = build();
+
+    await service.update('padaria-do-bairro', OWNER, updateDto);
+    await service.update('padaria-do-bairro', OWNER, { ...updateDto, autoAcceptOrders: false });
+
+    expect(fakes.update.mock.calls[0]?.[0].data).not.toHaveProperty('autoAcceptOrders');
+    expect(fakes.update.mock.calls[1]?.[0].data).toMatchObject({ autoAcceptOrders: false });
   });
 });
 

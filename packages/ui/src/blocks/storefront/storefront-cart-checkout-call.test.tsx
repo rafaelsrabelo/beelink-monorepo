@@ -28,3 +28,12 @@ describe("StorefrontCartCheckoutCall", () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describe("StorefrontCartCheckoutCall, with the shop closed", () => {
+  it("says when it opens and leads to no checkout", () => {
+    render(<StorefrontCartCheckoutCall href="/loja/checkout" closed="Loja fechada agora. Abre hoje às 14:00." />)
+    expect(screen.getByText("Loja fechada agora. Abre hoje às 14:00.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Finalizar compra" })).toBeDisabled()
+    expect(screen.queryByRole("link")).toBeNull()
+  })
+})

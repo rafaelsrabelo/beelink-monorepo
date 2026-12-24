@@ -29,6 +29,7 @@ import { useCartOrder } from "./use-cart-order"
 import { CHECKOUT_ANCHOR, useCheckoutAddressForm } from "./use-checkout-address-form"
 import { checkoutBackOf, useCheckoutIdentity } from "./use-checkout-identity"
 import { useCheckoutTracking } from "./use-checkout-tracking"
+import { useShopClosed } from "./use-shop-closed"
 import { pathWithCoupon, waysBackWithCoupon } from "@/lib/cart-coupon"
 import { cartViewOf, orderItemsOf, rowKeyOf } from "@/lib/cart-view"
 import { checkoutChannelOf } from "@/lib/checkout-payment"
@@ -76,11 +77,13 @@ export function StorefrontCheckoutLive({
   servedOffers = null,
   signedOutBenefit = null,
   coupon = null,
+  closed = null,
   locale,
   messages,
 }: StorefrontCheckoutLiveProps) {
   const text = messages.storefront
   const router = useRouter()
+  const closedNow = useShopClosed(closed)
   // A visitor already identified buys through the same checkout, as a shopper made of what they typed (P0).
   const buyer = useMemo(() => shopper ?? (purchase ? purchaseProfileOf(purchase) : null), [shopper, purchase])
   const lines = useCart((cart) => cart.lines)
@@ -218,9 +221,9 @@ export function StorefrontCheckoutLive({
           deliveryIssue={deliveryIssue}
           onPlace={place}
           pending={order.pending}
-          error={missing ?? refusal}
+          error={closedNow ?? missing ?? refusal}
           // Nothing to order, or what the order goes with — its coupon, the credit ticked, a delivery's fee — is still being priced.
-          disabled={view.count === 0 || pricing.couponBlock === "checking" || pricing.creditBlock === "checking" || (choice.fulfillment === "DELIVERY" && pricing.stale)}
+          disabled={closedNow !== null || view.count === 0 || pricing.couponBlock === "checking" || pricing.creditBlock === "checking" || (choice.fulfillment === "DELIVERY" && pricing.stale)}
           id={CHECKOUT_ANCHOR}
           messages={messages}
         />

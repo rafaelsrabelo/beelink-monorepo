@@ -80,6 +80,7 @@ export const sampleStoreSettingsValues: StoreSettingsValues = {
   },
   paymentMethods: ["MONEY", "PIX"],
   customers: { inactiveAfterDays: 60 },
+  orders: { autoAccept: false },
 }
 
 /** A shop as the create screen holds it before anything has been typed. */

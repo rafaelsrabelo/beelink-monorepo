@@ -245,6 +245,7 @@ export const en: WebMessages = {
     ORDER_VARIANT_INVALID: "One of the products is no longer for sale. Remove it and choose again.",
     ORDER_ITEM_DUPLICATE: "The same product is on two lines. Put the quantities on one.",
     ORDER_KIT_INVALID: "A kit in the order is not complete, or holds an item that is not part of it. Put the kit together again.",
+    ORDER_SHOP_CLOSED: "The shop is closed and takes no orders now.",
     ORDER_PAYMENT_NOT_ACCEPTED: "The shop no longer takes that payment. Choose another.",
     ORDER_PLACED_IN_FUTURE: "The order date cannot be after today.",
     ORDER_DISCOUNT_TOO_LARGE: "The discount is more than the order.",

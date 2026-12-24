@@ -21,6 +21,7 @@ import type {
 import { PublicAffiliatePagePlacementResponse } from '../../affiliates/dto/affiliate-page.response.js';
 import { PublicCashbackResponse } from '../../cashback/dto/cashback.response.js';
 import { PublicCustomDomainResponse } from '../../custom-domain/dto/custom-domain.response.js';
+import { PublicOpeningResponse } from '../../opening/dto/opening.response.js';
 import { PublicSectionResponse } from '../../page/dto/page.response.js';
 import { PAYMENT_METHODS, STORE_LAYOUT_TYPES, STORE_TYPES } from '../stores.constants.js';
 
@@ -141,6 +142,9 @@ export class PublicStoreResponse implements PublicStore {
   @ApiPropertyOptional({ type: PublicAffiliatePagePlacementResponse, nullable: true, description: 'Where the shop window leads to its "Seja afiliado" page; absent or null while visitors do not see it.' })
   affiliatePage?: PublicAffiliatePagePlacementResponse | null;
 
+  @ApiPropertyOptional({ type: PublicOpeningResponse, description: "Whether the shop takes orders now; on a shop's own public read alone." })
+  opening?: PublicOpeningResponse;
+
   @ApiProperty({ nullable: true, type: String, example: '1234567890123456', description: "The shop's Meta Pixel ID, digits only; null with none saved." })
   metaPixelId!: string | null;
 
@@ -163,6 +167,9 @@ export class StoreResponse extends PublicStoreResponse implements Store {
 
   @ApiProperty({ minimum: 7, maximum: 365, description: 'Days without a valid order before a customer reads as inactive.' })
   inactiveAfterDays!: number;
+
+  @ApiProperty({ description: "Whether a customer's order is accepted by itself: at once when settled with the shop, once paid when charged online." })
+  autoAcceptOrders!: boolean;
 
   @ApiProperty({ type: StoreAddressResponse })
   address!: StoreAddressResponse;

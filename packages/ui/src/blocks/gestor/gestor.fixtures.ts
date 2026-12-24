@@ -8,6 +8,9 @@ const card = (number: number, patch: Partial<GestorCardView>): GestorCardView =>
   age: "há 3 min.",
   total: "R$ 159,60",
   items: "22 itens",
+  lines: ["12× Dindin de coco", "10× Dindin de morango"],
+  moreLines: null,
+  advance: null,
   fulfillment: "DELIVERY",
   fulfillmentLabel: "Entrega",
   payment: "Pix · Pago",
@@ -19,10 +22,10 @@ const card = (number: number, patch: Partial<GestorCardView>): GestorCardView =>
 export const gestorColumns: GestorColumns = {
   NEW: [card(1043, { age: "há 1 min." }), card(1044, { customer: "Eduarda N.", age: "agora", total: "R$ 21,00", items: "3 itens", payment: "Dinheiro", paymentTone: "due", fulfillment: "PICKUP", fulfillmentLabel: "Retirada" })],
   PREPARING: [
-    card(1040, { customer: "Carla R.", age: "há 11 min.", total: "R$ 139,80", items: "1 item", payment: "Dinheiro", paymentTone: "due", fulfillment: "PICKUP", fulfillmentLabel: "Retirada" }),
-    card(1041, { customer: "Bruno M.", age: "há 6 min.", total: "R$ 47,86", items: "7 itens" }),
+    card(1040, { advance: "Pronto para retirar",  customer: "Carla R.", age: "há 11 min.", total: "R$ 139,80", items: "1 item", payment: "Dinheiro", paymentTone: "due", fulfillment: "PICKUP", fulfillmentLabel: "Retirada" }),
+    card(1041, { advance: "Saiu para entrega", moreLines: "e mais 2",  customer: "Bruno M.", age: "há 6 min.", total: "R$ 47,86", items: "7 itens" }),
   ],
-  ON_THE_WAY: [card(1038, { customer: "Diego F.", age: "há 24 min.", total: "R$ 58,20", items: "6 itens" })],
+  ON_THE_WAY: [card(1038, { advance: "Entregue",  customer: "Diego F.", age: "há 24 min.", total: "R$ 58,20", items: "6 itens" })],
   DONE: [card(1037, { customer: "Fernanda L.", age: "há 1 h", total: "R$ 42,00", items: "4 itens" })],
 }
 
@@ -32,6 +35,7 @@ export const gestorNav: GestorNavItem[] = [
   { key: "orders", href: "/gestor", count: 2 },
   { key: "coupons", href: "/gestor/cupons" },
   { key: "conversations", href: "/gestor/conversas", count: 1 },
+  { key: "settings", href: "/gestor/configuracoes" },
 ]
 
 export const gestorCoupons: CouponListRow[] = [

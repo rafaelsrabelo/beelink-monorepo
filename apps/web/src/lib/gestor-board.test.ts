@@ -8,13 +8,15 @@ import type { OrderSummary } from "@harness-monorepo/contracts"
 import { ptBR as messages } from "@harness-monorepo/ui/locales/pt-BR"
 
 // App
-import { ageOf, gestorColumnsOf, gestorOrderHrefOf } from "./gestor-board"
+import { ageOf, gestorCardOf, gestorColumnsOf, gestorOrderHrefOf, nextStatusOf } from "./gestor-board"
 
 const now = new Date("2026-11-10T17:30:00.000Z")
-const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "DELIVERY", totalCents: 4786, deliveryFeeCents: 700, itemsCount: 7, strays: 0 } as const
+const base = { id: "o", customer: { id: "c", name: "Bia Souza", phone: null }, fulfillment: "DELIVERY", totalCents: 4786, deliveryFeeCents: 700, itemsCount: 7, strays: 0, autoAccepted: false } as const
+const lines = [{ quantity: 2, productName: "Dindin de coco", variantLabel: null }]
 
 const order = (number: number, status: OrderSummary["status"], minutesAgo: number, patch: Partial<OrderSummary> = {}): OrderSummary => ({
   ...base,
+  lines,
   number,
   status,
   paymentMethod: "MONEY",
@@ -45,6 +47,22 @@ describe("the manager's board", () => {
     expect(card!.total.replace(/\s/g, " ")).toBe("R$ 47,86")
     expect(gestorColumnsOf([order(8, "ACCEPTED", 3)], [], context).PREPARING[0]).toMatchObject({ payment: "Dinheiro", paymentTone: "due", items: "7 itens" })
     expect(gestorColumnsOf([], [order(7, "DELIVERED", 90)], context).DONE[0]).toMatchObject({ paymentTone: "neutral" })
+  })
+
+  it("shows what to prepare, the first lines of it", () => {
+    const uva = { quantity: 1, productName: "Dindin", variantLabel: "Sabor: Uva" }
+    expect(gestorColumnsOf([order(1, "RECEIVED", 1, { lines: [...lines, uva] })], [], context).NEW[0]).toMatchObject({ lines: ["2× Dindin de coco", "1× Dindin (Sabor: Uva)"], moreLines: null })
+    const many = gestorColumnsOf([order(1, "RECEIVED", 1, { lines: Array(6).fill(uva) })], [], context).NEW[0]
+    expect(many?.lines).toHaveLength(4)
+    expect(many?.moreLines).toBe("e mais 2")
+  })
+
+  it("names the step a card's button takes, by how the order leaves, and none where there is no step", () => {
+    const advance = (status: OrderSummary["status"], fulfillment: OrderSummary["fulfillment"]) => gestorCardOf(order(1, status, 1, { fulfillment }), context).advance
+    expect([advance("ACCEPTED", "DELIVERY"), advance("PREPARING", "PICKUP")]).toEqual(["Saiu para entrega", "Pronto para retirar"])
+    expect([advance("OUT_FOR_DELIVERY", "DELIVERY"), advance("OUT_FOR_DELIVERY", "PICKUP")]).toEqual(["Entregue", "Cliente retirou"])
+    expect([advance("RECEIVED", "DELIVERY"), advance("DELIVERED", "DELIVERY")]).toEqual([null, null])
+    expect(nextStatusOf("ACCEPTED")).toBe("OUT_FOR_DELIVERY")
   })
 
   it("says how long an order waited, in minutes and then hours", () => {

@@ -28,6 +28,7 @@ import { env } from '../../shared/config/env.js';
 import { CurrentUser, Public } from '../auth/auth.decorators.js';
 import { LOCK_CHANGES_AT_HEADER } from '../billing/billing.constants.js';
 import { AnswersLockedPage, PageLockOf } from '../billing/page-lock.decorators.js';
+import { OPENING_CHANGES_AT_HEADER } from '../opening/opening.constants.js';
 import { StoreColorsDto } from './dto/store-fields.dto.js';
 import { CreateStoreDto, UpdateStoreDto } from './dto/store.dto.js';
 import { ChangeStoreSlugDto, StoreSlugAvailabilityQueryDto, StoreSlugAvailabilityResponse } from './dto/store-slug.dto.js';
@@ -79,7 +80,8 @@ export class StoresController {
   /**
    * A locked page's shop window (BEELINK-223) is answered here and not refused: a customer reaches their
    * orders through it. `x-lock-changes-at` says, where pages lock, when this answer may stop holding by
-   * the clock alone — so a window is never served open past the instant its page locks.
+   * the clock alone — so a window is never served open past the instant its page locks. The shop's own
+   * hours are the same: `x-opening-changes-at` is when it next opens or closes by the clock.
    */
   @Get(':slug/public')
   @Public()
@@ -90,9 +92,12 @@ export class StoresController {
   @ApiOkResponse({ type: PublicStoreResponse })
   @ApiNotFoundResponse({ description: 'STORE_NOT_FOUND' })
   @ApiTooManyRequestsResponse({ description: 'RATE_LIMITED' })
-  publicBySlug(@Param('slug') slug: string, @PageLockOf() page: LockedPage | undefined, @Res({ passthrough: true }) reply: FastifyReply): Promise<PublicStoreResponse> {
+  async publicBySlug(@Param('slug') slug: string, @PageLockOf() page: LockedPage | undefined, @Res({ passthrough: true }) reply: FastifyReply): Promise<PublicStoreResponse> {
     if (page?.changesAt) void reply.header(LOCK_CHANGES_AT_HEADER, page.changesAt.toISOString());
-    return this.stores.publicBySlug(slug, Boolean(page?.lock));
+    const store = await this.stores.publicBySlug(slug, Boolean(page?.lock));
+    const changesAt = store.opening?.opensAt ?? store.opening?.closesAt;
+    if (changesAt) void reply.header(OPENING_CHANGES_AT_HEADER, changesAt);
+    return store;
   }
 
   @Get(':slug')

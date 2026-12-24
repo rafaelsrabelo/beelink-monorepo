@@ -220,7 +220,18 @@ export interface OrderSummary {
   deliveryFeeCents: number | null;
   /** How many units, across every line. */
   itemsCount: number;
+  /** What was ordered, a line each, in the order's own order: what the counter prepares without opening it. */
+  lines: OrderSummaryLine[];
+  /** The shop's own setting accepted it, with nobody pressing anything: what the manager's bell still has to tell of. */
+  autoAccepted: boolean;
   placedAt: string;
+}
+
+/** A line of an order as a list shows it: how many of what. */
+export interface OrderSummaryLine {
+  quantity: number;
+  productName: string;
+  variantLabel: string | null;
 }
 
 /** One page of a shop's orders, most recently placed first. Echoes the bounds used, not the ones asked. */
@@ -626,6 +637,8 @@ export type OrderErrorCode =
    */
   | "ORDER_KIT_INVALID"
   | "ORDER_PAYMENT_NOT_ACCEPTED"
+  /** 409: the shop is closed now, by its hours or by its owner's hand. Its `details` are `PublicOpening`. */
+  | "ORDER_SHOP_CLOSED"
   | "ORDER_PLACED_IN_FUTURE"
   | "ORDER_DISCOUNT_TOO_LARGE"
   /** A line or the order past R$ 1.000.000,00 — a typo with too many zeros, not a sale. */

@@ -55,6 +55,18 @@ describe("StoreSettingsScreen, the shop's browser icon (BEELINK-312)", () => {
   })
 })
 
+describe("StoreSettingsScreen, the hours", () => {
+  it("has a tab of its own at a shop, and none at a site, which takes no orders", () => {
+    const tabs = () => (mocks.form.mock.lastCall![0] as { extraTabs: { value: string; label: string }[] }).extraTabs.map(({ label }) => label)
+    view()
+    expect(tabs()).toEqual(["Entrega", "Horário"])
+
+    mocks.store.mockReturnValue({ isPending: false, isError: false, data: { slug: "lessari", type: "INSTITUTIONAL", latitude: null, longitude: null } })
+    view()
+    expect(tabs()).toEqual(["Entrega"])
+  })
+})
+
 describe("StoreSettingsScreen, the way to the shop's own domain (BEELINK-285)", () => {
   /** The panel's menu has no group of settings: the domain's screen is reached from here and from the home's card. */
   it("leads to the domain's screen, under the form", () => {

@@ -226,7 +226,7 @@ Checkout collects who the customer is, where the order goes, how it will be paid
 
 A sale the shopkeeper registers in the panel is priced the same way before it is saved: the summary they confirm is the total the product will record, a promotion running on the day of the sale included.
 
-An order placed at checkout starts **received**: the shopkeeper accepts it, or cancels it. A shop with no WhatsApp still takes orders — the customer is told the shop will confirm.
+An order placed at checkout starts **received**: the shopkeeper accepts it, or cancels it. A shop may instead have its orders **accepted by themselves** — off until it asks. An order settled with the shop is then accepted as it is placed, and one paid online once its payment is confirmed, never before; a delivery whose fee is still to be agreed keeps waiting for the shop. The customer is told as of any other acceptance, and the order manager still rings a few times, so nobody misses it. A shop with no WhatsApp still takes orders — the customer is told the shop will confirm.
 
 **The product never receives or holds money.** An order is paid in one of two ways, and the order says which.
 

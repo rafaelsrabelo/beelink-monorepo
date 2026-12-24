@@ -2,6 +2,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 // Block
+import { StoreOrdersFields } from "../store/store-orders-fields"
+import { GestorSettingsCard } from "./gestor-settings-card"
+import { OpeningStatus } from "../opening/opening-status"
 import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
@@ -15,9 +18,9 @@ const meta = {
   title: "Blocos/Painel/Modo gestor",
   component: GestorBoard,
   parameters: { layout: "fullscreen" },
-  args: { columns: gestorColumns, onAccept: noop, onRefuse: noop, current: 1041, allOrdersHref: "#", newSaleHref: "#" },
+  args: { columns: gestorColumns, onAccept: noop, onRefuse: noop, onAdvance: noop, current: 1041, allOrdersHref: "#", newSaleHref: "#" },
   render: (args) => (
-    <GestorFrame shopName="Dindin da Leia" today="terça-feira, 10 de novembro" nav={gestorNav} current="orders" backHref="#" soundOn onSoundChange={noop} onTestSound={noop}>
+    <GestorFrame shopName="Dindin da Leia" today="terça-feira, 10 de novembro" status={<OpeningStatus open detail="Fecha hoje às 22:00" scheduled asking={null} onPress={noop} onTurn={noop} onCancel={noop} onHours={noop} />} nav={gestorNav} current="orders" backHref="#" soundOn onSoundChange={noop} onTestSound={noop}>
       <GestorBoard {...args} />
     </GestorFrame>
   ),
@@ -47,3 +50,11 @@ export const ChamarEntregador: Story = {
 }
 
 export const Comecar: Story = { render: () => <GestorStart open onStart={noop} /> }
+
+export const Configuracoes: Story = {
+  render: () => (
+    <GestorSettingsCard onSubmit={noop} saved>
+      <StoreOrdersFields value={{ autoAccept: false }} onChange={noop} />
+    </GestorSettingsCard>
+  ),
+}

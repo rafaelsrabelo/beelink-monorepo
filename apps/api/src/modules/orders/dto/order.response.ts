@@ -20,6 +20,7 @@ import type {
   OrderPaymentChannel,
   OrderStatus,
   OrderSummary,
+  OrderSummaryLine,
   PaymentMethod,
 } from '@harness-monorepo/contracts';
 
@@ -147,6 +148,12 @@ export class OrderResponse implements Order {
   @ApiProperty({ format: 'date-time' }) createdAt!: string;
 }
 
+class OrderSummaryLineResponse implements OrderSummaryLine {
+  @ApiProperty() quantity!: number;
+  @ApiProperty() productName!: string;
+  @ApiProperty({ nullable: true, type: String }) variantLabel!: string | null;
+}
+
 export class OrderSummaryResponse implements OrderSummary {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() number!: number;
@@ -160,6 +167,8 @@ export class OrderSummaryResponse implements OrderSummary {
   @ApiProperty() totalCents!: number;
   @ApiProperty({ type: Number, nullable: true, description: 'Null while a delivery\'s fee is not agreed ("a combinar"); zero is a free delivery.' }) deliveryFeeCents!: number | null;
   @ApiProperty({ description: 'Units across every line.' }) itemsCount!: number;
+  @ApiProperty({ type: [OrderSummaryLineResponse] }) lines!: OrderSummaryLineResponse[];
+  @ApiProperty({ description: "Accepted by the shop's own setting, with nobody pressing anything." }) autoAccepted!: boolean;
   @ApiProperty({ format: 'date-time' }) placedAt!: string;
 }
 

@@ -11,6 +11,8 @@ import { env } from '../../shared/config/env.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { liveAffiliatePageOf, publicPlacementOf } from '../affiliates/affiliate-page-live.js';
 import { openTrial } from '../billing/subscription-trial.js';
+import { openingAt } from '../opening/opening-clock.js';
+import { openingRulesOf } from '../opening/opening-read.js';
 import { openingPageOf, refuseShopWithoutWhatsapp } from './store-opening.js';
 import { StoreGeocoder } from './store-geocoder.service.js';
 import type { StoreColorsDto } from './dto/store-fields.dto.js';
@@ -272,6 +274,7 @@ export class StoresService {
         layoutSettings: { ...dto.layoutSettings },
         paymentMethods: dto.paymentMethods,
         ...(dto.inactiveAfterDays === undefined ? {} : { inactiveAfterDays: dto.inactiveAfterDays }),
+        ...(dto.autoAcceptOrders === undefined ? {} : { autoAcceptOrders: dto.autoAcceptOrders }),
       },
       include: storeInclude,
     });
@@ -292,9 +295,14 @@ export class StoresService {
     const sections = homeSectionsOf(row);
     // Read once: the footer's link and the strip ask for it, and so does a "Programa de afiliados" block.
     const live = liveAffiliatePageOf(this.prisma, row.id, env.AFFILIATE_LINKS_ENABLED);
-    const [lookups, affiliatePage] = await Promise.all([lookupsOf(this.prisma, row.id, sections, live), live]);
+    const [lookups, affiliatePage, rules] = await Promise.all([lookupsOf(this.prisma, row.id, sections, live), live, openingRulesOf(this.prisma, row.id)]);
     // The shop window's read alone carries it: every page of the window leads to the affiliate page from it.
-    return { ...toPublicStore(row, lookups, sections), affiliatePage: publicPlacementOf(affiliatePage) };
+    return {
+      ...toPublicStore(row, lookups, sections),
+      affiliatePage: publicPlacementOf(affiliatePage),
+      // A site takes no orders, so it neither opens nor closes.
+      ...(row.type === 'ECOMMERCE' ? { opening: openingAt(rules, new Date()) } : {}),
+    };
   }
 
   /**

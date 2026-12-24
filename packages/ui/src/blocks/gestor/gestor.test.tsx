@@ -9,13 +9,14 @@ import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
 import { GestorFrame, initialsOf } from "./gestor-frame"
+import { GestorSettingsCard } from "./gestor-settings-card"
 import { GestorStart } from "./gestor-start"
 import { gestorColumns, gestorCoupons, gestorEmptyColumns, gestorNav } from "./gestor.fixtures"
 
 const noop = () => undefined
 
 describe("the manager's frame", () => {
-  it("names the shop, its three places and the bell's switch", async () => {
+  it("names the shop, its places and the bell's switch", async () => {
     const onSoundChange = vi.fn()
     const { container } = render(
       <GestorFrame shopName="Dindin da Leia" today="terça-feira, 10 de novembro" nav={gestorNav} current="orders" backHref="/admin/leia" soundOn onSoundChange={onSoundChange} onTestSound={noop}>
@@ -23,7 +24,7 @@ describe("the manager's frame", () => {
       </GestorFrame>,
     )
     const nav = screen.getByRole("navigation", { name: "Modo gestor" })
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pedidos 2", "Cupons ", "Conversas 1"])
+    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pedidos 2", "Cupons ", "Conversas 1", "Configurações "])
     expect(within(nav).getByRole("link", { name: /Pedidos/ })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("link", { name: "Voltar ao painel completo" })).toHaveAttribute("href", "/admin/leia")
 
@@ -42,7 +43,7 @@ describe("the board", () => {
   it("rings for the order waiting the longest, and accepts or refuses it", async () => {
     const onAccept = vi.fn()
     const onRefuse = vi.fn()
-    const { container } = render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={onRefuse} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    const { container } = render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={onRefuse} onAdvance={noop} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
 
     const band = screen.getByRole("region", { name: "Pedido novo #1043 · R$ 159,60" })
     expect(band).toHaveTextContent("Mais 1 esperando")
@@ -53,22 +54,28 @@ describe("the board", () => {
     await expectNoA11yViolations(container)
   })
 
-  it("lays the orders out new to done, with accepting on the new ones only", async () => {
+  it("lays the orders out new to done, with accepting on the new ones and the next step on the others", async () => {
     const onAccept = vi.fn()
-    render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={noop} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    const onAdvance = vi.fn()
+    render(<GestorBoard columns={gestorColumns} onAccept={onAccept} onRefuse={noop} onAdvance={onAdvance} current={1041} allOrdersHref="/orders" newSaleHref="/orders/new" />)
 
     const fresh = screen.getByRole("region", { name: "Novos 2" })
     await userEvent.click(within(fresh).getAllByRole("button", { name: "Aceitar" })[1]!)
     expect(onAccept).toHaveBeenCalledWith(1044)
 
     const making = screen.getByRole("region", { name: "Em preparo 2" })
-    expect(within(making).queryByRole("button")).toBeNull()
+    expect(within(making).queryByRole("button", { name: "Aceitar" })).toBeNull()
+    await userEvent.click(within(making).getByRole("button", { name: "Saiu para entrega #1041" }))
+    expect(onAdvance).toHaveBeenCalledWith(1041)
+    expect(making).toHaveTextContent("12× Dindin de coco")
+    expect(making).toHaveTextContent("e mais 2")
     expect(within(making).getByRole("link", { name: /#1041/ })).toHaveAttribute("aria-current", "true")
     expect(screen.getByRole("region", { name: "Concluídos 1" })).toHaveTextContent("Ver todos os pedidos")
+    expect(within(screen.getByRole("region", { name: "Concluídos 1" })).queryByRole("button")).toBeNull()
   })
 
   it("says the counter is quiet when nothing is new", () => {
-    render(<GestorBoard columns={gestorEmptyColumns} onAccept={noop} onRefuse={noop} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    render(<GestorBoard columns={gestorEmptyColumns} onAccept={noop} onRefuse={noop} onAdvance={noop} allOrdersHref="/orders" newSaleHref="/orders/new" />)
     expect(screen.queryByRole("region", { name: /Pedido novo/ })).toBeNull()
     expect(screen.getByText("Nenhum pedido novo. O próximo toca a campainha.")).toBeInTheDocument()
   })
@@ -97,5 +104,20 @@ describe("the rest of the manager", () => {
     render(<GestorStart open onStart={onStart} />)
     await userEvent.click(screen.getByRole("button", { name: "Começar" }))
     expect(onStart).toHaveBeenCalled()
+  })
+})
+
+describe("a group of the manager's settings", () => {
+  it("saves on its own, and says how it went", async () => {
+    const onSubmit = vi.fn()
+    const { container, rerender } = render(<GestorSettingsCard onSubmit={onSubmit}>campos</GestorSettingsCard>)
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }))
+    expect(onSubmit).toHaveBeenCalledOnce()
+    rerender(<GestorSettingsCard onSubmit={onSubmit} saved>campos</GestorSettingsCard>)
+    expect(screen.getByText("Alterações salvas.")).toBeInTheDocument()
+    rerender(<GestorSettingsCard onSubmit={onSubmit} pending error="Não deu">campos</GestorSettingsCard>)
+    expect(screen.getByText("Não deu")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Salvando…" })).toBeDisabled()
+    await expectNoA11yViolations(container)
   })
 })

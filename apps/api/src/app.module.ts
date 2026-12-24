@@ -21,6 +21,7 @@ import { IntegrationsModule } from './modules/integrations/integrations.module.j
 import { LeadsModule } from './modules/leads/leads.module.js';
 import { ConversationsModule } from './modules/conversations/conversations.module.js';
 import { CouriersModule } from './modules/couriers/couriers.module.js';
+import { OpeningModule } from './modules/opening/opening.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PanelCountsModule } from './modules/panel-counts/panel-counts.module.js';
 import { PromotionsModule } from './modules/promotions/promotions.module.js';
@@ -77,6 +78,7 @@ export const requestLogOptions = {
     LeadsModule,
     CouriersModule,
     OrdersModule,
+    OpeningModule,
     ConversationsModule,
     RealtimeModule,
     ReviewsModule,

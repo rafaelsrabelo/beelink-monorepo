@@ -138,6 +138,23 @@ export function useUpdateStore(slug: string): UseMutationResult<Store, Error, Up
 }
 
 /**
+ * One part of the shop changed from a screen that stays open all day — the manager's. The save
+ * replaces the shop whole, so the shop is read again first: what was saved elsewhere since this
+ * screen opened is what goes back, and not the copy it opened with.
+ */
+export function useChangeStore(slug: string): UseMutationResult<Store, Error, (store: Store) => UpdateStorePayload> {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (change: (store: Store) => UpdateStorePayload) => updateStore(slug, change(await fetchStore(slug))),
+    onSuccess: async (store) => {
+      queryClient.setQueryData(storeKeys.detail(slug), store)
+      await queryClient.invalidateQueries({ queryKey: storeKeys.mine() })
+    },
+  })
+}
+
+/**
  * Whether an address may be the page's new one (BEELINK-331): asked once it is typed — the screen
  * waits for a pause — and never for nothing. A warning only: the change asks again.
  */

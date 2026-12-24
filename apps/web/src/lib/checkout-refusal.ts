@@ -16,10 +16,11 @@ export interface CheckoutRefusal {
 /**
  * The refusals after which the page reads the shop again, because what it read has moved: the
  * shopper's session or record, or the shop's payments — or the shop itself, off the air since the cart
- * was drawn (BEELINK-223), whose page read again is the notice. Not the stock: the catalogue the cart
- * reads is cached, and a refresh would draw the same cart — the refusal names the lines instead.
+ * was drawn (BEELINK-223), whose page read again is the notice, or closed since, which the page read
+ * again says. Not the stock: the catalogue the cart reads is cached, and a refresh would draw the same
+ * cart — the refusal names the lines instead.
  */
-const REREAD = new Set(["AUTH_UNAUTHENTICATED", "ORDER_DELIVERY_ADDRESS_MISSING", "ORDER_ADDRESS_NOT_FOUND", "ORDER_PAYMENT_NOT_ACCEPTED", "STORE_UNAVAILABLE"])
+const REREAD = new Set(["AUTH_UNAUTHENTICATED", "ORDER_DELIVERY_ADDRESS_MISSING", "ORDER_ADDRESS_NOT_FOUND", "ORDER_PAYMENT_NOT_ACCEPTED", "STORE_UNAVAILABLE", "ORDER_SHOP_CLOSED"])
 
 /**
  * The refusals after which the cart is priced again: the coupon, the delivery's fee or the credit it
@@ -123,6 +124,8 @@ export function checkoutRefusalOf({ errorCode, details }: CheckoutRefusal, rows:
       return text.checkoutSignedOut
     case "STORE_UNAVAILABLE":
       return text.checkoutShopUnavailable
+    case "ORDER_SHOP_CLOSED":
+      return text.checkoutShopClosed
     case "RATE_LIMITED":
     case "TOO_MANY_REQUESTS":
       return text.checkoutTooMany
