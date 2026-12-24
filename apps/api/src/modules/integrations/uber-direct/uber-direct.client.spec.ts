@@ -20,15 +20,16 @@ const request: UberDeliveryRequest = {
 
 describe('UberDirectClient', () => {
   const fetchMock = vi.fn();
-  const client = new UberDirectClient();
+  let client = new UberDirectClient();
   const answer = (body: unknown, status = 200) => fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
-  const sent = () => {
-    const [url, init] = fetchMock.mock.calls[0] as [string, { method: string; headers: Record<string, string>; body?: string | URLSearchParams }];
+  const sent = (index = 0) => {
+    const [url, init] = fetchMock.mock.calls[index] as [string, { method: string; headers: Record<string, string>; body?: string | URLSearchParams }];
     return { url, ...init };
   };
 
   beforeEach(() => {
     fetchMock.mockReset();
+    client = new UberDirectClient();
     vi.stubGlobal('fetch', fetchMock);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -49,8 +50,28 @@ describe('UberDirectClient', () => {
     expect(sent().headers).toMatchObject({ authorization: 'Bearer token-1' });
     const body = JSON.parse(sent().body as string);
     expect(JSON.parse(body.dropoff_address)).toEqual({ street_address: ['Av. Paulista, 1000', 'Apto 12'], city: 'São Paulo', state: 'SP', zip_code: '01310-930', country: 'BR' });
-    expect(body).toMatchObject({ pickup_latitude: -23.55, pickup_longitude: -46.65 });
-    expect(body).not.toHaveProperty('dropoff_latitude');
+    // A point of ours streets away would change the distance, and the price.
+    expect(body).not.toHaveProperty('pickup_latitude');
+  });
+
+  it('sends the points once Uber cannot place the addresses, and calls the courier as it quoted', async () => {
+    answer({ code: 'unknown_location' }, 400);
+    answer({ id: 'dqt_1', fee: 1290 });
+    expect(await client.quote(access, shop, home)).toMatchObject({ id: 'dqt_1', feeCents: 1290 });
+    expect(JSON.parse(sent(1).body as string)).toMatchObject({ pickup_latitude: -23.55, pickup_longitude: -46.65 });
+
+    answer({ id: 'del_1', status: 'pending' });
+    await client.create(access, request);
+    expect(JSON.parse(sent(2).body as string)).toMatchObject({ quote_id: 'dqt_1', pickup_latitude: -23.55 });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('asks once when the refusal is not about the place, or there is no point to add', async () => {
+    answer({ code: 'customer_suspended' }, 402);
+    await expect(client.quote(access, shop, home)).rejects.toMatchObject({ code: 'customer_suspended' });
+    answer({ code: 'unknown_location' }, 400);
+    await expect(client.quote(access, { ...shop, point: null }, home)).rejects.toMatchObject({ code: 'unknown_location' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('never takes an answer without a price for a free delivery', async () => {

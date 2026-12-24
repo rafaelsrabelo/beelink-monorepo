@@ -41,3 +41,6 @@
   a loja que não recebe pelo site não oferece a Uber, e quem a escolhe só vê as formas de pagar agora. No gestor, pedido
   para pagar na entrega, ou online ainda sem pagamento, não abre a cotação nem a chamada. A API recusa os dois.
 - Um Pix combinado direto com a loja conta como "a pagar": a bee-link não tem como saber que ele chegou.
+- **A Uber localiza o endereço escrito.** A primeira cotação real (R$ 18,10) saiu o dobro da Entrega Moto do app (R$ 8,85)
+  para o mesmo destino. O ponto do nosso mapa ia junto e, errado, mudaria a distância: agora só vai se a Uber não achar o
+  endereço. Não está provado que era essa a causa; a API da Uber Direct não tem campo de veículo.
