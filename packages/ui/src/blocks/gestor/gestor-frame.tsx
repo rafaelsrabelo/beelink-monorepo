@@ -2,7 +2,7 @@
 import type { ReactNode } from "react"
 
 // Libs
-import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
+import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
 
 // UI
 import { Button } from "@harness-monorepo/ui/components/button"
@@ -18,7 +18,7 @@ import type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
 export type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
-const ICONS: Record<GestorNavKey, LucideIcon> = { orders: ClipboardListIcon, coupons: TicketPercentIcon, conversations: MessageSquareIcon }
+const ICONS: Record<GestorNavKey, LucideIcon> = { orders: ClipboardListIcon, coupons: TicketPercentIcon, conversations: MessageSquareIcon, settings: SettingsIcon }
 
 export interface GestorFrameProps {
   shopName: string
@@ -46,7 +46,7 @@ export function initialsOf(name: string): string {
 }
 
 /**
- * The manager's own frame (plan 2026-11-10--modo-gestor): the shop and the day, its three places,
+ * The manager's own frame (plan 2026-11-10--modo-gestor): the shop and the day, its places,
  * whether the shop is open, and the bell's switch — a rail beside the screen on a wide one, a band over it on a phone. The
  * panel's menu is left out on purpose: the manager is the counter, not the back office.
  */
@@ -68,7 +68,7 @@ export function GestorFrame({ shopName, today, status, nav, current, backHref, s
 
         {status}
 
-        <nav aria-label={text.navLabel} className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col lg:overflow-visible">
+        <nav aria-label={text.navLabel} className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:flex lg:flex-col">
           {nav.map((item) => {
             const Icon = ICONS[item.key]
             const active = item.key === current

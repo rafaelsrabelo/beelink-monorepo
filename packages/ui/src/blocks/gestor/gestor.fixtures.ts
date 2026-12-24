@@ -35,6 +35,7 @@ export const gestorNav: GestorNavItem[] = [
   { key: "orders", href: "/gestor", count: 2 },
   { key: "coupons", href: "/gestor/cupons" },
   { key: "conversations", href: "/gestor/conversas", count: 1 },
+  { key: "settings", href: "/gestor/configuracoes" },
 ]
 
 export const gestorCoupons: CouponListRow[] = [

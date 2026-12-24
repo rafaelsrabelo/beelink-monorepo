@@ -5709,7 +5709,18 @@ export interface UiMessages {
     /** The way in, from the panel. */
     open: string
     navLabel: string
-    nav: { orders: string; coupons: string; conversations: string }
+    nav: { orders: string; coupons: string; conversations: string; settings: string }
+    settings: {
+      title: string
+      description: string
+      save: string
+      saving: string
+      saved: string
+      failed: string
+      retry: string
+      more: string
+      moreLink: string
+    }
     backToPanel: string
     sound: { on: string; off: string; hint: string; turnOn: string; turnOff: string; test: string }
     /** The tap a browser asks before it plays a sound, which is also what keeps the screen on. */

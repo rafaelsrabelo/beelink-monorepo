@@ -19,6 +19,12 @@ export type GestorOrderTab = "pedido" | "conversa"
 export const gestorHrefOf = (slug: string) => `/admin/${slug}/gestor`
 export const gestorCouponsHrefOf = (slug: string) => `/admin/${slug}/gestor/cupons`
 export const gestorConversationsHrefOf = (slug: string) => `/admin/${slug}/gestor/conversas`
+
+/** The manager's settings, a tab each, as the address names them. */
+export const GESTOR_SETTINGS_TABS = ["horario", "pedidos", "entrega", "pagamento"] as const
+export type GestorSettingsTab = (typeof GESTOR_SETTINGS_TABS)[number]
+export const gestorSettingsHrefOf = (slug: string, tab: GestorSettingsTab = "horario") => `/admin/${slug}/gestor/configuracoes${tab === "horario" ? "" : `?aba=${tab}`}`
+
 export function gestorOrderHrefOf(slug: string, number: number, tab: GestorOrderTab = "pedido"): string {
   return `${gestorHrefOf(slug)}?pedido=${number}${tab === "conversa" ? "&aba=conversa" : ""}`
 }

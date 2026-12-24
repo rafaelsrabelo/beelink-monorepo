@@ -2,6 +2,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 // Block
+import { StoreOrdersFields } from "../store/store-orders-fields"
+import { GestorSettingsCard } from "./gestor-settings-card"
 import { OpeningStatus } from "../opening/opening-status"
 import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
@@ -48,3 +50,11 @@ export const ChamarEntregador: Story = {
 }
 
 export const Comecar: Story = { render: () => <GestorStart open onStart={noop} /> }
+
+export const Configuracoes: Story = {
+  render: () => (
+    <GestorSettingsCard onSubmit={noop} saved>
+      <StoreOrdersFields value={{ autoAccept: false }} onChange={noop} />
+    </GestorSettingsCard>
+  ),
+}

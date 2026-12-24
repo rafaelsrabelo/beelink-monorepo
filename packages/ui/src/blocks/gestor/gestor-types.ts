@@ -36,7 +36,7 @@ export interface GestorCardView {
 export type GestorColumns = Readonly<Record<GestorColumnKey, readonly GestorCardView[]>>
 
 /** The manager's three places — and nothing else (plan 2026-11-10--modo-gestor). */
-export type GestorNavKey = "orders" | "coupons" | "conversations"
+export type GestorNavKey = "orders" | "coupons" | "conversations" | "settings"
 
 export interface GestorNavItem {
   key: GestorNavKey

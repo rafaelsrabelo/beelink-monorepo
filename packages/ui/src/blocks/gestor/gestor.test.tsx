@@ -9,13 +9,14 @@ import { GestorBoard } from "./gestor-board"
 import { GestorCouponList } from "./gestor-coupon-list"
 import { GestorCourier } from "./gestor-courier"
 import { GestorFrame, initialsOf } from "./gestor-frame"
+import { GestorSettingsCard } from "./gestor-settings-card"
 import { GestorStart } from "./gestor-start"
 import { gestorColumns, gestorCoupons, gestorEmptyColumns, gestorNav } from "./gestor.fixtures"
 
 const noop = () => undefined
 
 describe("the manager's frame", () => {
-  it("names the shop, its three places and the bell's switch", async () => {
+  it("names the shop, its places and the bell's switch", async () => {
     const onSoundChange = vi.fn()
     const { container } = render(
       <GestorFrame shopName="Dindin da Leia" today="terça-feira, 10 de novembro" nav={gestorNav} current="orders" backHref="/admin/leia" soundOn onSoundChange={onSoundChange} onTestSound={noop}>
@@ -23,7 +24,7 @@ describe("the manager's frame", () => {
       </GestorFrame>,
     )
     const nav = screen.getByRole("navigation", { name: "Modo gestor" })
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pedidos 2", "Cupons ", "Conversas 1"])
+    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Pedidos 2", "Cupons ", "Conversas 1", "Configurações "])
     expect(within(nav).getByRole("link", { name: /Pedidos/ })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("link", { name: "Voltar ao painel completo" })).toHaveAttribute("href", "/admin/leia")
 
@@ -103,5 +104,20 @@ describe("the rest of the manager", () => {
     render(<GestorStart open onStart={onStart} />)
     await userEvent.click(screen.getByRole("button", { name: "Começar" }))
     expect(onStart).toHaveBeenCalled()
+  })
+})
+
+describe("a group of the manager's settings", () => {
+  it("saves on its own, and says how it went", async () => {
+    const onSubmit = vi.fn()
+    const { container, rerender } = render(<GestorSettingsCard onSubmit={onSubmit}>campos</GestorSettingsCard>)
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }))
+    expect(onSubmit).toHaveBeenCalledOnce()
+    rerender(<GestorSettingsCard onSubmit={onSubmit} saved>campos</GestorSettingsCard>)
+    expect(screen.getByText("Alterações salvas.")).toBeInTheDocument()
+    rerender(<GestorSettingsCard onSubmit={onSubmit} pending error="Não deu">campos</GestorSettingsCard>)
+    expect(screen.getByText("Não deu")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Salvando…" })).toBeDisabled()
+    await expectNoA11yViolations(container)
   })
 })

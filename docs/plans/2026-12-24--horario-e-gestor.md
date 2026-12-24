@@ -34,3 +34,14 @@
 - Coluna "Pronto" separada: pede um status novo no banco, e o protótipo de dezembro ainda não foi validado.
 - Feriados e datas especiais, pedido agendado para quando abrir, números do dia, impressão de comanda.
 - Pix só depois de pago, aceite automático e Uber: têm frentes próprias.
+
+## Acréscimo do mesmo dia: Configurações dentro do gestor
+
+> "dentro do gestor de pedido tem que ter as configuracoes e nele fazer esses ajustes, horario de funcionamento, tem que ter tudo!"
+
+- Um quarto lugar no gestor, **Configurações** (`/gestor/configuracoes`), com Horário, Pedidos, Entrega e Pagamento. Isso
+  revê a decisão de 10/11/2026 de o gestor não ter configuração.
+- **São as mesmas configurações do painel**, salvas pelas mesmas rotas: mudar num lugar muda no outro.
+- **O aceite automático**, do plano `2026-12-24--aceite-automatico.md`, aparece em Pedidos e continua desligado por padrão.
+- O gestor fica aberto o dia todo, e salvar a loja a troca inteira: por isso ela é lida de novo logo antes de salvar.
+- Nome, endereço, redes sociais e estágio do cliente ficam no painel completo, com um link.

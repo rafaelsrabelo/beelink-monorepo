@@ -4,7 +4,7 @@
 import { useEffect, type ReactNode } from "react"
 
 // Next
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 
 // UI
 import { GestorFrame } from "@harness-monorepo/ui/blocks/gestor/gestor-frame"
@@ -15,13 +15,13 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // App
 import { AppLink } from "@/components/app-link"
+import { OpeningStatusLive } from "@/components/opening/opening-status-live"
 import { PageLockGate } from "@/components/billing/page-lock-gate"
-import { gestorConversationsHrefOf, gestorCouponsHrefOf, gestorHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
+import { gestorConversationsHrefOf, gestorCouponsHrefOf, gestorHrefOf, gestorSettingsHrefOf, WAITING_EVERY_MS } from "@/lib/gestor-board"
 import { useOrders } from "@/services/orders/order-hooks"
 import { usePanelCounts } from "@/services/panel/panel-counts-hooks"
 import { useStore } from "@/services/stores/store-hooks"
 import { useGestor } from "@/stores/gestor"
-import { GestorOpening } from "./gestor-opening"
 import { GestorRealtime } from "./gestor-realtime"
 import { useAutoAcceptedNews } from "./use-auto-accepted-news"
 import { useGestorBell } from "./use-gestor-bell"
@@ -40,17 +40,19 @@ export interface GestorShellProps {
 function placeOf(pathname: string): GestorNavKey {
   if (pathname.endsWith("/gestor/cupons")) return "coupons"
   if (pathname.endsWith("/gestor/conversas")) return "conversations"
+  if (pathname.endsWith("/gestor/configuracoes")) return "settings"
   return "orders"
 }
 
 /**
- * The manager around its three screens (plan 2026-11-10--modo-gestor): the frame, the channel, and
- * the bell — here and not on the board, so it rings on the coupons and the conversations too. It
+ * The manager around its screens (plan 2026-11-10--modo-gestor): the frame, the channel, and
+ * the bell — here and not on the board, so it rings on every one of them. It
  * rings while any order waits to be accepted, and a few times for one the shop accepted by itself,
  * once the opening tap gave it the browser's leave, and that same tap keeps the screen on.
  */
 export function GestorShell({ slug, locale, messages, children }: GestorShellProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const store = useStore(slug)
   const counts = usePanelCounts(slug)
   const received = useOrders(slug, { status: "RECEIVED", pageSize: 1 }, { refetchInterval: WAITING_EVERY_MS })
@@ -77,11 +79,12 @@ export function GestorShell({ slug, locale, messages, children }: GestorShellPro
     <GestorFrame
       shopName={store.data?.name ?? ""}
       today={today}
-      status={<GestorOpening slug={slug} locale={locale} messages={messages} />}
+      status={<OpeningStatusLive slug={slug} onHours={() => router.push(gestorSettingsHrefOf(slug) as Parameters<typeof router.push>[0])} locale={locale} messages={messages} />}
       nav={[
         { key: "orders", href: gestorHrefOf(slug), count: waiting },
         { key: "coupons", href: gestorCouponsHrefOf(slug) },
         { key: "conversations", href: gestorConversationsHrefOf(slug), count: counts.data?.unreadConversations ?? 0 },
+        { key: "settings", href: gestorSettingsHrefOf(slug) },
       ]}
       current={placeOf(pathname)}
       backHref={`/admin/${slug}`}
