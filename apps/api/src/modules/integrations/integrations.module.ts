@@ -31,6 +31,10 @@ import { MetaConversionsHttpClient } from './meta-pixel/meta-conversions-http.cl
 import { MetaPixelController } from './meta-pixel/meta-pixel.controller.js';
 import { MetaPixelService } from './meta-pixel/meta-pixel.service.js';
 import { MetaPurchases } from './meta-pixel/meta-purchases.service.js';
+import { UberCheckoutQuotes } from './uber-direct/uber-checkout-quotes.service.js';
+import { UberDirectAccounts } from './uber-direct/uber-direct-accounts.service.js';
+import { UberDirectClient } from './uber-direct/uber-direct.client.js';
+import { UberDirectController } from './uber-direct/uber-direct.controller.js';
 
 /**
  * A shop's own accounts at the third parties that act in its name (BEELINK-182): Melhor Envio now,
@@ -51,11 +55,13 @@ import { MetaPurchases } from './meta-pixel/meta-purchases.service.js';
  * Conversions API token its purchases are told to Meta with from the server (BEELINK-274), sealed and
  * opened under `meta-pixel/` alone. `MetaConversionsClient` is a port, bound here to Meta over HTTP;
  * `MetaPurchases` pays what `owePurchase` wrote, on its own clock. A shop's Google Analytics
- * (BEELINK-301) is kept the same way, by its measurement ID alone: public, and never sealed.
+ * (BEELINK-301) is kept the same way, by its measurement ID alone: public, and never sealed. A shop's Uber
+ * Direct account is kept by its three keys, sealed: `UberCheckoutQuotes` prices an address for the
+ * checkout, and `UberDirectAccounts` and `UberDirectClient` are exported for the couriers an order calls.
  */
 @Module({
   imports: [StoresModule],
-  controllers: [MelhorEnvioController, MelhorEnvioCallbackController, MelhorEnvioSettingsController, OrderLabelsController, AsaasController, AsaasSettingsController, MetaPixelController, GoogleAnalyticsController],
+  controllers: [MelhorEnvioController, MelhorEnvioCallbackController, MelhorEnvioSettingsController, OrderLabelsController, AsaasController, AsaasSettingsController, MetaPixelController, GoogleAnalyticsController, UberDirectController],
   providers: [
     MelhorEnvioClient,
     MelhorEnvioService,
@@ -76,7 +82,10 @@ import { MetaPurchases } from './meta-pixel/meta-purchases.service.js';
     MetaPixelService,
     MetaPurchases,
     GoogleAnalyticsService,
+    UberDirectClient,
+    UberDirectAccounts,
+    UberCheckoutQuotes,
   ],
-  exports: [MelhorEnvioService, MelhorEnvioSettingsService, CarrierGapsService, CarrierQuotes, MelhorEnvioClient, AsaasAcceptance, AsaasApproval, AsaasCharges, AsaasConnectionService, AsaasWebhookDoor, AsaasWebhookKeeper, MetaPurchases],
+  exports: [MelhorEnvioService, MelhorEnvioSettingsService, CarrierGapsService, CarrierQuotes, MelhorEnvioClient, AsaasAcceptance, AsaasApproval, AsaasCharges, AsaasConnectionService, AsaasWebhookDoor, AsaasWebhookKeeper, MetaPurchases, UberDirectClient, UberDirectAccounts, UberCheckoutQuotes],
 })
 export class IntegrationsModule {}

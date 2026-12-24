@@ -37,7 +37,7 @@ export interface ShippingWindow {
   to: number;
 }
 
-export type ShippingOptionKind = "PICKUP" | "OWN_DELIVERY" | "CARRIER";
+export type ShippingOptionKind = "PICKUP" | "OWN_DELIVERY" | "CARRIER" | "UBER_DIRECT";
 
 /** A carrier's service, as Melhor Envio names it: "Correios" and "SEDEX", "Jadlog" and ".Package". */
 export interface ShippingCarrier {
@@ -93,11 +93,22 @@ export type CarriersVerdict =
   /** Melhor Envio did not answer in time, or no longer accepts the shop's connection: the rest of the list stands. */
   | { status: "UNAVAILABLE" };
 
+/** Uber for this address. Only `QUOTED` puts it in the list; the rest of the list never waits on why it is not. */
+export type UberDirectVerdict =
+  /** Switched off, or no account connected. */
+  | { status: "OFF" }
+  | { status: "QUOTED" }
+  /** Uber does not serve the address, or it is incomplete. */
+  | { status: "NOT_SERVED" }
+  /** Uber did not answer in time, or no longer accepts the shop's keys. */
+  | { status: "UNAVAILABLE" };
+
 export interface ShippingQuote {
-  /** In the order the checkout lists them: the shop's own delivery, the carriers from the cheapest, then pickup. Empty: the shop offers nothing to this address. */
+  /** In the order the checkout lists them: the shop's own delivery, Uber, the carriers from the cheapest, then pickup. Empty: the shop offers nothing to this address. */
   options: ShippingOption[];
   ownDelivery: OwnDeliveryVerdict;
   carriers: CarriersVerdict;
+  uberDirect: UberDirectVerdict;
   /** What the products cost after promotions — what the free-delivery amount is measured against. */
   productsCents: number;
 }

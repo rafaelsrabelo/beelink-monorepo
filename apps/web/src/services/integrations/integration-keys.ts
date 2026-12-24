@@ -1,6 +1,7 @@
 /**
  * The panel's integrations query keys: one shop's Melhor Envio connection, its wallet and its
- * settings, its Asaas connection and the ways it is paid, its Meta Pixel and its Google Analytics.
+ * settings, its Asaas connection and the ways it is paid, its Meta Pixel, its Google
+ * Analytics and its Uber Direct.
  */
 export const integrationKeys = {
   all: ["integrations"] as const,
@@ -13,4 +14,5 @@ export const integrationKeys = {
   asaasSettings: (slug: string) => [...integrationKeys.asaas(slug), "settings"] as const,
   metaPixel: (slug: string) => [...integrationKeys.all, slug, "meta-pixel"] as const,
   googleAnalytics: (slug: string) => [...integrationKeys.all, slug, "google-analytics"] as const,
+  uberDirect: (slug: string) => [...integrationKeys.all, slug, "uber-direct"] as const,
 }

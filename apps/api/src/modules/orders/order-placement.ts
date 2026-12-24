@@ -26,6 +26,7 @@ import { cashbackRefused, couponRefused, earningPartsOf, priceOrder } from './or
 import { oweStatusEmail } from './order-status-email.js';
 import { OrderStatusMailer } from './order-status-mailer.js';
 import { takeStock } from './order-stock.js';
+import { UBER_CARRIER } from './order-tracking.js';
 import { orderError } from './orders.constants.js';
 import { ORDER_INCLUDE } from './orders.mapper.js';
 
@@ -54,6 +55,8 @@ export interface Placement {
   deliveryWindow: ShippingWindow | null;
   /** The carrier's service a delivery goes by, as the customer chose it (BEELINK-186); null on the shop's own and on a sale registered in the panel. */
   deliveryCarrier: ShippingCarrier | null;
+  /** The customer chose Uber: the shop calls the courier once the order is ready. */
+  deliveryByUber?: boolean;
   /** The CPF of who receives a carrier's delivery, as their record held it (BEELINK-187); null otherwise. */
   deliveryDocument?: string | null;
   /** The CPF an online payment is charged in (plan 2026-11-11--cobranca-do-visitante); absent on an order not paid online. */
@@ -241,6 +244,7 @@ export class OrderPlacement {
       });
 
       if (delivering && placement.deliveryCarrier) await tx.orderDelivery.create({ data: { orderId: order.id, ...carrierDeliveryOf(placement.deliveryCarrier, placement.deliveryWindow, placement.placedAt) } });
+      if (delivering && placement.deliveryByUber) await tx.orderDelivery.create({ data: { orderId: order.id, kind: 'CARRIER', carrier: UBER_CARRIER } });
       if (priced.coupon) await redeemCoupon(tx, priced.coupon.id, order.id, priced.couponDiscountCents);
       if (cashbackUsedCents > 0) await redeemCashback(tx, { storeId, customerId, orderId: order.id, cents: cashbackUsedCents, now });
       if (cashback) await holdOrderCashback(tx, { storeId, customerId, orderId: order.id, earnedCents: cashback.earnedCents, validityDays: cashback.validityDays });

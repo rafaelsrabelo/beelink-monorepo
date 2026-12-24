@@ -1048,7 +1048,7 @@ describe("the cart's first purchase", () => {
 describe("the cart's delivery, as the shop quotes it", () => {
   const pickup = { kind: "PICKUP", carrier: null, feeCents: 0, window: null, freeAbove: false } as const
   const own = { kind: "OWN_DELIVERY", carrier: null, feeCents: 500, window: { unit: "MINUTES", from: 30, to: 50 }, freeAbove: false } as const
-  const shipping = (over: Partial<NonNullable<OrderQuote["shipping"]>>): OrderQuote["shipping"] => ({ options: [own, pickup], ownDelivery: { status: "QUOTED", distanceMeters: 2603 }, carriers: { status: "OFF" }, productsCents: 11980, ...over })
+  const shipping = (over: Partial<NonNullable<OrderQuote["shipping"]>>): OrderQuote["shipping"] => ({ options: [own, pickup], ownDelivery: { status: "QUOTED", distanceMeters: 2603 }, carriers: { status: "OFF" }, uberDirect: { status: "OFF" }, productsCents: 11980, ...over })
   const quoted: Partial<OrderQuote> = { deliveryFeeCents: 500, totalCents: 12480, shipping: shipping({}) }
   const outOfRange: Partial<OrderQuote> = { shipping: shipping({ options: [pickup], ownDelivery: { status: "OUT_OF_RANGE", distanceMeters: 10828, radiusMeters: 8000 } }) }
   const summaryRows = () =>

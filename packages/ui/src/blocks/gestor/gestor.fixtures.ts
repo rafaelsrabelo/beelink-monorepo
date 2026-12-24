@@ -2,6 +2,7 @@
 import type { GestorProductRow } from "./gestor-product-list"
 import type { CouponListRow } from "../promotions/coupon-list"
 import type { GestorCardView, GestorColumns, GestorNavItem } from "./gestor-types"
+import type { GestorUberDeliveryView } from "./gestor-uber-types"
 
 const card = (number: number, patch: Partial<GestorCardView>): GestorCardView => ({
   number,
@@ -45,6 +46,17 @@ export const gestorCoupons: CouponListRow[] = [
   { id: "c2", code: "FRETEGRATIS60", discount: "Frete grátis", minimum: "Pedido mínimo de R$ 60,00", period: "Até 30 de nov.", uses: "5 usos", status: "ACTIVE", active: true, audience: "EVERYONE" },
   { id: "c3", code: "KITFESTA15", discount: "R$ 15,00", minimum: null, period: "Até 31 de dez.", uses: "Nenhum uso", status: "PAUSED", active: false, audience: "EVERYONE" },
 ]
+
+/** An Uber courier on the way to the shop. */
+export const gestorUberDelivery: GestorUberDeliveryView = {
+  status: "Entregador indo até a loja",
+  active: true,
+  cancellable: true,
+  facts: ["Chega na loja por volta de 19:42", "João", "Veículo: moto", "Placa: ABC1D23", "Custo da Uber: R$ 12,90"],
+  phoneHref: "tel:+5585999990000",
+  trackingHref: "https://delivery.uber.com/orders/1",
+  testMode: false,
+}
 
 export const gestorProducts: readonly GestorProductRow[] = [
   { id: "coco", name: "Dindin de coco", detail: "Dindins · R$ 7,00", imageUrl: null, active: true, soldOut: false },

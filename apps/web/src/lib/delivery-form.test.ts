@@ -23,6 +23,7 @@ const SAVED: DeliverySettings = {
   radiusMeters: 8500,
   freeAboveCents: 15000,
   carriersEnabled: false,
+  uberDirectEnabled: true,
   updatedAt: "2026-10-02T12:00:00.000Z",
 }
 
@@ -32,7 +33,7 @@ describe("the Delivery tab and the wire (BEELINK-177)", () => {
 
     expect(form.bands[1]).toEqual({ upToKm: "8,5", fee: "0,00", windowFrom: "40", windowTo: "70" })
     expect(form.freeAbove).toBe("150,00")
-    expect(deliveryPayloadOf(form, SAVED, text.issues)).toEqual({ payload: { pickupEnabled: true, ownDeliveryEnabled: true, carriersEnabled: false, bands: SAVED.bands, freeAboveCents: 15000 } })
+    expect(deliveryPayloadOf(form, SAVED, text.issues)).toEqual({ payload: { pickupEnabled: true, ownDeliveryEnabled: true, carriersEnabled: false, uberDirectEnabled: true, bands: SAVED.bands, freeAboveCents: 15000 } })
   })
 
   it("reads a blank free-delivery amount as never", () => {
@@ -74,7 +75,7 @@ describe("the Delivery tab and the wire (BEELINK-177)", () => {
   it("sends back what was saved for the shop's own delivery while it is switched off, whatever is half-typed in it", () => {
     const read = deliveryPayloadOf({ ...deliveryFormOf(SAVED), ownDeliveryEnabled: false, bands: [{ upToKm: "x", fee: "", windowFrom: "", windowTo: "" }] }, SAVED, text.issues)
 
-    expect(read).toEqual({ payload: { pickupEnabled: true, ownDeliveryEnabled: false, carriersEnabled: false, bands: SAVED.bands, freeAboveCents: 15000 } })
+    expect(read).toEqual({ payload: { pickupEnabled: true, ownDeliveryEnabled: false, carriersEnabled: false, uberDirectEnabled: true, bands: SAVED.bands, freeAboveCents: 15000 } })
   })
 
   it("says each band in words once it reads, free as free, and draws the furthest one", () => {

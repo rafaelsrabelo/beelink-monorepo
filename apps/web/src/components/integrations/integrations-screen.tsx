@@ -12,6 +12,7 @@ import { useGoogleAnalyticsConnection } from "@/services/integrations/google-ana
 import { useMelhorEnvioConnection } from "@/services/integrations/integration-hooks"
 import { melhorEnvioConnectHref } from "@/services/integrations/integration-requests"
 import { useMetaPixelConnection } from "@/services/integrations/meta-pixel-hooks"
+import { useUberDirectConnection } from "@/services/integrations/uber-direct-hooks"
 
 export interface IntegrationsScreenProps {
   slug: string
@@ -32,7 +33,8 @@ export function IntegrationsScreen({ slug, messages }: IntegrationsScreenProps) 
   const asaas = useAsaasConnection(slug)
   const metaPixel = useMetaPixelConnection(slug)
   const googleAnalytics = useGoogleAnalyticsConnection(slug)
-  const reads = { melhorEnvio: connectionReadOf(melhorEnvio), asaas: connectionReadOf(asaas), metaPixel: connectionReadOf(metaPixel), googleAnalytics: connectionReadOf(googleAnalytics) }
+  const uberDirect = useUberDirectConnection(slug)
+  const reads = { melhorEnvio: connectionReadOf(melhorEnvio), asaas: connectionReadOf(asaas), metaPixel: connectionReadOf(metaPixel), googleAnalytics: connectionReadOf(googleAnalytics), uberDirect: connectionReadOf(uberDirect) }
   const cards = integrationCardsOf(reads, integrationPagesOf(slug), melhorEnvioConnectHref(slug))
 
   return (
@@ -42,7 +44,7 @@ export function IntegrationsScreen({ slug, messages }: IntegrationsScreenProps) 
         <p className="text-muted-foreground text-sm">{text.intro}</p>
       </header>
 
-      <IntegrationCards cards={cards} onRetry={(provider) => void { MELHOR_ENVIO: melhorEnvio, ASAAS: asaas, META_PIXEL: metaPixel, GOOGLE_ANALYTICS: googleAnalytics }[provider].refetch()} upcoming={UPCOMING_INTEGRATIONS} linkComponent={AppLink} messages={messages} />
+      <IntegrationCards cards={cards} onRetry={(provider) => void { MELHOR_ENVIO: melhorEnvio, ASAAS: asaas, META_PIXEL: metaPixel, GOOGLE_ANALYTICS: googleAnalytics, UBER_DIRECT: uberDirect }[provider].refetch()} upcoming={UPCOMING_INTEGRATIONS} linkComponent={AppLink} messages={messages} />
     </div>
   )
 }

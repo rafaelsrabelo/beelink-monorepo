@@ -25,6 +25,7 @@ import { OpeningModule } from './modules/opening/opening.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PanelCountsModule } from './modules/panel-counts/panel-counts.module.js';
 import { PromotionsModule } from './modules/promotions/promotions.module.js';
+import { UberDeliveriesModule } from './modules/uber-deliveries/uber-deliveries.module.js';
 import { CarrierTrackingModule } from './modules/carrier-tracking/carrier-tracking.module.js';
 import { BillingModule } from './modules/billing/billing.module.js';
 import { PageLockGuard } from './modules/billing/page-lock.guard.js';
@@ -89,6 +90,7 @@ export const requestLogOptions = {
     BillingModule,
     DeliveryModule,
     CarrierTrackingModule,
+    UberDeliveriesModule,
     PaymentEventsModule,
     IntegrationsModule,
     ReportsModule,

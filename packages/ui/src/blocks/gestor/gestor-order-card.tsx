@@ -72,6 +72,7 @@ export function GestorOrderCard({ order, onAccept, onAdvance, pending = false, r
       <div className="flex flex-wrap gap-1.5">
         <span className={cn("rounded-full px-2 py-1 text-xs font-semibold", TONES[order.paymentTone])}>{order.payment}</span>
         <span className={cn("rounded-full px-2 py-1 text-xs font-medium", TONES.neutral)}>{order.fulfillmentLabel}</span>
+        {order.courier ? <span className={cn("rounded-full px-2 py-1 text-xs font-medium", TONES.neutral)}>{order.courier}</span> : null}
       </div>
       <div className="border-shell-border flex min-h-11 flex-wrap items-center justify-between gap-2 border-t pt-2">
         <span className="text-foreground font-semibold tabular-nums">{order.total}</span>

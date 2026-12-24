@@ -1,6 +1,6 @@
 // Types
-import type { DeliveryBand, DeliverySettings, DeliverySettingsPayload, MelhorEnvioConnection, StoreAddress } from "@harness-monorepo/contracts"
-import type { DeliveryBandFormRow, DeliveryCarriersView, DeliverySettingsFormValues, DeliverySettingsIssues } from "@harness-monorepo/ui/lib/delivery"
+import type { DeliveryBand, DeliverySettings, DeliverySettingsPayload, MelhorEnvioConnection, StoreAddress, UberDirectConnection } from "@harness-monorepo/contracts"
+import type { DeliveryBandFormRow, DeliveryCarriersView, DeliverySettingsFormValues, DeliverySettingsIssues, DeliveryUberView } from "@harness-monorepo/ui/lib/delivery"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // UI
@@ -60,6 +60,7 @@ export function deliveryFormOf(settings: DeliverySettings): DeliverySettingsForm
     pickupEnabled: settings.pickupEnabled,
     ownDeliveryEnabled: settings.ownDeliveryEnabled,
     carriersEnabled: settings.carriersEnabled,
+    uberDirectEnabled: settings.uberDirectEnabled,
     bands: settings.bands.map((band) => ({
       upToKm: kilometresOf(band.upToMeters),
       fee: reaisFrom(band.feeCents),
@@ -87,7 +88,7 @@ function bandRefusalOf(row: DeliveryBandFormRow, at: number, previous: DeliveryB
  * not a row anybody should be asked to fix.
  */
 export function deliveryPayloadOf(value: DeliverySettingsFormValues, saved: DeliverySettings, text: Text["issues"]): { payload: DeliverySettingsPayload } | { issues: DeliverySettingsIssues } {
-  const modes = { pickupEnabled: value.pickupEnabled, ownDeliveryEnabled: value.ownDeliveryEnabled, carriersEnabled: value.carriersEnabled }
+  const modes = { pickupEnabled: value.pickupEnabled, ownDeliveryEnabled: value.ownDeliveryEnabled, carriersEnabled: value.carriersEnabled, uberDirectEnabled: value.uberDirectEnabled }
   if (!value.ownDeliveryEnabled) return { payload: { ...modes, bands: saved.bands, freeAboveCents: saved.freeAboveCents } }
 
   const rowIssues: Partial<Record<number, string>> = {}
@@ -132,6 +133,10 @@ export function deliveryRadiusOf(value: DeliverySettingsFormValues): number | nu
 
 export function deliveryCarriersOf(connection: MelhorEnvioConnection): DeliveryCarriersView {
   return { available: connection.available, status: connection.status, accountName: connection.account?.name ?? null, sandbox: connection.environment === "SANDBOX" }
+}
+
+export function deliveryUberOf({ available, status, testMode }: UberDirectConnection): DeliveryUberView {
+  return { available, status, testMode }
 }
 
 /** "Rua Augusta, 1500 — Consolação, São Paulo/SP", or null while the shop has no street or city to collect at. */

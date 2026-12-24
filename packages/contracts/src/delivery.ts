@@ -36,12 +36,17 @@ export interface DeliverySettings {
    * disconnected offers nothing, and so does connected and off.
    */
   carriersEnabled: boolean;
+  /** Uber is offered at checkout. Quoted only with the shop's Uber Direct account connected too. */
+  uberDirectEnabled: boolean;
   /** ISO-8601; null until the owner first saves them. */
   updatedAt: string | null;
 }
 
 /** What `PUT /stores/:slug/delivery` takes: the whole of the rules. The radius follows from the bands. */
-export type DeliverySettingsPayload = Omit<DeliverySettings, "radiusMeters" | "updatedAt">;
+export type DeliverySettingsPayload = Omit<DeliverySettings, "radiusMeters" | "updatedAt" | "uberDirectEnabled"> & {
+  /** Absent keeps what is saved. */
+  uberDirectEnabled?: boolean;
+};
 
 export type DeliveryErrorCode =
   /** A value out of its range, a band that does not reach further than the one before, or a window that ends before it starts. */

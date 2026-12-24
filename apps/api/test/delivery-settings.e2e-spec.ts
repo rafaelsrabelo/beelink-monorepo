@@ -54,6 +54,7 @@ describe("a shop's delivery rules (BEELINK-175)", () => {
       radiusMeters: null,
       freeAboveCents: null,
       carriersEnabled: false,
+      uberDirectEnabled: false,
       updatedAt: null,
     });
   });

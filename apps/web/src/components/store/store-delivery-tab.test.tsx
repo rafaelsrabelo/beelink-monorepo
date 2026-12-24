@@ -13,9 +13,10 @@ import { ptBR as ui } from "@harness-monorepo/ui/locales/pt-BR"
 import { DeliveryError } from "@/services/delivery/delivery-requests"
 import { StoreDeliveryTab } from "./store-delivery-tab"
 
-const mocks = vi.hoisted(() => ({ settings: vi.fn(), save: vi.fn(), connection: vi.fn() }))
+const mocks = vi.hoisted(() => ({ settings: vi.fn(), save: vi.fn(), connection: vi.fn(), uber: vi.fn() }))
 vi.mock("@/services/delivery/delivery-hooks", () => ({ useDeliverySettings: mocks.settings, useSaveDeliverySettings: mocks.save }))
 vi.mock("@/services/integrations/integration-hooks", () => ({ useMelhorEnvioConnection: mocks.connection }))
+vi.mock("@/services/integrations/uber-direct-hooks", () => ({ useUberDirectConnection: mocks.uber }))
 
 const STORE = {
   slug: "lessari",
@@ -24,13 +25,14 @@ const STORE = {
   longitude: null,
 } as unknown as Store
 
-const defaults: DeliverySettings = { pickupEnabled: true, ownDeliveryEnabled: true, bands: [], radiusMeters: null, freeAboveCents: null, carriersEnabled: false, updatedAt: null }
+const defaults: DeliverySettings = { pickupEnabled: true, ownDeliveryEnabled: true, bands: [], radiusMeters: null, freeAboveCents: null, carriersEnabled: false, uberDirectEnabled: false, updatedAt: null }
 const disconnected: MelhorEnvioConnection = { available: true, environment: "SANDBOX", status: "DISCONNECTED", account: null, connectedAt: null, accessExpiresAt: null }
 const mutate = vi.fn()
 
 function with_(state: { settings?: object; connection?: object; saveError?: Error | null }) {
   mocks.settings.mockReturnValue(state.settings ?? { isPending: false, isError: false, data: defaults })
   mocks.connection.mockReturnValue(state.connection ?? { isPending: false, isError: false, data: disconnected })
+  mocks.uber.mockReturnValue({ isPending: false, isError: false, data: { available: true, status: "CONNECTED", testMode: false, connectedAt: "2026-12-24T12:00:00.000Z" }, refetch: vi.fn() })
   mocks.save.mockReturnValue({ mutate, reset: vi.fn(), isPending: false, error: state.saveError ?? null, isSuccess: false })
 }
 
@@ -64,9 +66,19 @@ describe("StoreDeliveryTab (BEELINK-177)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Salvar entrega" }))
 
     expect(mutate).toHaveBeenCalledWith(
-      { pickupEnabled: false, ownDeliveryEnabled: true, carriersEnabled: false, bands: [{ upToMeters: 3500, feeCents: 750, windowFromMinutes: 30, windowToMinutes: 60 }], freeAboveCents: null },
+      { pickupEnabled: false, ownDeliveryEnabled: true, carriersEnabled: false, uberDirectEnabled: false, bands: [{ upToMeters: 3500, feeCents: 750, windowFromMinutes: 30, windowToMinutes: 60 }], freeAboveCents: null },
       expect.anything(),
     )
+  })
+
+  it("sends Uber switched on, and leads to its own page", async () => {
+    render(<StoreDeliveryTab store={STORE} locale="pt-BR" messages={ui} />)
+
+    expect(screen.getByRole("link", { name: "Ver a conexão com a Uber" })).toHaveAttribute("href", "/admin/lessari/integrations/uber-direct")
+    await userEvent.click(screen.getByRole("switch", { name: "Uber" }))
+    await userEvent.click(screen.getByRole("button", { name: "Salvar entrega" }))
+
+    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ uberDirectEnabled: true }), expect.anything())
   })
 
   it("refuses a half-typed band before sending anything, and says the API's refusal", async () => {

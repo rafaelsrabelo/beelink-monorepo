@@ -4,13 +4,13 @@
 import { useId, type FormEvent } from "react"
 
 // Libs
-import { BikeIcon, StoreIcon, TruckIcon } from "lucide-react"
+import { BikeIcon, NavigationIcon, StoreIcon, TruckIcon } from "lucide-react"
 
 // UI
 import { Button } from "@harness-monorepo/ui/components/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@harness-monorepo/ui/components/field"
 import { Input } from "@harness-monorepo/ui/components/input"
-import type { DeliveryCarriersView, DeliveryMapView, DeliverySettingsFormValues, DeliverySettingsIssues } from "@harness-monorepo/ui/lib/delivery"
+import type { DeliveryCarriersView, DeliveryMapView, DeliverySettingsFormValues, DeliverySettingsIssues, DeliveryUberView } from "@harness-monorepo/ui/lib/delivery"
 
 // Locales
 import { defaultMessages, format } from "@harness-monorepo/ui/locales/index"
@@ -22,6 +22,7 @@ import { MAP_ATTRIBUTION, StoreMap } from "../store/store-map"
 import { DeliveryBandRows } from "./delivery-band-rows"
 import { DeliveryCarriers } from "./delivery-carriers"
 import { DeliveryModeCard } from "./delivery-mode-card"
+import { DeliveryUber } from "./delivery-uber"
 
 export interface DeliverySettingsFormProps {
   value: DeliverySettingsFormValues
@@ -35,6 +36,9 @@ export interface DeliverySettingsFormProps {
   /** Null when this installation draws no maps. */
   map: DeliveryMapView | null
   carriers: DeliveryCarriersView
+  uber: DeliveryUberView
+  /** The Uber integration's own page, where its keys are connected. */
+  uberHref: string
   connectHref: string
   manageHref: string
   linkComponent?: LinkComponent
@@ -48,7 +52,7 @@ export interface DeliverySettingsFormProps {
 
 /**
  * How the shop gets an order to its customer (BEELINK-177): pickup, its own delivery by distance
- * bands, and carriers through Melhor Envio — each a card with its switch, combined as the shop
+ * bands, Uber couriers, and carriers through Melhor Envio — each a card with its switch, combined as the shop
  * wants — and one save for the tab. Values are what was typed; the screen reads them, refuses what
  * does not hold field by field, and says why the API refused.
  */
@@ -61,6 +65,8 @@ export function DeliverySettingsForm({
   pickupAddress,
   map,
   carriers,
+  uber,
+  uberHref,
   connectHref,
   manageHref,
   linkComponent,
@@ -118,6 +124,18 @@ export function DeliverySettingsForm({
             </div>
           </div>
         ) : null}
+      </DeliveryModeCard>
+
+      <DeliveryModeCard
+        icon={<NavigationIcon />}
+        title={text.uber.title}
+        description={text.uber.description}
+        checked={uber.available && value.uberDirectEnabled}
+        onCheckedChange={(uberDirectEnabled) => set({ uberDirectEnabled })}
+        disabled={pending || !uber.available}
+        messages={messages}
+      >
+        <DeliveryUber view={uber} href={uberHref} linkComponent={linkComponent} messages={messages} />
       </DeliveryModeCard>
 
       <DeliveryModeCard

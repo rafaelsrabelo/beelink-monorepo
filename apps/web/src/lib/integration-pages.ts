@@ -1,14 +1,14 @@
 // Types
-import type { AsaasConnection, GoogleAnalyticsConnection, MelhorEnvioConnection, MetaPixelConnection } from "@harness-monorepo/contracts"
+import type { AsaasConnection, GoogleAnalyticsConnection, MelhorEnvioConnection, MetaPixelConnection, UberDirectConnection } from "@harness-monorepo/contracts"
 import type { IntegrationCardConnection, IntegrationCardView, IntegrationProviderValue, UpcomingIntegrationView } from "@harness-monorepo/ui/lib/integrations"
 
 /**
  * The panel's Integrations as pages: the one that shows every third party there is, and each
  * integration's own. Every link to them is built here, so none points at a page that moved.
  */
-export function integrationPagesOf(slug: string): { list: string; melhorEnvio: string; asaas: string; metaPixel: string; googleAnalytics: string } {
+export function integrationPagesOf(slug: string): { list: string; melhorEnvio: string; asaas: string; metaPixel: string; googleAnalytics: string; uberDirect: string } {
   const list = `/admin/${encodeURIComponent(slug)}/integrations`
-  return { list, melhorEnvio: `${list}/melhor-envio`, asaas: `${list}/asaas`, metaPixel: `${list}/meta-pixel`, googleAnalytics: `${list}/google-analytics` }
+  return { list, melhorEnvio: `${list}/melhor-envio`, asaas: `${list}/asaas`, metaPixel: `${list}/meta-pixel`, googleAnalytics: `${list}/google-analytics`, uberDirect: `${list}/uber-direct` }
 }
 
 /**
@@ -16,13 +16,14 @@ export function integrationPagesOf(slug: string): { list: string; melhorEnvio: s
  * one, since the name is always written beside it. The files are used as they came. Meta's is its
  * symbol alone, as an SVG file on a white square (BEELINK-270): served from here, never from Meta.
  * Google Analytics' is drawn the same way, in the brand's two oranges (BEELINK-302), and never
- * comes from Google.
+ * comes from Google. Uber's is its name in white on black.
  */
 export const INTEGRATION_LOGOS: Record<IntegrationProviderValue, string> = {
   MELHOR_ENVIO: "/brand/integrations/melhor-envio-icon.png",
   ASAAS: "/brand/integrations/asaas-icon.png",
   META_PIXEL: "/brand/integrations/meta-icon.svg",
   GOOGLE_ANALYTICS: "/brand/integrations/google-analytics-icon.svg",
+  UBER_DIRECT: "/brand/integrations/uber-icon.svg",
 }
 
 /**
@@ -64,14 +65,20 @@ function idConnectionOf(read: ConnectionRead<Pick<MetaPixelConnection | GoogleAn
   return { state: read.status === "CONNECTED" ? "connected" : "disconnected", account: null, sandbox: false }
 }
 
+/** Uber names no account to whoever holds its keys; its test keys are its sandbox. */
+function uberConnectionOf(read: ConnectionRead<UberDirectConnection>): IntegrationCardView["connection"] {
+  if (read === "loading" || read === "failed") return read
+  return cardConnectionOf({ available: read.available, status: read.status, environment: read.testMode ? "SANDBOX" : "PRODUCTION", account: null })
+}
+
 /**
  * The Integrations page's cards: every third party there is, whatever the shop did with it, in the
- * page's order. Melhor Envio's way in is the route that leaves for its authorization; Asaas's, the
- * Meta Pixel's and Google Analytics' are only their own pages, where the key or the ID is typed.
+ * page's order. Melhor Envio's way in is the route that leaves for its authorization; Asaas's,
+ * Uber's, the Meta Pixel's and Google Analytics' are only their own pages, where the keys or the ID are typed.
  */
 export function integrationCardsOf(
-  reads: { melhorEnvio: ConnectionRead<MelhorEnvioConnection>; asaas: ConnectionRead<AsaasConnection>; metaPixel: ConnectionRead<MetaPixelConnection>; googleAnalytics: ConnectionRead<GoogleAnalyticsConnection> },
-  pages: { melhorEnvio: string; asaas: string; metaPixel: string; googleAnalytics: string },
+  reads: { melhorEnvio: ConnectionRead<MelhorEnvioConnection>; asaas: ConnectionRead<AsaasConnection>; metaPixel: ConnectionRead<MetaPixelConnection>; googleAnalytics: ConnectionRead<GoogleAnalyticsConnection>; uberDirect: ConnectionRead<UberDirectConnection> },
+  pages: { melhorEnvio: string; asaas: string; metaPixel: string; googleAnalytics: string; uberDirect: string },
   melhorEnvioConnectHref: string,
 ): IntegrationCardView[] {
   return [
@@ -79,5 +86,6 @@ export function integrationCardsOf(
     { provider: "ASAAS", logoSrc: INTEGRATION_LOGOS.ASAAS, href: pages.asaas, connectHref: pages.asaas, connectBy: "page", connection: cardConnectionOf(reads.asaas) },
     { provider: "META_PIXEL", logoSrc: INTEGRATION_LOGOS.META_PIXEL, href: pages.metaPixel, connectHref: pages.metaPixel, connectBy: "page", connection: idConnectionOf(reads.metaPixel) },
     { provider: "GOOGLE_ANALYTICS", logoSrc: INTEGRATION_LOGOS.GOOGLE_ANALYTICS, href: pages.googleAnalytics, connectHref: pages.googleAnalytics, connectBy: "page", connection: idConnectionOf(reads.googleAnalytics) },
+    { provider: "UBER_DIRECT", logoSrc: INTEGRATION_LOGOS.UBER_DIRECT, href: pages.uberDirect, connectHref: pages.uberDirect, connectBy: "page", connection: uberConnectionOf(reads.uberDirect) },
   ]
 }

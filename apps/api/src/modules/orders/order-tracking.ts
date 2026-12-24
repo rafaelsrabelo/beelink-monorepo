@@ -8,6 +8,9 @@ export const CORREIOS_TRACKING_URL = 'https://rastreamento.correios.com.br/app/i
 /** A Correios object code: two letters, nine digits, two letters — `AB123456789BR`. */
 const CORREIOS_CODE = /^[A-Z]{2}\d{9}[A-Z]{2}$/;
 
+/** Who a delivery record names when Uber brings it: written at checkout, and by the call for the courier. */
+export const UBER_CARRIER = 'Uber';
+
 type DeliveryRow = Prisma.OrderDeliveryGetPayload<object>;
 
 /** A day of the calendar as the contract writes it; the column holds it at midnight UTC. */

@@ -24,6 +24,7 @@ import { courierMessageOf, whatsappShareHref } from "@/lib/courier-message"
 import { addressLineOf } from "@/lib/customer-address"
 import { shopOrderMessageOf, whatsappOrderHref } from "@/lib/whatsapp-order"
 import { useUpdateOrderStatus } from "@/services/orders/order-hooks"
+import { GestorUberSection } from "./gestor-uber-section"
 
 export interface GestorOrderBodyProps {
   slug: string
@@ -46,6 +47,9 @@ export function GestorOrderBody({ slug, order, shopName, locale, messages, web }
   const when = (iso: string) => new Intl.DateTimeFormat(locale, { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso))
   const courier = courierMessageOf({ shopName, order, locale, messages })
   const toGo = order.fulfillment === "DELIVERY" && order.status !== "CANCELLED" && order.status !== "DELIVERED"
+
+  // Over, the order still says how its courier did — and one still coming for a cancelled order can be called off.
+  const uber = <GestorUberSection slug={slug} number={order.number} open={toGo} locale={locale} messages={messages} />
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,7 +90,13 @@ export function GestorOrderBody({ slug, order, shopName, locale, messages, web }
         linkComponent={AppLink}
         messages={messages}
       />
-      {toGo ? <GestorCourier whatsappHref={courier ? whatsappShareHref(courier) : null} messages={messages} /> : null}
+      {toGo ? (
+        <GestorCourier whatsappHref={courier ? whatsappShareHref(courier) : null} messages={messages}>
+          {uber}
+        </GestorCourier>
+      ) : order.fulfillment === "DELIVERY" ? (
+        uber
+      ) : null}
     </div>
   )
 }

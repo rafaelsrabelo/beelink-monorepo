@@ -84,6 +84,7 @@ export class CustomerOrdersService {
       deliveryFeeCents: terms.deliveryFeeCents,
       deliveryWindow: terms.window,
       deliveryCarrier: terms.carrier,
+      deliveryByUber: terms.byUber,
       deliveryDocument,
       payerDocument,
       payerName: purchase ? purchase.name : null,

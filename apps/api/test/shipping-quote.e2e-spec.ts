@@ -88,6 +88,7 @@ describe('the delivery quote (BEELINK-176)', () => {
       options: [{ kind: 'OWN_DELIVERY', carrier: null, feeCents: 500, window: { unit: 'MINUTES', from: 30, to: 50 }, freeAbove: false }, pickup],
       ownDelivery: { status: 'QUOTED', distanceMeters: 2603 },
       carriers: { status: 'OFF' },
+      uberDirect: { status: 'OFF' },
       productsCents: 5000,
     });
     expect(geocoder.asked).toEqual([{ zipCode: '01310930', street: 'Rua Augusta', number: '1500', neighborhood: null, city: null, state: null }]);

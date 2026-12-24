@@ -153,6 +153,8 @@ An estimated arrival is a **window** (from–to), because a single number is a p
 
 A store combines the ways it hands an order over — **pickup** at the shop, its **own delivery**, and **carriers** through its own Melhor Envio account — and each is switched on or off apart. Carriers are quoted with the shop's own account, at its own prices, and the labels are bought from its own wallet: Beelink never resells freight.
 
+A store may also deliver by **Uber's couriers**, through its own Uber Direct account and switched on apart from the rest. The customer sees Uber's price at purchase and pays it with the order; the shopkeeper calls the courier from inside the order, always by hand and always at a price just seen, and the customer follows them by Uber's link. Uber charges the store, never Beelink, and what it charges at the call may differ from what the customer paid: the difference is the store's, either way. Uber picks the vehicle, so no screen promises a motorcycle; and its courier takes no payment, which the shopkeeper is told on an order still to be paid.
+
 The fee is quoted in one place. What the cart shows, what the checkout shows and what the order records are the same quote, read again at the moment the order is placed: a fee that changed since the customer read it refuses the order rather than place it at another price. Where the store set no band, or an address cannot be placed on the map, the fee is **agreed afterwards** — said in words, never as zero, which is a free delivery.
 
 ## Promotions and coupons

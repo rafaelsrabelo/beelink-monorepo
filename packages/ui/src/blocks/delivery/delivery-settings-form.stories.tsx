@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 
 import { DeliverySettingsForm } from "./delivery-settings-form"
-import { sampleConnectedCarriers, sampleDeliveryMap, sampleDeliveryPreviews, sampleDeliveryValues } from "./delivery.fixtures"
+import { sampleConnectedCarriers, sampleConnectedUber, sampleDeliveryMap, sampleDeliveryPreviews, sampleDeliveryValues } from "./delivery.fixtures"
 
 const meta = {
   title: "Blocos/Entrega/Aba Entrega",
@@ -18,6 +18,8 @@ const meta = {
     carriers: sampleConnectedCarriers,
     connectHref: "#conectar",
     manageHref: "#integracoes",
+    uber: sampleConnectedUber,
+    uberHref: "#uber",
   },
 } satisfies Meta<typeof DeliverySettingsForm>
 

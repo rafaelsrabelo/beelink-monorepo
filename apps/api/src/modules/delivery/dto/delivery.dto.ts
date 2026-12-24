@@ -1,5 +1,5 @@
 // Nest
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // Libs
 import { Type } from 'class-transformer';
@@ -69,4 +69,9 @@ export class DeliverySettingsDto implements DeliverySettingsPayload {
   @ApiProperty()
   @IsBoolean(answering)
   carriersEnabled!: boolean;
+
+  @ApiPropertyOptional({ description: "Uber at checkout, through the shop's own Uber Direct account; absent keeps what is saved." })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean(answering)
+  uberDirectEnabled?: boolean;
 }

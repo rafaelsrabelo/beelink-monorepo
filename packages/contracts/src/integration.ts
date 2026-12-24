@@ -9,7 +9,7 @@
  * one: what the shop gives is its pixel's ID, which is public — nothing of it is sealed. The same
  * goes for `GOOGLE_ANALYTICS` (BEELINK-301) and its measurement ID.
  */
-export type IntegrationProvider = "MELHOR_ENVIO" | "ASAAS" | "META_PIXEL" | "GOOGLE_ANALYTICS";
+export type IntegrationProvider = "MELHOR_ENVIO" | "ASAAS" | "META_PIXEL" | "GOOGLE_ANALYTICS" | "UBER_DIRECT";
 
 /**
  * Where a shop's connection stands. `NEEDS_RECONNECT` is the third party refusing the access it gave

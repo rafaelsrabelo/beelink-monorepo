@@ -37,6 +37,9 @@ export function panelKeysOf(event: RealtimeEvent, slug: string): QueryKey[] {
     // The list says paid or waiting, and the opened order shows its charge (BEELINK-206).
     case "order.payment":
       return [orderKeys.lists(slug), orderKeys.detail(slug, event.orderNumber), panelCountsKeys.shop(slug)]
+    // A courier called, moved or cancelled: the card on the board, and the opened order with its tracking.
+    case "order.courier":
+      return [orderKeys.lists(slug), orderKeys.detail(slug, event.orderNumber)]
     case "conversation.message":
     case "conversation.read":
     case "conversation.closed":
@@ -60,6 +63,9 @@ export function shopperReadOf(event: RealtimeEvent, slug: string): { keys: Query
       return { keys: [conversationKeys.shopper(slug), orderPaymentKeys.shop(slug)], page: true }
     case "order.payment":
       return { keys: [orderPaymentKeys.order(slug, event.orderNumber)], page: true }
+    // Told to the shop alone.
+    case "order.courier":
+      return { keys: [], page: false }
     case "conversation.message":
     case "conversation.read":
     case "conversation.closed":

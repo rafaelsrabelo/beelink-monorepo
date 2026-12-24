@@ -20,21 +20,23 @@ export interface DeliveryTerms {
   window: ShippingWindow | null;
   /** Whose service brings it (BEELINK-186); null on the shop's own delivery. */
   carrier: ShippingCarrier | null;
+  /** Uber brings it, called by the shop at its own account. */
+  byUber: boolean;
 }
 
-const AGREED_LATER: DeliveryTerms = { deliveryFeeCents: null, window: null, carrier: null };
+const AGREED_LATER: DeliveryTerms = { deliveryFeeCents: null, window: null, carrier: null, byUber: false };
 
 /**
  * The terms of the way a delivery goes by, read from the quote: the carrier's service chosen
- * (BEELINK-186), else the shop's own delivery. Null when the quote does not offer that way to the
+ * (BEELINK-186), Uber, else the shop's own delivery. Null when the quote does not offer that way to the
  * address — past the shop's last band, switched off, or a service that no longer takes the cart.
  */
 export function deliveryTermsOf(quote: ShippingQuote, choice: OrderShippingChoice | undefined): DeliveryTerms | null {
   const option =
     choice?.kind === 'CARRIER'
       ? quote.options.find((each) => each.kind === 'CARRIER' && each.carrier?.serviceId === choice.serviceId)
-      : quote.options.find((each) => each.kind === 'OWN_DELIVERY');
-  return option ? { deliveryFeeCents: option.feeCents, window: option.window, carrier: option.carrier } : null;
+      : quote.options.find((each) => each.kind === (choice?.kind ?? 'OWN_DELIVERY'));
+  return option ? { deliveryFeeCents: option.feeCents, window: option.window, carrier: option.carrier, byUber: option.kind === 'UBER_DIRECT' } : null;
 }
 
 function shippingUnavailable(message: string, details: OrderShippingUnavailableDetails): ConflictException {

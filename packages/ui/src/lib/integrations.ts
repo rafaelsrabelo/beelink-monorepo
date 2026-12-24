@@ -1,6 +1,6 @@
 /**
  * The panel's Integrations as its blocks read them (BEELINK-183). They mirror the wire's shapes in
- * `packages/contracts/src/integration.ts`, `asaas.ts`, `meta-pixel.ts` and `google-analytics.ts`; this package does not
+ * `packages/contracts/src/integration.ts`, `asaas.ts`, `meta-pixel.ts`, `google-analytics.ts` and `uber-direct.ts`; this package does not
  * import them, so a screen hands its data over and the blocks never learn where it came from.
  */
 
@@ -65,7 +65,7 @@ export interface PaymentSettingsFormValues {
 }
 
 /** The third parties the panel can offer, by the wire's name. Mirrors `IntegrationProvider`. */
-export type IntegrationProviderValue = "MELHOR_ENVIO" | "ASAAS" | "META_PIXEL" | "GOOGLE_ANALYTICS"
+export type IntegrationProviderValue = "MELHOR_ENVIO" | "ASAAS" | "META_PIXEL" | "GOOGLE_ANALYTICS" | "UBER_DIRECT"
 
 /** The Meta Pixel card (BEELINK-270). Mirrors `MetaPixelConnection`: connected is an ID saved, and nothing else. */
 export interface MetaPixelCardView {
@@ -86,6 +86,27 @@ export interface MetaPixelCardView {
 export function metaPixelIdOf(typed: string): string | null {
   const id = typed.replace(/\s+/g, "")
   return /^[0-9]{10,20}$/.test(id) ? id : null
+}
+
+/** The Uber card. Mirrors `UberDirectConnection`: whether an account is connected and how, and never its keys. */
+export interface UberDirectCardView {
+  /** This deployment can seal a key; without that there is nothing to connect. */
+  available: boolean
+  status: IntegrationStatusValue
+  /** Connected with Uber's test keys, whose couriers are simulated. */
+  testMode: boolean
+  /** Which connection this is: it changes with every set of keys connected. Null while disconnected. */
+  connectedAt: string | null
+  /** When it was connected, already in words; null while disconnected. */
+  connectedOn: string | null
+}
+
+/** What the Uber form hands over, once. Mirrors `UberDirectConnectPayload`. */
+export interface UberDirectKeysValues {
+  customerId: string
+  clientId: string
+  clientSecret: string
+  testMode: boolean
 }
 
 /** The Google Analytics card (BEELINK-302). Mirrors `GoogleAnalyticsConnection`: connected is an ID saved, and nothing else. */
