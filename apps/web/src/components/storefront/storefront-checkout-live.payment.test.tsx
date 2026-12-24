@@ -372,3 +372,31 @@ describe("the checkout of a shop that charges online (BEELINK-205)", () => {
     expect(screen.getAllByRole("radio", { name: /Dinheiro|Pix/ })).toHaveLength(2)
   })
 })
+
+describe("a delivery by Uber, whose courier takes no payment", () => {
+  const own = { kind: "OWN_DELIVERY", carrier: null, feeCents: 500, window: null, freeAbove: false } as const
+  const uber = { kind: "UBER_DIRECT", carrier: null, feeCents: 1290, window: null, freeAbove: false } as const
+  const shipping: OrderQuote["shipping"] = { options: [own, uber], ownDelivery: { status: "QUOTED", distanceMeters: 1000 }, carriers: { status: "OFF" }, uberDirect: { status: "QUOTED" }, productsCents: 12000 }
+
+  it("takes paying on delivery away with it, and brings it back with the shop's own", async () => {
+    const fetched = network({ quote: { shipping, deliveryFeeCents: 1290, totalCents: 13290 } })
+    renderCart({ ...bia, cpf: null }, {})
+    await waitFor(() => expect(screen.getByRole("group", { name: "Pagar na entrega ou na retirada" })).toBeInTheDocument())
+    fireEvent.click(screen.getByRole("radio", { name: "Dinheiro" }))
+
+    fireEvent.click(await screen.findByRole("button", { name: "Alterar" }))
+    fireEvent.click(await screen.findByRole("radio", { name: /Entrega pela Uber/ }))
+    // The CPF is the payer's, never a carrier's label's.
+    expect(screen.queryByLabelText("CPF de quem recebe")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Continuar para o pagamento" }))
+
+    expect(await screen.findByText(ptBR.storefront.checkoutUberPaysNow)).toBeInTheDocument()
+    expect(screen.queryByRole("radio", { name: "Dinheiro" })).not.toBeInTheDocument()
+    expect(ordersSent(fetched)).toHaveLength(0)
+
+    fireEvent.click(screen.getByRole("button", { name: "Alterar" }))
+    fireEvent.click(await screen.findByRole("radio", { name: /Entrega da loja/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Continuar para o pagamento" }))
+    expect(await screen.findByRole("radio", { name: "Dinheiro" })).toBeInTheDocument()
+  })
+})

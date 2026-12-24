@@ -189,7 +189,6 @@ export class UberDeliveries {
       delivery: order.uberDelivery ? deliveryOf(order.uberDelivery) : null,
       blockers: blockersOf(order, account.status),
       chosenAtCheckout: order.uberDelivery?.chosenAtCheckout ?? order.delivery?.carrier === UBER_CARRIER,
-      collectsPayment: order.paymentChannel === 'OFFLINE',
     };
   }
 

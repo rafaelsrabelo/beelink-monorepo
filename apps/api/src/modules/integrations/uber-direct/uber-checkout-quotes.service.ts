@@ -6,6 +6,7 @@ import type { ShippingOption, UberDirectVerdict } from '@harness-monorepo/contra
 
 // App
 import { PrismaService } from '../../../shared/prisma/prisma.service.js';
+import { AsaasAcceptance } from '../asaas/asaas-acceptance.js';
 import { UberDirectAccounts } from './uber-direct-accounts.service.js';
 import { UberDirectClient, UberRefused, UberUnreachable } from './uber-direct.client.js';
 import { SHOP_PLACE, shopPlaceOf, uberPlaceOf, type AddressParts } from './uber-place.js';
@@ -31,7 +32,8 @@ const none = (status: 'OFF' | 'NOT_SERVED' | 'UNAVAILABLE'): UberQuoteRead => ({
 
 /**
  * What Uber charges to take an order from the shop to an address, for the checkout. It never fails a
- * quote: Uber slow, down or refusing the keys answers `UNAVAILABLE`, and the shop's other ways stand.
+ * quote: Uber slow, down or refusing the keys answers `UNAVAILABLE`, and the shop's other ways stand. Its courier takes
+ * no payment, so a shop that charges nothing online now has no Uber to offer.
  */
 @Injectable()
 export class UberCheckoutQuotes {
@@ -42,11 +44,12 @@ export class UberCheckoutQuotes {
     private readonly prisma: PrismaService,
     private readonly accounts: UberDirectAccounts,
     private readonly uber: UberDirectClient,
+    private readonly acceptance: AsaasAcceptance,
   ) {}
 
   async forAddress(storeId: string, destination: AddressParts, point: { latitude: number; longitude: number } | null, now = Date.now()): Promise<UberQuoteRead> {
-    const [{ status }, shop] = await Promise.all([this.accounts.standing(storeId), this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: SHOP_PLACE })]);
-    if (status === 'DISCONNECTED') return none('OFF');
+    const [{ status }, takes, shop] = await Promise.all([this.accounts.standing(storeId), this.acceptance.of(storeId), this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: SHOP_PLACE })]);
+    if (status === 'DISCONNECTED' || !takes.connected || !(takes.pix || takes.card)) return none('OFF');
     if (status !== 'CONNECTED') return none('UNAVAILABLE');
 
     const from = shopPlaceOf(shop);

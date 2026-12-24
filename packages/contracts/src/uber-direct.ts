@@ -57,6 +57,8 @@ export type UberDeliveryBlocker =
   | "NOT_DELIVERY"
   /** The shop has not accepted it yet. */
   | "ORDER_NOT_ACCEPTED"
+  /** The shop does not hold its money: to be settled on delivery, or charged online and not paid. Uber's courier takes no payment. */
+  | "ORDER_NOT_PAID"
   /** Delivered or cancelled. */
   | "ORDER_CLOSED"
   | "SHOP_ADDRESS_INCOMPLETE"
@@ -71,8 +73,6 @@ export interface UberDeliveryOverview {
   blockers: UberDeliveryBlocker[];
   /** The customer chose and paid for this way at the checkout. */
   chosenAtCheckout: boolean;
-  /** The order is settled with the customer, not charged online: Uber's courier takes no payment. */
-  collectsPayment: boolean;
 }
 
 /** `POST /stores/:slug/orders/:number/uber/quote`: what a courier costs the shop now. */

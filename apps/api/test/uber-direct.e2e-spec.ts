@@ -6,13 +6,16 @@ import type { AuthSession, CustomerOrder, Order, OrderPage, OrderQuote, ProductD
 
 // App
 import { DestinationGeocoder } from '../src/modules/delivery/destination-geocoder.js';
+import { AsaasClient } from '../src/modules/integrations/asaas/asaas.client.js';
 import { UberDirectClient } from '../src/modules/integrations/uber-direct/uber-direct.client.js';
 import { UberDeliveryRoutine } from '../src/modules/uber-deliveries/uber-delivery.routine.js';
 import { PrismaService } from '../src/shared/prisma/prisma.service.js';
 import { PASSWORD, newEmail, signUpAndSignIn, verifyEmailOf } from './support/auth-flow.js';
 import { createTestApp } from './support/create-test-app.js';
+import { FakeAsaas } from './support/fake-asaas.js';
 import { FakeUber } from './support/fake-uber.js';
 import { clearInbox } from './support/mailpit.js';
+import { ASAAS_KEY } from './support/online-shop.js';
 import { resetDatabase } from './support/reset-database.js';
 
 const KEYS = { customerId: '7e1c2a30-1b2c-4d5e-8f90-a1b2c3d4e5f6', clientId: 'client-id-0123456789abcdef', clientSecret: 'client-secret-0123456789abcdef', testMode: false };
@@ -27,12 +30,15 @@ describe("Uber couriers from the shop's own account", () => {
   let shopper: AuthSession;
   let blouse: string;
   const uber = new FakeUber();
+  const asaas = new FakeAsaas();
 
   beforeAll(async () => {
     app = await createTestApp((builder) =>
       builder
         .overrideProvider(UberDirectClient)
         .useValue(uber)
+        .overrideProvider(AsaasClient)
+        .useValue(asaas)
         .overrideProvider(DestinationGeocoder)
         .useValue({ locate: async () => ({ latitude: -23.55, longitude: -46.63 }) }),
     );
@@ -47,16 +53,20 @@ describe("Uber couriers from the shop's own account", () => {
     await resetDatabase(prisma);
     await clearInbox();
     uber.reset();
+    asaas.reset();
     owner = await signUpAndSignIn(app, newEmail('dona'));
     await call('POST', '/api/stores', owner, { name: 'Lessari', slug: 'lessari', type: 'ECOMMERCE', socialNetworks: { whatsapp: '(11) 99999-8888' }, address: { city: 'São Paulo', state: 'sp', zipCode: '01310-930' } });
     await prisma.store.update({ where: { slug: 'lessari' }, data: { addressStreet: 'Rua Augusta', addressNumber: '1500', addressNeighborhood: 'Consolação' } });
     blouse = (await call('POST', `${SHOP}/products`, owner, { name: 'Blusa', priceCents: 5000 })).json<ProductDetail>().variants[0]!.id;
 
+    await call('POST', `${SHOP}/integrations/asaas`, owner, { apiKey: ASAAS_KEY });
+    await acceptOnline({ pix: true });
+
     const email = newEmail('cliente');
     await call('POST', `${SHOP}/customer/register`, undefined, { name: 'Bia Cliente', email, password: PASSWORD });
     await verifyEmailOf(app, email);
     shopper = (await call('POST', `${SHOP}/customer/login`, undefined, { email, password: PASSWORD })).json<AuthSession>();
-    await call('PATCH', `${SHOP}/customer/me`, shopper, { phone: '(11) 98888-7777' });
+    await call('PATCH', `${SHOP}/customer/me`, shopper, { phone: '(11) 98888-7777', cpf: '52998224725' });
     await call('POST', `${SHOP}/customer/addresses`, shopper, { zipCode: '01310-930', street: 'Av. Paulista', number: '1000', neighborhood: 'Bela Vista', city: 'São Paulo', state: 'SP' });
   });
 
@@ -68,18 +78,22 @@ describe("Uber couriers from the shop's own account", () => {
   const connection = async () => (await call('GET', `${SHOP}/integrations/uber-direct`, owner)).json<UberDirectConnection>();
   const items = () => [{ variantId: blouse, quantity: 1 }];
   const checkout = async () => (await call('POST', `${SHOP}/customer/orders/quote`, shopper, { items: items(), fulfillment: 'DELIVERY', shipping: { kind: 'UBER_DIRECT' } })).json<OrderQuote>();
-  const place = (shipping: object = { kind: 'UBER_DIRECT' }) => call('POST', `${SHOP}/customer/orders`, shopper, { items: items(), fulfillment: 'DELIVERY', paymentMethod: 'PIX', shipping });
+  const acceptOnline = (settings: object) => call('PUT', `${SHOP}/integrations/asaas/settings`, owner, { pix: false, card: false, maxInstallments: 1, offline: true, ...settings });
+  const place = (over: object = {}) => call('POST', `${SHOP}/customer/orders`, shopper, { items: items(), fulfillment: 'DELIVERY', paymentMethod: 'PIX', paymentChannel: 'ONLINE', shipping: { kind: 'UBER_DIRECT' }, ...over });
+  /** The money arrived, as the shop's webhook would write it. */
+  const pay = () => prisma.orderPayment.updateMany({ data: { status: 'RECEIVED', paidAt: new Date() } });
   const move = (status: string) => call('PATCH', `${SHOP}/orders/1/status`, owner, { status });
   const order = async () => (await call('GET', `${SHOP}/orders/1`, owner)).json<Order>();
   const overview = async () => (await call('GET', UBER, owner)).json<UberDeliveryOverview>();
   const quote = async () => (await call('POST', `${UBER}/quote`, owner)).json<UberDeliveryQuote>();
   const request = async () => call('POST', UBER, owner, { quoteId: (await quote()).quoteId });
 
-  /** A shop ready to sell with Uber, with one order of it accepted. */
+  /** A shop ready to sell with Uber, with one order of it paid and accepted. */
   async function sold() {
     await connect();
     await call('PUT', `${SHOP}/delivery`, owner, RULES);
     expect((await place()).statusCode).toBe(201);
+    await pay();
     expect((await move('PREPARING')).statusCode).toBe(200);
   }
 
@@ -146,6 +160,23 @@ describe("Uber couriers from the shop's own account", () => {
       expect(uber.quoted).toBe(0);
     });
 
+    it('offers nothing of Uber in a shop that charges nothing online: its courier takes no payment', async () => {
+      await connect();
+      await call('PUT', `${SHOP}/delivery`, owner, RULES);
+      await call('DELETE', `${SHOP}/integrations/asaas`, owner);
+      expect((await checkout()).shipping).toMatchObject({ uberDirect: { status: 'OFF' }, options: [{ kind: 'PICKUP' }] });
+      expect(uber.quoted).toBe(0);
+    });
+
+    it('takes no order by Uber to be paid on delivery', async () => {
+      await connect();
+      await call('PUT', `${SHOP}/delivery`, owner, RULES);
+      const refused = await place({ paymentChannel: 'OFFLINE' });
+      expect(refused.statusCode).toBe(400);
+      expect(refused.json()).toMatchObject({ errorCode: 'ORDER_PAYMENT_NOT_ACCEPTED' });
+      expect(await prisma.order.count()).toBe(0);
+    });
+
     it.each([
       ['unreachable' as const, 'UNAVAILABLE'],
       [{ status: 422, code: 'address_undeliverable' }, 'NOT_SERVED'],
@@ -169,7 +200,7 @@ describe("Uber couriers from the shop's own account", () => {
   describe('the courier', () => {
     it('is called at the price just seen, with what Uber needs of the two ends', async () => {
       await sold();
-      expect(await overview()).toEqual({ delivery: null, blockers: [], chosenAtCheckout: true, collectsPayment: true });
+      expect(await overview()).toEqual({ delivery: null, blockers: [], chosenAtCheckout: true });
 
       const response = await request();
 
@@ -197,12 +228,36 @@ describe("Uber couriers from the shop's own account", () => {
       await connect();
       await call('PUT', `${SHOP}/delivery`, owner, { ...RULES, uberDirectEnabled: false, ownDeliveryEnabled: true, bands: [{ upToMeters: 5000, feeCents: 500, windowFromMinutes: 30, windowToMinutes: 50 }] });
       await prisma.store.update({ where: { slug: 'lessari' }, data: { latitude: -23.55, longitude: -46.63 } });
-      expect((await call('POST', `${SHOP}/customer/orders`, shopper, { items: items(), fulfillment: 'DELIVERY', paymentMethod: 'PIX' })).statusCode).toBe(201);
+      expect((await place({ shipping: undefined })).statusCode).toBe(201);
+      await pay();
 
       expect((await overview()).blockers).toEqual(['ORDER_NOT_ACCEPTED']);
       expect((await call('POST', `${UBER}/quote`, owner)).json()).toMatchObject({ errorCode: 'UBER_NOT_AVAILABLE' });
       await move('PREPARING');
       expect((await request()).json()).toMatchObject({ delivery: { status: 'PENDING' }, chosenAtCheckout: false });
+    });
+
+    it.each(['OFFLINE', 'ONLINE'])('is not called for an order still to be paid (%s)', async (paymentChannel) => {
+      await connect();
+      await call('PUT', `${SHOP}/delivery`, owner, { ...RULES, ownDeliveryEnabled: true, bands: [{ upToMeters: 5000, feeCents: 500, windowFromMinutes: 30, windowToMinutes: 50 }] });
+      await prisma.store.update({ where: { slug: 'lessari' }, data: { latitude: -23.55, longitude: -46.63 } });
+      expect((await place({ paymentChannel, shipping: undefined })).statusCode).toBe(201);
+      expect((await move('PREPARING')).statusCode).toBe(200);
+
+      expect((await overview()).blockers).toEqual(['ORDER_NOT_PAID']);
+      for (const response of [await call('POST', `${UBER}/quote`, owner), await call('POST', UBER, owner, { quoteId: 'q1' })]) {
+        expect(response.statusCode).toBe(409);
+        expect(response.json()).toMatchObject({ errorCode: 'UBER_NOT_AVAILABLE', details: { blockers: ['ORDER_NOT_PAID'] } });
+      }
+      expect(uber.created).toHaveLength(0);
+    });
+
+    it('is called for an order a coupon or credit covered whole: nothing is left to collect', async () => {
+      await sold();
+      await prisma.orderPayment.deleteMany();
+      expect((await overview()).blockers).toEqual(['ORDER_NOT_PAID']);
+      await prisma.order.updateMany({ data: { totalCents: 0 } });
+      expect((await overview()).blockers).toEqual([]);
     });
 
     it('says what is missing before anything is asked of Uber', async () => {
@@ -273,6 +328,8 @@ describe("Uber couriers from the shop's own account", () => {
     it('is called off for an order the shop cancelled, while they had not picked it up', async () => {
       await sold();
       await request();
+      // A paid order is cancelled once its money was given back.
+      await prisma.orderPayment.updateMany({ data: { status: 'REFUNDED', refundedCents: 6290 } });
       expect((await move('CANCELLED')).statusCode).toBe(200);
       await app.get(UberDeliveryRoutine).checkDue(new Date());
       expect(uber.cancelled).toEqual(['del_1']);

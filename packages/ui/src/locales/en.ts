@@ -349,6 +349,7 @@ export const en: UiMessages = {
     checkoutCouponGone: "The coupon was not taken. {reason} Check the total and place the order again.",
     checkoutCashbackGone: "Your cashback balance changed and the order was not placed. We updated the amount: check the total and place the order again.",
     checkoutPayNow: "Pay now",
+    checkoutUberPaysNow: "Delivery by Uber is paid now, on the site. To pay on delivery, choose another way to receive it.",
     checkoutPayLater: "Pay on delivery or at pickup",
     checkoutPayPixHint: "The QR code and the code show as soon as you place the order.",
     checkoutPayCardHint: "You enter the card on a secure Asaas page, which opens in a new tab.",
@@ -3539,7 +3540,7 @@ export const en: UiMessages = {
     },
     uber: {
       title: "Uber",
-      description: "The customer sees Uber's fee at purchase and you call the courier from the order manager. Uses your shop's own Uber Direct account.",
+      description: "The customer sees Uber's fee at purchase and you call the courier from the order manager. Uses your shop's own Uber Direct account. It only shows if the shop is paid on the site (Asaas), and only for orders paid at purchase.",
       unavailable: "Uber is not available on this installation yet.",
       disconnected: "Connect the shop's Uber Direct account. Until then, customers do not see Uber's fee.",
       connect: "Connect Uber",
@@ -4659,7 +4660,7 @@ export const en: UiMessages = {
         notes: {
           price: "The customer pays the fee shown at purchase. If Uber charges another amount when you call the courier, the difference is the shop's.",
           vehicle: "Uber picks the vehicle. It may be a motorcycle, a car or a bicycle.",
-          payment: "Uber's courier takes no payment. Prefer it for orders already paid.",
+          payment: "Uber's courier takes no payment, so it is only for orders paid on the site. The shop must take payments through Asaas to offer Uber.",
           approval: "New accounts start with test keys. For real deliveries, Uber has to clear the account.",
         },
       },
@@ -5310,7 +5311,6 @@ export const en: UiMessages = {
       call: "Call a courier for {fee}",
       calling: "Calling…",
       again: "Call another courier",
-      collects: "This order was not paid on the site. Uber's courier takes no payment: settle it with the customer before calling.",
       testMode: "Test mode: the courier is simulated and nobody comes for the order.",
       statuses: {
         PENDING: "Looking for a courier",
@@ -5346,6 +5346,7 @@ export const en: UiMessages = {
         NOT_CONNECTED: "Connect the shop's Uber Direct account to call couriers from here.",
         NEEDS_RECONNECT: "Uber stopped accepting the shop's keys. Connect again.",
         ORDER_NOT_ACCEPTED: "Accept the order to call the courier.",
+        ORDER_NOT_PAID: "This order has not been paid on the site yet. Uber's courier takes no payment, so one can only be called for a paid order.",
         SHOP_ADDRESS_INCOMPLETE: "Complete the shop's address: street, number and postcode.",
         SHOP_PHONE_MISSING: "Add the shop's WhatsApp, with its area code. Uber calls it.",
         CUSTOMER_PHONE_MISSING: "The customer has no phone with an area code. Uber requires one.",
