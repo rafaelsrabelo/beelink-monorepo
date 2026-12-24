@@ -19,7 +19,7 @@ import { orderPaymentKeys } from "../storefront/order-payment-hooks"
  *
  * The menu's counts (BEELINK-309) are read again by whatever moves one: an order placed, an order
  * moved — into or out of the open ones, a cancellation among them — and anything about a
- * conversation. A payment moves none of them.
+ * conversation, and a payment, which is when an order charged online reaches the shop.
  */
 export function panelKeysOf(event: RealtimeEvent, slug: string): QueryKey[] {
   switch (event.type) {
@@ -36,7 +36,7 @@ export function panelKeysOf(event: RealtimeEvent, slug: string): QueryKey[] {
       ]
     // The list says paid or waiting, and the opened order shows its charge (BEELINK-206).
     case "order.payment":
-      return [orderKeys.lists(slug), orderKeys.detail(slug, event.orderNumber)]
+      return [orderKeys.lists(slug), orderKeys.detail(slug, event.orderNumber), panelCountsKeys.shop(slug)]
     case "conversation.message":
     case "conversation.read":
     case "conversation.closed":

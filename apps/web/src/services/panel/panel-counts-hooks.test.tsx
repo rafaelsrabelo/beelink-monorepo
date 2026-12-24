@@ -77,7 +77,7 @@ describe("usePanelCounts", () => {
   })
 
   it.each<RealtimeEvent>([
-    { type: "order.created", orderNumber: 7, placedBy: "CUSTOMER" },
+    { type: "order.created", orderNumber: 7, placedBy: "CUSTOMER", awaitingPayment: false },
     { type: "order.status", orderNumber: 7, status: "ACCEPTED" },
     { type: "order.status", orderNumber: 7, status: "DELIVERED" },
     { type: "order.status", orderNumber: 7, status: "CANCELLED" },
@@ -104,7 +104,7 @@ describe("usePanelCounts", () => {
     await waitFor(() => expect(result.current.menu.data).toBeDefined())
 
     await act(async () => {
-      await Promise.all(panelKeysOf({ type: "order.created", orderNumber: 1, placedBy: "CUSTOMER" }, "outra").map((queryKey) => client.invalidateQueries({ queryKey })))
+      await Promise.all(panelKeysOf({ type: "order.created", orderNumber: 1, placedBy: "CUSTOMER", awaitingPayment: false }, "outra").map((queryKey) => client.invalidateQueries({ queryKey })))
     })
 
     expect(fetched).toHaveBeenCalledTimes(1)

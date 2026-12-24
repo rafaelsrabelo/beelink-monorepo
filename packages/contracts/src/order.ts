@@ -239,7 +239,10 @@ export type OrderStatusFilter = OrderStatus | "OPEN";
 
 export interface OrderListQuery {
   status?: OrderStatusFilter;
-  /** By where the money stands (BEELINK-207); absent is every order. */
+  /**
+   * By where the money stands (BEELINK-207). Absent is every order that reached the shop: one charged
+   * online and not paid yet is left out, unless `q`, `customerId`, `affiliateId` or `status: "CANCELLED"` looks for it.
+   */
   payment?: OrderPaymentFilter;
   /** An order number, a customer's name, or digits of their phone. */
   q?: string;

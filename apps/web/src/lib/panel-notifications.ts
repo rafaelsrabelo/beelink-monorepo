@@ -91,7 +91,8 @@ export function notificationsOf(received: OrderPage | undefined, unread: ShopCon
 /** What a toast says of an event, or null for what the shop did itself and for what is not news. */
 export function toastOf(event: RealtimeEvent, messages: UiMessages): string | null {
   const text = messages.shell
-  if (event.type === "order.created" && event.placedBy === "CUSTOMER") return format(text.notificationNewOrder, { number: String(event.orderNumber) })
+  // One still to be paid online has not reached the shop: its approval, below, is the news.
+  if (event.type === "order.created" && event.placedBy === "CUSTOMER" && !event.awaitingPayment) return format(text.notificationNewOrder, { number: String(event.orderNumber) })
   if (event.type === "conversation.message" && event.author === "CUSTOMER") return format(text.notificationNewMessage, { number: String(event.orderNumber) })
   // A payment approved, on the one event that is its news (BEELINK-207): a card's money landing a month later is not.
   if (event.type === "order.payment" && event.approved && event.stray === null) return format(text.notificationOrderPaid, { number: String(event.orderNumber) })

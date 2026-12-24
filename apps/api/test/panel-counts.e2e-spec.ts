@@ -207,12 +207,12 @@ describe("the panel menu's counts (BEELINK-309)", () => {
     await call('POST', '/api/stores/lessari/orders', owner, { customer: { name: 'Caio Balcão', phone: '(11) 97777-6666' }, items: [{ variantId: variants.lessari, quantity: 1 }], fulfillment: 'PICKUP', paymentMethod: 'PIX' });
 
     expect(events()).toEqual([
-      { type: 'order.created', orderNumber: first, placedBy: 'CUSTOMER' },
-      { type: 'order.created', orderNumber: second, placedBy: 'CUSTOMER' },
+      { type: 'order.created', orderNumber: first, placedBy: 'CUSTOMER', awaitingPayment: false },
+      { type: 'order.created', orderNumber: second, placedBy: 'CUSTOMER', awaitingPayment: false },
       { type: 'order.status', orderNumber: first, status: 'ACCEPTED' },
       { type: 'order.status', orderNumber: first, status: 'DELIVERED' },
       { type: 'order.status', orderNumber: second, status: 'CANCELLED' },
-      { type: 'order.created', orderNumber: 3, placedBy: 'SHOP' },
+      { type: 'order.created', orderNumber: 3, placedBy: 'SHOP', awaitingPayment: false },
     ]);
     // By the time the shop is told, the count already reads the write.
     expect((await counts()).openOrders).toBe(1);

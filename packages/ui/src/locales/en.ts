@@ -1800,7 +1800,7 @@ export const en: UiMessages = {
       },
     },
     title: "Orders",
-    description: "The shop's orders, most recent first.",
+    description: "The shop's orders, most recent first. An order paid online comes in once its payment is approved; until then it is under Awaiting payment.",
     newOrder: "Register an order",
     searchLabel: "Search orders",
     searchPlaceholder: "Number, name or phone",

@@ -47,8 +47,10 @@ describe("the panel's bell", () => {
   })
 
   it("toasts only what came from outside", () => {
-    expect(toastOf({ type: "order.created", orderNumber: 21, placedBy: "CUSTOMER" }, ptBR)).toBe("Novo pedido nº 21")
-    expect(toastOf({ type: "order.created", orderNumber: 22, placedBy: "SHOP" }, ptBR)).toBeNull()
+    expect(toastOf({ type: "order.created", orderNumber: 21, placedBy: "CUSTOMER", awaitingPayment: false }, ptBR)).toBe("Novo pedido nº 21")
+    // Charged online and not paid yet: the news is its payment, when it comes.
+    expect(toastOf({ type: "order.created", orderNumber: 23, placedBy: "CUSTOMER", awaitingPayment: true }, ptBR)).toBeNull()
+    expect(toastOf({ type: "order.created", orderNumber: 22, placedBy: "SHOP", awaitingPayment: false }, ptBR)).toBeNull()
     expect(toastOf({ type: "conversation.message", orderNumber: 18, author: "CUSTOMER" }, ptBR)).toBe("Mensagem no pedido nº 18")
     expect(toastOf({ type: "conversation.message", orderNumber: 18, author: "SHOP" }, ptBR)).toBeNull()
     expect(toastOf({ type: "order.status", orderNumber: 18, status: "ACCEPTED" }, ptBR)).toBeNull()
