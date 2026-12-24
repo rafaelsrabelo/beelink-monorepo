@@ -2,10 +2,9 @@
 import type { ReactNode } from "react"
 
 // Libs
-import { BellRingIcon, BellOffIcon, ClipboardListIcon, MessageSquareIcon, MonitorDownIcon, PackageIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
+import { ClipboardListIcon, LayoutDashboardIcon, MessageSquareIcon, MonitorDownIcon, PackageIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
 
 // UI
-import { Button } from "@harness-monorepo/ui/components/button"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Locales
@@ -14,11 +13,14 @@ import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
+import { GestorSound } from "./gestor-sound"
 import type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
 export type { GestorNavItem, GestorNavKey } from "./gestor-types"
 
 const ICONS: Record<GestorNavKey, LucideIcon> = { orders: ClipboardListIcon, coupons: TicketPercentIcon, conversations: MessageSquareIcon, settings: SettingsIcon, products: PackageIcon }
+
+const BAR_LINK = "hover:bg-nav-hover focus-visible:ring-ring flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-2.5 text-sm outline-none focus-visible:ring-2"
 
 export interface GestorFrameProps {
   shopName: string
@@ -51,34 +53,52 @@ export function initialsOf(name: string): string {
 }
 
 /**
- * The manager's own frame (plan 2026-11-10--modo-gestor): the shop and the day, its places,
- * whether the shop is open, and the bell's switch — a rail beside the screen on a wide one, a band over it on a phone. The
- * panel's menu is left out on purpose: the manager is the counter, not the back office.
+ * The manager's own frame (plan 2026-12-24--gestor-novo-visual): the shop, whether it is open and the
+ * bell along the top; the places a rail of icons beside the screen, or a bar under it on a phone. On
+ * a wide screen the frame is as tall as the window and only the place scrolls. The panel's menu is
+ * left out on purpose: the manager is the counter, not the back office.
  */
 export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, current, backHref, appHref = null, soundOn, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
   const text = messages.gestor
 
   return (
-    <div className="bg-shell-content text-shell-text flex min-h-svh flex-col lg:flex-row">
-      {/* As tall as the screen, so on a counter's low one it scrolls by itself: the page's scroll never reaches its end. */}
-      <aside className="bg-shell flex flex-col gap-4 p-4 [scrollbar-width:thin] lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:overflow-y-auto lg:shrink-0 lg:gap-5 lg:py-5">
-        <div className="flex items-center gap-3 px-1.5">
+    <div className="bg-shell text-shell-text flex min-h-svh flex-col lg:h-svh lg:overflow-hidden">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 lg:min-h-16 lg:flex-nowrap lg:py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-3 lg:max-w-64">
           {shopIconUrl ? (
-            <img src={shopIconUrl} alt="" className="bg-shell-surface size-11 shrink-0 rounded-xl object-contain" />
+            <img src={shopIconUrl} alt="" className="bg-shell-surface size-11 shrink-0 rounded-full object-contain" />
           ) : (
-            <span aria-hidden="true" className="bg-header text-header-foreground flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold">
+            <span aria-hidden="true" className="bg-header text-header-foreground flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold">
               {initialsOf(shopName)}
             </span>
           )}
           <span className="flex min-w-0 flex-col">
             <span className="text-foreground truncate font-semibold">{shopName}</span>
-            <span className="text-shell-muted text-xs first-letter:uppercase">{today}</span>
+            <span className="text-shell-muted truncate text-xs first-letter:uppercase">{today}</span>
           </span>
         </div>
 
-        {status}
+        {status ? <div className="order-last w-full lg:order-none lg:w-auto">{status}</div> : null}
 
-        <nav aria-label={text.navLabel} className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex lg:flex-col">
+        <div className="flex items-center gap-1 lg:ml-auto">
+          {appHref ? (
+            <Link href={appHref} aria-label={text.desktop.link} title={text.desktop.link} className={cn(BAR_LINK, "hidden lg:flex")}>
+              <MonitorDownIcon aria-hidden="true" className="size-5" />
+              <span className="hidden xl:inline">{text.desktop.link}</span>
+            </Link>
+          ) : null}
+          <GestorSound on={soundOn} onChange={onSoundChange} onTest={onTestSound} messages={messages} />
+          <Link href={backHref} aria-label={text.backToPanel} title={text.backToPanel} className={BAR_LINK}>
+            <LayoutDashboardIcon aria-hidden="true" className="size-5" />
+          </Link>
+        </div>
+      </header>
+
+      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
+        <nav
+          aria-label={text.navLabel}
+          className="bg-shell border-shell-border fixed inset-x-0 bottom-0 z-40 flex border-t px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:static lg:w-24 lg:shrink-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:border-0 lg:px-1.5 lg:py-1"
+        >
           {nav.map((item) => {
             const Icon = ICONS[item.key]
             const active = item.key === current
@@ -88,45 +108,21 @@ export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, 
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2",
-                  active ? "bg-nav-active text-nav-active-foreground font-semibold" : "hover:bg-nav-hover",
+                  "focus-visible:ring-ring relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[10px] tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-inset lg:flex-none lg:text-[11px] lg:tracking-normal",
+                  active ? "bg-nav-active text-nav-active-foreground font-medium" : "hover:bg-nav-hover",
                 )}
               >
-                <Icon aria-hidden="true" className="size-[18px]" />
-                <span className="flex-1">{text.nav[item.key]}</span>{" "}
-                {item.count ? <span className="bg-primary text-header flex h-5.5 min-w-5.5 items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums">{item.count}</span> : null}
+                <Icon aria-hidden="true" className="size-5" />
+                <span className="max-w-full truncate">{text.nav[item.key]}</span>{" "}
+                {item.count ? <span className="bg-primary text-header absolute top-1 left-1/2 ml-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums">{item.count}</span> : null}
               </Link>
             )
           })}
         </nav>
 
-        <div className="bg-shell-surface flex flex-wrap items-center gap-2 rounded-lg p-3 text-sm lg:mt-auto lg:flex-col lg:items-stretch">
-          <p className="text-foreground flex items-center gap-2 font-semibold">
-            {soundOn ? <BellRingIcon aria-hidden="true" className="size-4" /> : <BellOffIcon aria-hidden="true" className="size-4" />}
-            {soundOn ? text.sound.on : text.sound.off}
-          </p>
-          <p className="text-shell-muted hidden lg:block">{text.sound.hint}</p>
-          <div className="ml-auto flex gap-2 lg:ml-0 lg:flex-col">
-            <Button type="button" variant="outline" className="h-10" onClick={() => onSoundChange(!soundOn)}>
-              {soundOn ? text.sound.turnOff : text.sound.turnOn}
-            </Button>
-            <Button type="button" variant="ghost" className="h-10" onClick={onTestSound} disabled={!soundOn}>
-              {text.sound.test}
-            </Button>
-          </div>
-        </div>
-        {appHref ? (
-          <Link href={appHref} className="text-shell-text focus-visible:ring-ring hidden items-center gap-2 rounded-sm px-1.5 text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 lg:flex">
-            <MonitorDownIcon aria-hidden="true" className="size-4" />
-            {text.desktop.link}
-          </Link>
-        ) : null}
-        <Link href={backHref} className="text-shell-text focus-visible:ring-ring rounded-sm px-1.5 text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2">
-          {text.backToPanel}
-        </Link>
-      </aside>
-
-      <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-5 lg:px-7 lg:py-6">{children}</main>
+        {/* --frame-bottom is where a save bar sticks: over the phone's bar of places, and past this padding on a wide screen. */}
+        <main className="bg-shell-content [--frame-bottom:calc(4.25rem+env(safe-area-inset-bottom))] lg:[--frame-bottom:-1.25rem] flex min-w-0 flex-1 flex-col gap-5 rounded-t-3xl px-4 pt-5 pb-24 lg:rounded-tr-none lg:overflow-y-auto lg:p-5">{children}</main>
+      </div>
     </div>
   )
 }

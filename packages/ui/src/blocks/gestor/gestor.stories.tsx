@@ -34,6 +34,7 @@ type Story = StoryObj<typeof meta>
 
 export const PedidoChegando: Story = {}
 export const SemPedidoNovo: Story = { args: { columns: { ...gestorColumns, NEW: [] } } }
+export const PedidoAberto: Story = { args: { opened: <aside className="bg-shell-surface border-shell-border w-96 shrink-0 rounded-2xl border p-5 max-lg:hidden">Pedido #1041</aside> } }
 export const Vazio: Story = { args: { columns: gestorEmptyColumns, current: null } }
 
 export const Cupons: Story = {

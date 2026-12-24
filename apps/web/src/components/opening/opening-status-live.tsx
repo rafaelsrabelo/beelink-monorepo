@@ -20,6 +20,7 @@ export interface OpeningStatusLiveProps {
   slug: string
   /** Shows the week's hours; absent where they are on the page already. */
   onHours?: () => void
+  className?: string
   locale: string
   messages: UiMessages
 }
@@ -28,7 +29,7 @@ export interface OpeningStatusLiveProps {
  * The shop's switch. Closing always asks for how long. Opening asks only outside the hours, and it is
  * the API that knows: a shop closed by hand is opened straight, and the question comes if it is refused.
  */
-export function OpeningStatusLive({ slug, onHours, locale, messages }: OpeningStatusLiveProps) {
+export function OpeningStatusLive({ slug, onHours, className, locale, messages }: OpeningStatusLiveProps) {
   const opening = useOpening(slug)
   const turn = useSwitchOpening(slug)
   const [asking, setAsking] = useState<"OPEN" | "CLOSED" | null>(null)
@@ -65,6 +66,7 @@ export function OpeningStatusLive({ slug, onHours, locale, messages }: OpeningSt
       onTurn={send}
       onCancel={() => setAsking(null)}
       {...(onHours ? { onHours } : {})}
+      {...(className ? { className } : {})}
       pending={turn.isPending}
       error={refusal ?? (opening.isError && !data ? messages.opening.failed : undefined)}
       messages={messages}

@@ -42,9 +42,10 @@ export function GestorOrderCard({ order, onAccept, onAdvance, pending = false, r
   return (
     <article
       className={cn(
-        "bg-shell-surface flex flex-col gap-2.5 rounded-xl border p-3.5 transition-colors",
+        "bg-shell-surface flex flex-col gap-2.5 rounded-2xl border p-3.5 transition-colors",
         ringing ? "border-header border-2 motion-safe:animate-gestor-ring" : "border-shell-border hover:border-foreground",
-        current && "ring-foreground ring-2",
+        // The border and not a ring: the bell's animation is a box-shadow, and would paint over it.
+        current && "border-foreground border-2",
       )}
     >
       <Link
@@ -53,11 +54,13 @@ export function GestorOrderCard({ order, onAccept, onAdvance, pending = false, r
         className="focus-visible:ring-ring flex flex-col gap-1 rounded-md outline-none focus-visible:ring-2"
       >
         <span className="flex items-baseline justify-between gap-2">
-          <span className="text-foreground text-base font-semibold tabular-nums">{format(text.cardNumber, { number: String(order.number) })}</span>
+          <span className="text-foreground text-2xl leading-none font-bold tabular-nums">{format(text.cardNumber, { number: String(order.number) })}</span>
           <span className="text-shell-muted text-xs">{order.age}</span>
         </span>
-        <span className="text-foreground font-medium">{order.customer}</span>
-        <span className="text-shell-muted text-sm">{order.items}</span>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <span className="text-foreground min-w-0 font-medium break-words">{order.customer}</span>
+          <span className="text-shell-muted text-sm">{order.items}</span>
+        </span>
       </Link>
       {order.lines.length ? (
         <ul className="text-foreground flex flex-col gap-0.5 text-sm">

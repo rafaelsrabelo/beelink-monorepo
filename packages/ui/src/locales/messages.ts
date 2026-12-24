@@ -5823,10 +5823,11 @@ export interface UiMessages {
     start: { title: string; text: string; action: string }
     board: {
       title: string
-      intro: string
-      columns: { NEW: string; PREPARING: string; ON_THE_WAY: string; DONE: string }
-      emptyNew: string
-      emptyColumn: string
+      search: string
+      /** A search that left the board with none. */
+      noMatch: string
+      columns: { NEW: string; PREPARING: string; READY: string; ON_THE_WAY: string; DONE: string }
+      empty: { NEW: string; PREPARING: string; READY: string; ON_THE_WAY: string; DONE: string }
       accept: string
       refuse: string
       acceptOrder: string

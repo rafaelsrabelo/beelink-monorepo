@@ -36,7 +36,7 @@ export function GestorRinging({ order, waiting, onAccept, onRefuse, pending = fa
   const id = useId()
 
   return (
-    <section aria-labelledby={id} className="bg-header text-header-foreground flex flex-wrap items-center gap-4 rounded-2xl p-4 motion-safe:animate-gestor-ring">
+    <section aria-labelledby={id} className="bg-header text-header-foreground flex flex-wrap items-center gap-4 rounded-2xl p-4 lg:py-2.5 motion-safe:animate-gestor-ring">
       <span aria-hidden="true" className="bg-header-accent text-header flex size-12 shrink-0 items-center justify-center rounded-full">
         <BellRingIcon className="size-6 origin-top motion-safe:animate-gestor-bell" />
       </span>
@@ -46,11 +46,13 @@ export function GestorRinging({ order, waiting, onAccept, onRefuse, pending = fa
             {format(text.ringingTitle, { number: String(order.number), total: order.total })}
           </Link>
         </h2>
-        <p className="text-sm">{format(text.ringingDetail, { customer: order.customer, fulfillment: order.fulfillmentLabel, payment: order.payment, when: order.age })}</p>
-        <p className="text-xs">
-          {text.ringingHint}
-          {waiting > 0 ? ` ${format(text.moreWaiting, { count: String(waiting) })}` : null}
-        </p>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <p className="text-sm">{format(text.ringingDetail, { customer: order.customer, fulfillment: order.fulfillmentLabel, payment: order.payment, when: order.age })}</p>
+          <p className="text-xs">
+            {text.ringingHint}
+            {waiting > 0 ? ` ${format(text.moreWaiting, { count: String(waiting) })}` : null}
+          </p>
+        </div>
       </div>
       <div className="flex gap-2">
         <Button type="button" variant="outline" className="h-12 px-5 font-semibold" onClick={onRefuse} disabled={pending} focusableWhenDisabled>

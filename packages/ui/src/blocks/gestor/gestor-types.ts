@@ -1,8 +1,8 @@
 // Block
 import type { OrderFulfillmentValue } from "../orders/order-types"
 
-/** The board's columns, left to right: what is new, what is being made, what is out, what is done. */
-export type GestorColumnKey = "NEW" | "PREPARING" | "ON_THE_WAY" | "DONE"
+/** The board's sections: what is new, being made, waiting to be collected, out for delivery, and done. */
+export type GestorColumnKey = "NEW" | "PREPARING" | "READY" | "ON_THE_WAY" | "DONE"
 
 /** Where a card's money stands, as its pill: paid, still to be paid, or nothing to say. */
 export type GestorPaymentTone = "paid" | "due" | "neutral"
@@ -34,7 +34,7 @@ export interface GestorCardView {
   href: string
 }
 
-/** Each column oldest first — the order the counter works in — but the done ones, latest first. */
+/** Each section oldest first — the order the counter works in — but the done ones, latest first. */
 export type GestorColumns = Readonly<Record<GestorColumnKey, readonly GestorCardView[]>>
 
 /** The manager's three places — and nothing else (plan 2026-11-10--modo-gestor). */

@@ -30,7 +30,9 @@ describe("the manager's frame", () => {
     expect(within(nav).getByRole("link", { name: /Pedidos/ })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("link", { name: "Voltar ao painel completo" })).toHaveAttribute("href", "/admin/leia")
 
-    await userEvent.click(screen.getByRole("button", { name: "Desligar o som" }))
+    await userEvent.click(screen.getByRole("button", { name: "Som ligado" }))
+    expect(onSoundChange).not.toHaveBeenCalled()
+    await userEvent.click(await screen.findByRole("button", { name: "Desligar o som" }))
     expect(onSoundChange).toHaveBeenCalledWith(false)
     await expectNoA11yViolations(container)
   })
@@ -104,7 +106,36 @@ describe("the board", () => {
     expect(making).toHaveTextContent("e mais 2")
     expect(within(making).getByRole("link", { name: /#1041/ })).toHaveAttribute("aria-current", "true")
     expect(screen.getByRole("region", { name: "Concluídos 1" })).toHaveTextContent("Ver todos os pedidos")
-    expect(within(screen.getByRole("region", { name: "Concluídos 1" })).queryByRole("button")).toBeNull()
+    expect(within(screen.getByRole("region", { name: "Concluídos 1" })).queryByRole("button", { name: /#/ })).toBeNull()
+    expect(within(screen.getByRole("region", { name: "Prontos para retirar 1" })).getByRole("button", { name: "Cliente retirou #1039" })).toBeInTheDocument()
+  })
+
+  it("finds an order by its number or its customer, accents or not, and keeps the band ringing", async () => {
+    const { container } = render(<GestorBoard columns={gestorColumns} onAccept={noop} onRefuse={noop} onAdvance={noop} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    const search = screen.getByRole("searchbox", { name: "Buscar pedido ou cliente" })
+
+    await userEvent.type(search, "#1041")
+    expect(screen.getByRole("region", { name: "Em preparo 1" })).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Novos 0" })).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: /Pedido novo/ })).toBeInTheDocument()
+
+    await userEvent.clear(search)
+    await userEvent.type(search, "gábriela")
+    expect(screen.getByRole("region", { name: "Prontos para retirar 1" })).toHaveTextContent("#1039")
+
+    await userEvent.clear(search)
+    await userEvent.type(search, "ninguém")
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum pedido encontrado.")
+    await expectNoA11yViolations(container)
+  })
+
+  it("folds a section by its heading, count still in sight", async () => {
+    render(<GestorBoard columns={gestorColumns} onAccept={noop} onRefuse={noop} onAdvance={noop} allOrdersHref="/orders" newSaleHref="/orders/new" />)
+    const heading = screen.getByRole("button", { name: "Em preparo 2" })
+    expect(heading).toHaveAttribute("aria-expanded", "true")
+    await userEvent.click(heading)
+    expect(heading).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByRole("link", { name: /#1041/ })).toBeNull()
   })
 
   it("says the counter is quiet when nothing is new", () => {

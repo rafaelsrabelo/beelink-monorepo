@@ -11,6 +11,7 @@ import { Button } from "@harness-monorepo/ui/components/button"
 import { Field, FieldContent, FieldLabel } from "@harness-monorepo/ui/components/field"
 import { Input } from "@harness-monorepo/ui/components/input"
 import { Skeleton } from "@harness-monorepo/ui/components/skeleton"
+import { folded } from "@harness-monorepo/ui/lib/folded"
 
 // Locales
 import { defaultMessages, format } from "@harness-monorepo/ui/locales/index"
@@ -51,11 +52,6 @@ export interface OptionSearchProps {
    */
   onQueryChange?: (query: string) => void
   messages?: UiMessages
-}
-
-/** Lower case with the accents gone, so "calca" finds "Calça" — a shopkeeper types on a phone. */
-function folded(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase()
 }
 
 /**

@@ -108,17 +108,19 @@ export function gestorCardOf(order: OrderSummary, { slug, locale, messages, now 
 }
 
 /**
- * The board from two reads: the open orders, and the last ones delivered. A column is a queue, so
- * it runs oldest first; the API lists the latest first. A pick-up ready at the shop is out of the
- * kitchen the same way a delivery on its way is, and stands with it.
+ * The board from two reads: the open orders, and the last ones delivered. A section is a queue, so
+ * it runs oldest first; the API lists the latest first. A pick-up ready at the shop and a delivery
+ * on its way share a status, and stand apart by how they are handed over.
  */
 export function gestorColumnsOf(open: readonly OrderSummary[], done: readonly OrderSummary[], context: BoardContext): GestorColumns {
   const queue = [...open].reverse()
-  const cards = (statuses: readonly OrderSummary["status"][]) => queue.filter((order) => statuses.includes(order.status)).map((order) => gestorCardOf(order, context))
+  const cards = (belongs: (order: OrderSummary) => boolean) => queue.filter(belongs).map((order) => gestorCardOf(order, context))
+  const out = (fulfillment: OrderSummary["fulfillment"]) => cards((order) => order.status === "OUT_FOR_DELIVERY" && order.fulfillment === fulfillment)
   return {
-    NEW: cards(["RECEIVED"]),
-    PREPARING: cards(["ACCEPTED", "PREPARING"]),
-    ON_THE_WAY: cards(["OUT_FOR_DELIVERY"]),
+    NEW: cards(({ status }) => status === "RECEIVED"),
+    PREPARING: cards(({ status }) => status === "ACCEPTED" || status === "PREPARING"),
+    READY: out("PICKUP"),
+    ON_THE_WAY: out("DELIVERY"),
     DONE: done.map((order) => gestorCardOf(order, context)),
   }
 }
