@@ -16,11 +16,11 @@ export interface LegalTexts {
  * keeps or shares is a new version of these texts, with a new `version`.
  */
 export const legalTexts = {
-  version: "2026-11-14",
+  version: "2027-01-01",
   terms: {
     lang: "pt-BR",
     title: "Termos de uso",
-    effective: "Vigente desde 14 de novembro de 2026",
+    effective: "Vigente desde 1 de janeiro de 2027",
     intro: [
       "Estes Termos de uso são as regras para usar o bee-link. Eles explicam o que a plataforma faz, o que ela não faz e o que se espera de cada pessoa que a usa.",
       "Eles valem para três públicos: o lojista, que cria uma conta no painel para publicar a sua loja; o afiliado, que uma loja convida para vender pelo link dela e que entra com uma conta do bee-link; e o cliente, que cria uma conta numa loja para comprar dela. Quando uma regra vale só para um deles, o texto diz.",
@@ -388,7 +388,7 @@ export const legalTexts = {
   privacy: {
     lang: "pt-BR",
     title: "Política de privacidade",
-    effective: "Vigente desde 14 de novembro de 2026",
+    effective: "Vigente desde 1 de janeiro de 2027",
     intro: [
       "Esta Política de privacidade explica quais dados pessoais o bee-link trata, para quê, com quem os compartilha, por quanto tempo os guarda e como você exerce os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).",
       "Ela vale para os lojistas, para os afiliados das lojas, para os clientes das lojas, para quem se candidata a fazer entregas e para quem visita o site do bee-link ou uma loja sem criar conta. Ao criar uma conta, ou ao definir uma senha pelo link enviado por e-mail, ou ao enviar o cadastro de entregador, você declara que leu esta Política. Isso vale também para quem cria a conta pelo convite de afiliado de uma loja.",
@@ -625,7 +625,7 @@ export const legalTexts = {
             kind: "list",
             items: [
               "provedor de e-mail, hoje a Purelymail: entrega os e-mails do bee-link, inclusive os enviados em nome das lojas, e por isso recebe o endereço e o conteúdo de cada um;",
-              "Cloudinary: guarda as imagens que os lojistas enviam, como logos e fotos de produtos; o navegador de quem visita uma loja carrega essas imagens direto da Cloudinary, que recebe dados técnicos da conexão, como o endereço IP; guarda também, de forma privada e fora do alcance de qualquer link público, as fotos do documento de identidade dos afiliados;",
+              "Cloudflare, pelo serviço R2: guarda as imagens que os lojistas enviam, como logos e fotos de produtos; o navegador de quem visita uma loja carrega essas imagens direto da Cloudflare, que recebe dados técnicos da conexão, como o endereço IP; guarda também, de forma privada e fora do alcance de qualquer link público, as fotos do documento de identidade dos afiliados;",
               "MapTiler: recebe o endereço que o lojista digita na busca de endereço do painel e fornece o mapa dessas telas, que o navegador do lojista carrega direto dela;",
               "OpenStreetMap, pelo serviço Nominatim: recebe o endereço da loja para calcular a posição dela no mapa;",
               "ViaCEP: recebe o CEP digitado no endereço da loja ou num endereço de entrega da sua conta, a partir do servidor do bee-link e sem o seu IP, para preencher rua, bairro e cidade;",

@@ -8,7 +8,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 // App
 import { DOCUMENT_UPLOAD_TTL_MS, affiliateError } from './affiliates.constants.js';
 
-/** A document's photos as kept: their Cloudinary ids and formats. Never an address. */
+/** A document's photos as kept: their storage ids and formats. Never an address. */
 export interface ClaimedDocument {
   type: AffiliateDocumentType;
   frontPublicId: string;

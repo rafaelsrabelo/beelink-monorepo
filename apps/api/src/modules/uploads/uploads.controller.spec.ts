@@ -5,15 +5,16 @@ import { describe, expect, it, vi } from 'vitest';
 import type { FastifyRequest } from 'fastify';
 
 // App
-import type { CloudinaryConfig, ImageUpload } from './cloudinary.service.js';
-import { CloudinaryService } from './cloudinary.service.js';
+import type { ImageStorageConfig, ImageUpload } from './image-storage.service.js';
+import { ImageStorage } from './image-storage.service.js';
 import { UploadsController } from './uploads.controller.js';
 
-const config: CloudinaryConfig = {
-  cloudName: 'bee-link-dev',
-  apiKey: '123456789',
-  apiSecret: 'um-segredo-de-teste',
-  folder: 'bee-link',
+const config: ImageStorageConfig = {
+  endpoint: 'https://conta.r2.cloudflarestorage.com',
+  bucket: 'imagens-da-loja',
+  accessKeyId: 'chave',
+  secretAccessKey: 'um-segredo-de-teste',
+  publicUrl: 'https://imagens.exemplo.com',
 };
 
 /**
@@ -30,16 +31,16 @@ function partOf(init: { type?: string; bytes?: number; truncated?: boolean } = {
 }
 
 function controllerWith(options: {
-  config?: CloudinaryConfig | null;
+  config?: ImageStorageConfig | null;
   upload?: ImageUpload;
 }) {
-  const cloudinary = new CloudinaryService();
-  vi.spyOn(cloudinary, 'config').mockReturnValue(options.config === undefined ? config : options.config);
+  const storage = new ImageStorage();
+  vi.spyOn(storage, 'config').mockReturnValue(options.config === undefined ? config : options.config);
   const upload = vi
-    .spyOn(cloudinary, 'upload')
-    .mockResolvedValue(options.upload ?? { status: 'uploaded', url: 'https://res.cloudinary.com/x.png' });
+    .spyOn(storage, 'upload')
+    .mockResolvedValue(options.upload ?? { status: 'uploaded', url: 'https://imagens.exemplo.com/x.png' });
 
-  return { controller: new UploadsController(cloudinary), upload };
+  return { controller: new UploadsController(storage), upload };
 }
 
 function requestWith(part: unknown): FastifyRequest {
@@ -48,9 +49,9 @@ function requestWith(part: unknown): FastifyRequest {
 
 describe('UploadsController', () => {
   it('answers the address the adapter stored the file at, and nothing else', async () => {
-    const { controller } = controllerWith({ upload: { status: 'uploaded', url: 'https://res.cloudinary.com/logo.png' } });
+    const { controller } = controllerWith({ upload: { status: 'uploaded', url: 'https://imagens.exemplo.com/logo.png' } });
 
-    expect(await controller.upload(requestWith(partOf()))).toEqual({ url: 'https://res.cloudinary.com/logo.png' });
+    expect(await controller.upload(requestWith(partOf()))).toEqual({ url: 'https://imagens.exemplo.com/logo.png' });
   });
 
   it('refuses before reading a body when no storage is configured', async () => {
@@ -111,7 +112,7 @@ describe('UploadsController', () => {
     await controller.upload(requestWith(partOf({ type: 'image/webp', bytes: 64 })));
 
     expect(upload).toHaveBeenCalledWith(
-      { bytes: Buffer.alloc(64), type: 'image/webp', filename: 'logo.png' },
+      { bytes: Buffer.alloc(64), type: 'image/webp' },
       config,
     );
   });

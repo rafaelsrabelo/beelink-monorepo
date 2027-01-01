@@ -74,7 +74,7 @@ export class StoreAffiliatesService {
   /**
    * An invite nobody accepted leaves nothing behind: the row goes — and with it their own table and
    * their document's row — the e-mail may be invited again, and the document's photos are deleted at
-   * Cloudinary, best effort (12/11/2026).
+   * the storage, best effort (12/11/2026).
    */
   async cancel(storeSlug: string, userId: string, affiliateId: string): Promise<void> {
     const storeId = await this.stores.ownedStoreId(storeSlug, userId);

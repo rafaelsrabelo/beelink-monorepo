@@ -4,7 +4,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@ne
 // App
 import { env } from '../../shared/config/env.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
-import { CloudinaryPrivateAssets } from '../uploads/cloudinary-private-assets.js';
+import { PrivateAssets } from '../uploads/private-assets.js';
 import { DOCUMENT_UPLOAD_TTL_MS } from './affiliates.constants.js';
 
 const SWEEP_MS = 30 * 60 * 1000;
@@ -13,7 +13,7 @@ const SWEEP_BATCH = 50;
 /**
  * The photos of documents nobody named (12/11/2026): an invite filled in and abandoned leaves them
  * waiting, and a document's photo is not to be kept for nothing. Past a day, each is deleted at
- * Cloudinary and then its row; one Cloudinary did not delete keeps its row, for the next sweep.
+ * the storage and then its row; one the storage did not delete keeps its row, for the next sweep.
  */
 @Injectable()
 export class AffiliateDocumentSweeper implements OnModuleInit, OnModuleDestroy {
@@ -23,7 +23,7 @@ export class AffiliateDocumentSweeper implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly assets: CloudinaryPrivateAssets,
+    private readonly assets: PrivateAssets,
   ) {}
 
   onModuleInit(): void {
@@ -59,7 +59,7 @@ export class AffiliateDocumentSweeper implements OnModuleInit, OnModuleDestroy {
     });
     let deleted = 0;
     for (const upload of stale) {
-      // With no account configured there is nothing at Cloudinary to delete, only the row.
+      // With no account configured there is nothing stored to delete, only the row.
       const gone = !this.assets.config() || (await this.assets.destroy(upload.publicId));
       if (!gone) continue;
       await this.prisma.affiliateDocumentUpload.deleteMany({ where: { id: upload.id } });

@@ -9,6 +9,7 @@ import { IsInt, IsOptional, IsString, IsUrl, Matches, Max, MaxLength, Min, Valid
 import type { AffiliateErrorCode, AffiliateProfilePayload } from '@harness-monorepo/contracts';
 
 // App
+import { env } from '../../../shared/config/env.js';
 import { MaxCodePoints } from '../../../shared/http/max-code-points.js';
 import { normaliseWhatsapp } from '../../stores/dto/store-fields.dto.js';
 import { pixKeyOf } from '../affiliate-pix-key.js';
@@ -37,8 +38,15 @@ function IsPixKey(): PropertyDecorator {
   );
 }
 
-/** Where the uploads route stores what it is given (`modules/uploads`): a photo on a shop's window comes from nowhere else. */
-const UPLOADED_IMAGE = { protocols: ['https'], require_protocol: true, host_whitelist: ['res.cloudinary.com'] };
+/**
+ * Where the uploads route stores what it is given (`modules/uploads`): a photo on a shop's window comes
+ * from nowhere else. Cloudinary is where it stored them before R2, and a photo kept since then is sent back as it is.
+ */
+const UPLOADED_IMAGE = {
+  protocols: ['https'],
+  require_protocol: true,
+  host_whitelist: ['res.cloudinary.com', ...(env.R2_PUBLIC_URL ? [new URL(env.R2_PUBLIC_URL).hostname] : [])],
+};
 
 /** A patch: a key left out is left alone, and null clears it. */
 export class AffiliateProfileDto implements AffiliateProfilePayload {

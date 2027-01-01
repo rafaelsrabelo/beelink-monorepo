@@ -6,7 +6,7 @@ import type { AffiliateDocumentUpload, AffiliateDocumentView, ShopAffiliate } fr
 
 // App
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
-import { CloudinaryPrivateAssets } from '../uploads/cloudinary-private-assets.js';
+import { PrivateAssets } from '../uploads/private-assets.js';
 import { StoresService } from '../stores/stores.service.js';
 import { claimDocument } from './affiliate-document-claims.js';
 import { affiliateOf } from './affiliate-records.js';
@@ -19,8 +19,8 @@ const notConfigured = () => new NotImplementedException({ errorCode: 'UPLOAD_NOT
 const unavailable = () => new BadGatewayException({ errorCode: 'BAD_GATEWAY', message: 'The storage service did not answer' });
 
 /**
- * An affiliate's identity document (the user's review, 12/11/2026): its photos kept at Cloudinary as
- * authenticated assets, under a folder of the shop's, and read by the shop's owner alone through
+ * An affiliate's identity document (the user's review, 12/11/2026): its photos kept in the
+ * private bucket, under a folder of the shop's, and read by the shop's owner alone through
  * links this API signs and that stop working within minutes. No id, address or byte of them is ever
  * logged, nor put in any other answer: the record says only the type, and whether there is a back.
  */
@@ -31,7 +31,7 @@ export class AffiliateDocumentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly stores: StoresService,
-    private readonly assets: CloudinaryPrivateAssets,
+    private readonly assets: PrivateAssets,
   ) {}
 
   /** The shop the photo is for, and that there is somewhere to keep it — both before a byte is read. */
@@ -69,8 +69,8 @@ export class AffiliateDocumentsService {
 
     const now = new Date();
     const expiresAt = new Date(now.getTime() + DOCUMENT_LINK_TTL_MS);
-    const frontUrl = await this.assets.downloadUrl(document.frontPublicId, document.frontFormat, expiresAt, now);
-    const backUrl = document.backPublicId && document.backFormat ? await this.assets.downloadUrl(document.backPublicId, document.backFormat, expiresAt, now) : null;
+    const frontUrl = this.assets.downloadUrl(document.frontPublicId, expiresAt, now);
+    const backUrl = document.backPublicId ? this.assets.downloadUrl(document.backPublicId, expiresAt, now) : null;
     if (!frontUrl) throw notConfigured();
     return { type: document.type, frontUrl, frontFormat: document.frontFormat, backUrl, backFormat: document.backFormat, expiresAt: expiresAt.toISOString(), uploadedAt: document.updatedAt.toISOString() };
   }
@@ -97,11 +97,11 @@ export class AffiliateDocumentsService {
     return document ? [document.frontPublicId, ...(document.backPublicId ? [document.backPublicId] : [])] : [];
   }
 
-  /** Deleted at Cloudinary, best effort: a file left behind is logged by count, never by name. */
+  /** Deleted at the storage, best effort: a file left behind is logged by count, never by name. */
   async discard(publicIds: readonly string[]): Promise<void> {
     if (publicIds.length === 0) return;
     const results = await Promise.all(publicIds.map((publicId) => this.assets.destroy(publicId)));
     const left = results.filter((gone) => !gone).length;
-    if (left > 0) this.logger.warn({ left }, "Some photos of an affiliate's document were not deleted at Cloudinary");
+    if (left > 0) this.logger.warn({ left }, "Some photos of an affiliate's document were not deleted at the storage");
   }
 }

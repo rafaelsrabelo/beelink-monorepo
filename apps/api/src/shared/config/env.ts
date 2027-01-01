@@ -81,24 +81,21 @@ const envSchema = z.object({
    * everyone. Accepts Fastify's syntax: `loopback`, a CIDR, a comma-separated list, or `false`.
    */
   /**
-   * Cloudinary, for the image uploads. Optional as a group: an API without them serves everything
-   * else and refuses uploads with UPLOAD_NOT_CONFIGURED, which is a state worth being able to run
-   * in — a reviewer's preview needs no storage account.
-   *
-   * All three or none is enforced where they are read. Half a configuration is a deployment that
-   * looks switched on and fails at the first file.
+   * Cloudflare R2, where uploads are kept. Optional as a group: an API without it serves everything
+   * else and refuses uploads with UPLOAD_NOT_CONFIGURED, which is a state worth being able to run in —
+   * a reviewer's preview needs no storage account. All or none is enforced where they are read.
    */
-  CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
-  CLOUDINARY_API_KEY: z.string().min(1).optional(),
-  CLOUDINARY_API_SECRET: z.string().min(1).optional(),
-  /** Where the files land inside the account, so one Cloudinary can serve more than this product. */
-  CLOUDINARY_FOLDER: z.string().min(1).default('bee-link'),
-  /**
-   * Cloudinary's API, where files are uploaded, deleted and downloaded. Only ever changed to point a
-   * local run or a test at a stand-in: the private documents of affiliates (12/11/2026) are read
-   * through it, and a browser check needs somewhere to send them that is not the real account.
-   */
-  CLOUDINARY_API_URL: z.url().default('https://api.cloudinary.com'),
+  R2_ACCOUNT_ID: blankAsAbsent(z.string()),
+  R2_ACCESS_KEY_ID: blankAsAbsent(z.string()),
+  R2_SECRET_ACCESS_KEY: blankAsAbsent(z.string()),
+  /** The shops' pictures, open to anyone at `R2_PUBLIC_URL`. */
+  R2_BUCKET: blankAsAbsent(z.string()),
+  /** The address the public bucket answers at. It is written into every picture's address in the database, so changing it later leaves the old ones behind. */
+  R2_PUBLIC_URL: blankAsAbsent(z.url({ protocol: /^https$/ }).transform((value) => value.replace(/\/+$/, ''))),
+  /** Affiliates' identity documents, in a bucket with no public address. Left out, documents are refused and nothing else changes. */
+  R2_PRIVATE_BUCKET: blankAsAbsent(z.string()),
+  /** The S3 address, only where it is not `https://<account>.r2.cloudflarestorage.com`: a bucket with a jurisdiction, or a test's stand-in. */
+  R2_ENDPOINT: blankAsAbsent(z.url()),
 
   /**
    * MapTiler, for the panel's address box and the map beside it. Optional: without it the address

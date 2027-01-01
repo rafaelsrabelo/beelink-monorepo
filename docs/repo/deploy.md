@@ -39,6 +39,21 @@ Confirming an account and resetting a password travel by e-mail, and nothing els
 - **Checking a login without sending anything**, from `apps/api` with the URL in `SMTP_URL`: `node -e 'require("nodemailer").createTransport(process.env.SMTP_URL).verify().then(() => console.log("ok"), (e) => console.log(e.code, e.response))'`.
 - **After the first deploy, check delivery by hand:** a shopkeeper signing up, a customer signing up at a shop, and a password reset, each in a Gmail inbox and an Outlook one — in the inbox, not in spam.
 
+## Uploads
+
+Logos, product photos and affiliates' identity documents are kept at Cloudflare R2. Two buckets, because R2 opens a bucket to the public whole.
+
+- **The public bucket (`R2_BUCKET`)** holds the shops' pictures. In its **Settings**, connect a **Custom Domain** (say `imagens.<your domain>`), and put it in `R2_PUBLIC_URL` with `https://` and no slash at the end. The domain has to be a zone in the same Cloudflare account. The **Public Development URL** (`https://pub-….r2.dev`) works for trying it out; Cloudflare rate-limits it and does not mean it for production.
+- **`R2_PUBLIC_URL` is chosen once.** It is written into every picture's address in the database. Changing it later moves nothing: the addresses already saved go on naming the old one.
+- **The private bucket (`R2_PRIVATE_BUCKET`)** holds the documents. No custom domain and no development URL, ever: the API signs a link that works ten minutes. Left out, sending a document answers `UPLOAD_NOT_CONFIGURED` and everything else works. Naming the public bucket here counts as leaving it out.
+- **The API token** is made in R2 → **Manage API Tokens**, with **Object Read & Write** on these two buckets alone. It gives the access key id and the secret; the account id is on R2's overview page.
+- **Homologation has buckets and a token of its own.**
+- **A misconfiguration is in the API's log**: `Image uploads are off` at boot when a variable is missing, `R2 refused an upload` with R2's own reason when a key or a bucket is wrong.
+
+Uploads were kept at Cloudinary before (until 01/2027). Nothing was moved: that account was closed to reading when the change was made, so a picture saved then goes on naming `res.cloudinary.com` until its shopkeeper sends it again in the panel.
+
+A link preview's picture (`apps/web/src/lib/shop-share.ts`) was framed by Cloudinary from the address alone. R2 does not transform pictures, so a logo kept there is shared as it was uploaded.
+
 ## Melhor Envio
 
 bee-link has **one app** at Melhor Envio, and each shop authorizes it on its own account (BEELINK-182): the labels are bought with the shop's wallet, under its document. The app is created in Melhor Envio's panel, **Integrações → Área Dev.**, once in the sandbox (`sandbox.melhorenvio.com.br`) and once in production, and production needs Melhor Envio's homologation (`novosnegocios@melhorenvio.com`, BEELINK-181).
@@ -191,6 +206,7 @@ A second Compose service in Dokploy, on the branch `homolog`, from the same file
 | `ASAAS_ENV` | `sandbox` (or unset, which is the same). Shops paste `$aact_hmlg_…` keys |
 | `ASAAS_PLATFORM_API_KEY` | left out, or a **sandbox** account's key (`'$aact_hmlg_…'`, in single quotes). Production's would stop the boot here |
 | `ASAAS_PLATFORM_WEBHOOK_TOKEN` | generated again. With the key and `BILLING_ENFORCED`, the API registers a webhook of its own at the sandbox account, at this domain's address |
+| `R2_*` | buckets and a token of its own: a picture deleted or a document sent here is never production's |
 | `GOOGLE_*` | left out, or a client with this domain's redirect URI registered |
 | `SITE_GA_MEASUREMENT_ID` | left out: made-up visits to a made-up site are not production's to count, and the landing then asks nothing |
 

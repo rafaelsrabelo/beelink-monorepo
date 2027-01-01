@@ -29,7 +29,7 @@ import type { FastifyRequest } from 'fastify';
 
 // App
 import { env } from '../../shared/config/env.js';
-import { CloudinaryService } from './cloudinary.service.js';
+import { ImageStorage } from './image-storage.service.js';
 import { ACCEPTED_TYPES, MAX_UPLOAD_BYTES } from './uploads.constants.js';
 import type { UploadErrorCode } from './uploads.constants.js';
 import { UploadResponse } from './dto/upload.response.js';
@@ -60,7 +60,7 @@ function uploadError(errorCode: UploadErrorCode, message: string): { errorCode: 
 @ApiTags('uploads')
 @Controller('uploads')
 export class UploadsController {
-  constructor(private readonly cloudinary: CloudinaryService) {}
+  constructor(private readonly storage: ImageStorage) {}
 
   @Post()
   @HttpCode(200)
@@ -77,7 +77,7 @@ export class UploadsController {
   @ApiPayloadTooLargeResponse({ description: `PAYLOAD_TOO_LARGE — at most ${MAX_UPLOAD_BYTES} bytes` })
   @ApiTooManyRequestsResponse({ description: 'RATE_LIMITED — too many uploads from this address' })
   async upload(@Req() request: FastifyRequest): Promise<UploadResponse> {
-    const config = this.cloudinary.config();
+    const config = this.storage.config();
 
     // Checked before the body is read: there is no reason to buffer megabytes that have nowhere to go.
     if (!config) {
@@ -100,10 +100,7 @@ export class UploadsController {
       throw new PayloadTooLargeException(uploadError('PAYLOAD_TOO_LARGE', 'That image is over the size limit'));
     }
 
-    const uploaded = await this.cloudinary.upload(
-      { bytes, type: part.mimetype, filename: part.filename },
-      config,
-    );
+    const uploaded = await this.storage.upload({ bytes, type: part.mimetype }, config);
 
     switch (uploaded.status) {
       case 'uploaded':

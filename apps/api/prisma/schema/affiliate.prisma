@@ -435,7 +435,7 @@ enum AffiliateDocumentType {
 }
 
 /// An affiliate's identity document (the user's review, 12/11/2026): its type and the photos of it,
-/// kept at Cloudinary as authenticated assets — never a public address. Read by the shop's owner
+/// kept in the storage's private bucket — never a public address. Read by the shop's owner
 /// alone, through addresses that expire. The row goes with the affiliate's; the files are deleted by
 /// whatever deletes it (an invite cancelled), best effort.
 model AffiliateDocument {
@@ -443,7 +443,7 @@ model AffiliateDocument {
   affiliate     Affiliate             @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
   type          AffiliateDocumentType
   frontPublicId String                @db.VarChar(255)
-  /// What Cloudinary said the file is (`jpg`, `png`, `webp`): its download is asked for in it.
+  /// What the file is (`jpg`, `png`, `webp`): a PDF is not shown as a picture is.
   frontFormat   String                @db.VarChar(10)
   /// Null for a passport, whose back is not asked.
   backPublicId  String?               @db.VarChar(255)

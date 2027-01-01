@@ -37,11 +37,11 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const OWN_COMMISSION_RATES_MAX = 500;
 
 export const AFFILIATE_DOCUMENT_TYPES = ['RG', 'CNH', 'CIN', 'RNE_CRNM', 'PASSPORT'] as const satisfies readonly AffiliateDocumentType[];
-/** A phone's photo of a document: larger than a logo's 2 MB, inside what Cloudinary takes for an image. */
+/** A phone's photo of a document: larger than a logo's 2 MB. */
 export const DOCUMENT_MAX_BYTES = 8 * 1024 * 1024;
 /** A photo, or a PDF of the document (the user's design, 12/11/2026). */
 export const DOCUMENT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
-/** Where the photos land inside the account's folder, one subfolder per shop. */
+/** Where the photos land inside the private bucket, one subfolder per shop. */
 export const DOCUMENT_FOLDER = 'affiliate-documents';
 /** How long a photo waits to be named by an invite or a record before the sweeper deletes it. */
 export const DOCUMENT_UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
