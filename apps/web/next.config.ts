@@ -34,11 +34,6 @@ const nextConfig: NextConfig = {
      * fifth smaller than as WebP. It costs encoding time once per width, on the first request.
      */
     formats: ["image/avif", "image/webp"],
-    /**
-     * Every product image the legacy bee-link ever uploaded lives here, and the migration moves
-     * rows, never bytes: the URLs already in the database keep pointing at Cloudinary after cutover.
-     */
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" }],
   },
 }
 

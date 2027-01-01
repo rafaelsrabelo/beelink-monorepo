@@ -6,8 +6,8 @@ import type { AffiliateDocumentUpload, AffiliateDocumentView, AffiliateProgramOv
 
 // App
 import { AffiliateDocumentSweeper } from '../src/modules/affiliates/affiliate-document-sweeper.js';
-import type { PrivateUpload } from '../src/modules/uploads/cloudinary-private-assets.js';
-import { CloudinaryPrivateAssets } from '../src/modules/uploads/cloudinary-private-assets.js';
+import type { PrivateUpload } from '../src/modules/uploads/private-assets.js';
+import { PrivateAssets } from '../src/modules/uploads/private-assets.js';
 import { PrismaService } from '../src/shared/prisma/prisma.service.js';
 import { affiliateIdentity } from './support/affiliate-identity.js';
 import { PASSWORD, login, newEmail, signUpAndSignIn } from './support/auth-flow.js';
@@ -19,27 +19,27 @@ function shopBody(slug: string) {
   return { name: slug, slug, type: 'ECOMMERCE', socialNetworks: { whatsapp: '(11) 99999-8888' }, address: { city: 'São Paulo', state: 'sp', zipCode: '01310-930' } };
 }
 
-/** Cloudinary's private side, standing in: it keeps the ids it was given and the ones deleted. */
+/** The private bucket, standing in: it keeps the ids it was given and the ones deleted. */
 class FakePrivateAssets {
   stored: string[] = [];
   destroyed: string[] = [];
   private next = 0;
 
   config() {
-    return { cloudName: 'fake', apiKey: 'key', apiSecret: 'secret', folder: 'bee-link' };
+    return { endpoint: 'https://r2.test', bucket: 'private', accessKeyId: 'key', secretAccessKey: 'secret' };
   }
 
   async upload(file: { bytes: Buffer; type: string }, subfolder: string, accept: { types: readonly string[]; maxBytes: number }): Promise<PrivateUpload> {
     if (!accept.types.includes(file.type)) return { status: 'unsupported' };
     if (file.bytes.byteLength > accept.maxBytes) return { status: 'too-large' };
     this.next += 1;
-    const publicId = `bee-link/${subfolder}/photo-${this.next}`;
+    const publicId = `${subfolder}/photo-${this.next}`;
     this.stored.push(publicId);
     return { status: 'uploaded', publicId, format: 'jpg' };
   }
 
-  async downloadUrl(publicId: string, format: string, expiresAt: Date): Promise<string> {
-    return `https://api.cloudinary.test/download/${publicId}.${format}?expires_at=${Math.floor(expiresAt.getTime() / 1000)}`;
+  downloadUrl(publicId: string, expiresAt: Date): string {
+    return `https://r2.test/private/${publicId}?expires_at=${Math.floor(expiresAt.getTime() / 1000)}`;
   }
 
   async destroy(publicId: string): Promise<boolean> {
@@ -65,7 +65,7 @@ describe("an affiliate's identity document (the user's review, 12/11/2026)", () 
 
   beforeAll(async () => {
     assets = new FakePrivateAssets();
-    app = await createTestApp((builder) => builder.overrideProvider(CloudinaryPrivateAssets).useValue(assets));
+    app = await createTestApp((builder) => builder.overrideProvider(PrivateAssets).useValue(assets));
     prisma = app.get(PrismaService);
   });
 
@@ -112,7 +112,7 @@ describe("an affiliate's identity document (the user's review, 12/11/2026)", () 
     expect(response.statusCode).toBe(201);
     expect(Object.keys(response.json<AffiliateDocumentUpload>())).toEqual(['id']);
     const { id: storeId } = await prisma.store.findUniqueOrThrow({ where: { slug: 'lessari' }, select: { id: true } });
-    expect(assets.stored).toEqual([`bee-link/affiliate-documents/${storeId}/photo-1`]);
+    expect(assets.stored).toEqual([`affiliate-documents/${storeId}/photo-1`]);
   });
 
   it('takes a PDF too, and refuses anything else, a stranger and nobody', async () => {
@@ -151,7 +151,7 @@ describe("an affiliate's identity document (the user's review, 12/11/2026)", () 
     const read = await call('GET', `${base}/${joao.id}/document`, owner);
     expect(read.statusCode).toBe(200);
     const view = read.json<AffiliateDocumentView>();
-    expect(view).toEqual({ type: 'RG', frontUrl: expect.stringContaining(`${assets.stored[0]}.jpg`), frontFormat: 'jpg', backUrl: expect.stringContaining(`${assets.stored[1]}.jpg`), backFormat: 'jpg', expiresAt: expect.any(String), uploadedAt: expect.any(String) });
+    expect(view).toEqual({ type: 'RG', frontUrl: expect.stringContaining(`${assets.stored[0]}`), frontFormat: 'jpg', backUrl: expect.stringContaining(`${assets.stored[1]}`), backFormat: 'jpg', expiresAt: expect.any(String), uploadedAt: expect.any(String) });
     expect(new Date(view.expiresAt).getTime() - Date.now()).toBeLessThanOrEqual(10 * 60 * 1000);
     expect((await call('GET', `${base}/${joao.id}/document`, stranger)).statusCode).toBe(403);
     expect((await call('GET', `/api/stores/vizinha/affiliates/${joao.id}/document`, stranger)).statusCode).toBe(404);
@@ -160,7 +160,7 @@ describe("an affiliate's identity document (the user's review, 12/11/2026)", () 
     const token = tokenFromLink((await waitForMessage(joao.email)).Text, '/afiliado/convite');
     for (const answer of [await call('GET', `${base}/${joao.id}`, owner), await call('GET', base, owner), await call('GET', `/api/affiliate-invites/${token}`)]) {
       expect(answer.payload).not.toContain('photo-');
-      expect(answer.payload).not.toContain('cloudinary');
+      expect(answer.payload).not.toContain('r2.test');
     }
     expect((await call('GET', base, owner)).json<ShopAffiliatePage>().affiliates[0]).not.toHaveProperty('document');
 

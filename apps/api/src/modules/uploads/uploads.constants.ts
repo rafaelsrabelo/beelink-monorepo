@@ -8,6 +8,12 @@ export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 
 export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 
+/** What a stored file is called by its type: a picture's extension, and a document's format. */
+export const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'application/pdf': 'pdf' } as const;
+
+/** Where the shops' pictures land inside the public bucket. */
+export const IMAGE_FOLDER = 'imagens';
+
 /** The error codes this module answers, all of which the web already has a sentence for. */
 export type UploadErrorCode =
   | 'UPLOAD_NOT_CONFIGURED'

@@ -347,10 +347,13 @@ describe("bee-link's legal texts (BEELINK-171)", () => {
     const affiliates = policy("Dados dos afiliados das lojas")
 
     // BEELINK-329's version (2026-10-15) said the courier form no longer asks for the city; that sentence stays, checked above.
-    it("is the version that tells of affiliates", () => {
-      expect(legalTexts.version).toBe("2026-11-14")
-      expect(legalTexts.privacy.effective).toBe("Vigente desde 14 de novembro de 2026")
-      expect(legalTexts.terms.effective).toBe("Vigente desde 14 de novembro de 2026")
+    // 2027-01-01: the uploads moved from Cloudinary to Cloudflare; what the texts say of affiliates stays, checked below.
+    it("is the version that names who keeps the uploads", () => {
+      expect(legalTexts.version).toBe("2027-01-01")
+      expect(JSON.stringify(legalTexts)).toContain("Cloudflare, pelo serviço R2: guarda as imagens")
+      expect(JSON.stringify(legalTexts)).not.toContain("Cloudinary")
+      expect(legalTexts.privacy.effective).toBe("Vigente desde 1 de janeiro de 2027")
+      expect(legalTexts.terms.effective).toBe("Vigente desde 1 de janeiro de 2027")
     })
 
     it("gives the affiliates' data a section of its own, after the shopkeepers'", () => {

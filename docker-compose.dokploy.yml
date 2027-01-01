@@ -102,8 +102,8 @@ services:
         aliases: [api-internal]
       dokploy-network:
     # A LIST, not a map, on purpose. `NAME: ${NAME:-}` defines the variable as an EMPTY string when it
-    # is unset, and the env schema (apps/api/src/shared/config/env.ts) refuses "" for the Cloudinary
-    # and MapTiler keys — the API dies at boot. In the list form, `- NAME` with no `=` passes the
+    # is unset, and the env schema (apps/api/src/shared/config/env.ts) refuses "" for the
+    # MapTiler key, among others — the API dies at boot. In the list form, `- NAME` with no `=` passes the
     # variable only when it exists, and the schema sees the absence it expects.
     environment:
       - NODE_ENV=production
@@ -135,11 +135,15 @@ services:
       # present-but-empty and absent are two different things to the schema.
       - LOG_LEVEL
 
-      # Image uploads. All three or none; without them uploads refuse with UPLOAD_NOT_CONFIGURED.
-      - CLOUDINARY_CLOUD_NAME
-      - CLOUDINARY_API_KEY
-      - CLOUDINARY_API_SECRET
-      - CLOUDINARY_FOLDER
+      # Uploads, at Cloudflare R2. The first five together; without them uploads refuse with
+      # UPLOAD_NOT_CONFIGURED. The private bucket is for affiliates' documents (docs/repo/deploy.md).
+      - R2_ACCOUNT_ID
+      - R2_ACCESS_KEY_ID
+      - R2_SECRET_ACCESS_KEY
+      - R2_BUCKET
+      - R2_PUBLIC_URL
+      - R2_PRIVATE_BUCKET
+      - R2_ENDPOINT
 
       # Address search and geocoding in the panel. Without it the address is typed by hand.
       - MAPTILER_API_KEY

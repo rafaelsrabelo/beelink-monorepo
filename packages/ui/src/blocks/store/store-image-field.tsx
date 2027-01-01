@@ -33,8 +33,8 @@ export interface StoreImageFieldProps {
   value: string
   onChange: (value: string) => void
   /**
-   * Hands one file to whoever keeps bytes and answers with its URL. Where that is — Cloudinary, an
-   * S3 bucket, a volume — is the screen's business and never this block's. Absent means no upload
+   * Hands one file to whoever keeps bytes and answers with its URL. Where that is — an S3
+   * bucket, a volume — is the screen's business and never this block's. Absent means no upload
    * is wired up and the area is inert; that is also how the block stands in Storybook.
    */
   onUpload?: (file: File) => Promise<string>

@@ -286,7 +286,7 @@ model ProductImage {
   productId String  @db.Uuid
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  /// The stored URL. The bytes go to Cloudinary through `modules/uploads`; nothing here holds them.
+  /// The stored URL. The bytes go to R2 through `modules/uploads`; nothing here holds them.
   url String
   /// What a screen reader says. Null falls back to the product's name where it is rendered — never
   /// to the file name, which is what an empty alt attribute effectively announces.

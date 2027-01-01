@@ -69,7 +69,8 @@ function framed(store: SharedShop, source: string, steps: readonly string[]): Sh
  * the frame, and the margin is gone.
  *
  * With no logo, the cover cut to the frame; with neither, none. A picture kept anywhere but
- * Cloudinary is handed over as it came.
+ * Cloudinary is handed over as it came — and that is every upload since they are kept at R2, which
+ * transforms nothing.
  */
 export function shopShareImageOf(store: SharedShop): ShareImage | null {
   const frame = `w_${FRAME.width},h_${FRAME.height}`

@@ -2,14 +2,14 @@
 import { Module } from '@nestjs/common';
 
 // App
-import { CloudinaryPrivateAssets } from './cloudinary-private-assets.js';
-import { CloudinaryService } from './cloudinary.service.js';
+import { ImageStorage } from './image-storage.service.js';
+import { PrivateAssets } from './private-assets.js';
 import { UploadsController } from './uploads.controller.js';
 
-/** Images, and the private files of affiliates' documents (12/11/2026), which the affiliates module stores through `CloudinaryPrivateAssets`. */
+/** Images, and the private files of affiliates' documents (12/11/2026), which the affiliates module stores through `PrivateAssets`. */
 @Module({
   controllers: [UploadsController],
-  providers: [CloudinaryService, CloudinaryPrivateAssets],
-  exports: [CloudinaryPrivateAssets],
+  providers: [ImageStorage, PrivateAssets],
+  exports: [PrivateAssets],
 })
 export class UploadsModule {}

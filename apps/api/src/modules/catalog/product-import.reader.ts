@@ -22,7 +22,7 @@ export interface ImportFile {
 /**
  * How a read ended, without an exception for the two outcomes that are not a fault of this API:
  * a document with nothing in it to sell, and a reader that did not answer. The service turns each
- * into its own code, the way `CloudinaryService.upload` answers a status rather than throwing.
+ * into its own code, the way `ImageStorage.upload` answers a status rather than throwing.
  */
 export type ReadOutcome =
   | { status: 'read'; drafts: ProductImportDraft[] }
