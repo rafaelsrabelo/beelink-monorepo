@@ -4,6 +4,7 @@
 import { PackageIcon, SearchIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Input } from "@harness-monorepo/ui/components/input"
 
 // Locales
@@ -31,6 +32,12 @@ export interface AffiliateProductLinksProps {
 export function AffiliateProductLinks({ products, pager, search, onSearch, onPage, copiedId, onCopy, messages = defaultMessages }: AffiliateProductLinksProps) {
   const text = messages.affiliateArea.products
 
+  const glyph = (
+    <span className="bg-muted grid size-12 shrink-0 place-items-center rounded-md">
+      <PackageIcon aria-hidden="true" className="text-muted-foreground size-5" />
+    </span>
+  )
+
   return (
     <section aria-labelledby="affiliate-products-title" className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
@@ -52,11 +59,9 @@ export function AffiliateProductLinks({ products, pager, search, onSearch, onPag
           {products.map((product) => (
             <li key={product.id} className="flex items-center gap-3 p-3">
               {product.imageUrl ? (
-                <img src={product.imageUrl} alt="" className="size-12 shrink-0 rounded-md object-cover" />
+                <Picture fallback={glyph} src={product.imageUrl} alt="" className="size-12 shrink-0 rounded-md object-cover" />
               ) : (
-                <span className="bg-muted grid size-12 shrink-0 place-items-center rounded-md">
-                  <PackageIcon aria-hidden="true" className="text-muted-foreground size-5" />
-                </span>
+                glyph
               )}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{product.name}</span>

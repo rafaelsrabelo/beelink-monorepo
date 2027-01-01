@@ -1,4 +1,5 @@
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Block
@@ -50,7 +51,7 @@ export function StorefrontImageText({
   return (
     <div className={cn("grid items-center gap-6", media && SIDE_BY_SIDE[span], className)}>
       {media ? (
-        <img
+        <Picture
           src={media.imageUrl}
           alt={media.alt ?? ""}
           className={cn("aspect-[4/3] w-full rounded-2xl object-cover", layout === "IMAGE_RIGHT" && PICTURE_LAST[span])}

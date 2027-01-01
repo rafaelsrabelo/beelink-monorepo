@@ -5,6 +5,9 @@ import { StoreIcon } from "lucide-react"
 import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 
@@ -28,13 +31,15 @@ export interface StorefrontUnavailableProps {
 export function StorefrontUnavailable({ name, logoUrl = null, ordersHref = null, site = false, linkComponent: Link = AnchorLink, messages = defaultMessages }: StorefrontUnavailableProps) {
   const text = messages.storefront
 
+  const storeGlyph = <StoreIcon aria-hidden="true" className="mb-2 size-12 text-shop-muted" strokeWidth={1.5} />
+
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-3 px-2 py-16 text-center">
       {logoUrl ? (
         // The name is the heading right under it: the logo says nothing more.
-        <img src={logoUrl} alt="" className="mb-2 h-16 w-auto max-w-48 object-contain" />
+        <Picture fallback={storeGlyph} src={logoUrl} alt="" className="mb-2 h-16 w-auto max-w-48 object-contain" />
       ) : (
-        <StoreIcon aria-hidden="true" className="mb-2 size-12 text-shop-muted" strokeWidth={1.5} />
+        storeGlyph
       )}
       <h1 className="text-2xl font-semibold text-balance">{name}</h1>
       <p className="text-lg font-semibold">{site ? text.unavailableSiteTitle : text.unavailableTitle}</p>

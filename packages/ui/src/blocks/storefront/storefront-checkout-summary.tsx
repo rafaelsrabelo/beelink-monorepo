@@ -7,6 +7,7 @@ import { useId, useState, type ReactNode } from "react"
 import { ChevronRightIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 import { productImageOf } from "@harness-monorepo/ui/lib/product-image"
 
@@ -76,7 +77,7 @@ export function StorefrontCheckoutSummary({ rows, count, amount, pricing = false
           {rows.map((row) => (
             <li key={row.key} className={cn("flex items-start gap-3", !row.available && "opacity-70")}>
               <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-shop-placeholder">
-                <img src={productImageOf(row.imageUrl)} alt="" className="size-full object-cover" />
+                <Picture src={productImageOf(row.imageUrl)} alt="" className="size-full object-cover" />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className="line-clamp-2 text-sm font-medium">{row.name}</p>

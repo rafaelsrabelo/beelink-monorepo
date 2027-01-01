@@ -2,6 +2,7 @@
 import { ArrowRightIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Locales
@@ -95,7 +96,9 @@ export function StorefrontShowcase({
         {items.map((item) => {
           const body = (
             <>
-              <img
+              <Picture
+                // The words over it keep their card.
+                fallback={<div aria-hidden="true" className="absolute inset-0 bg-shop-fill" />}
                 src={item.imageUrl}
                 // Decorative: the title is written over it and is the card's whole accessible
                 // name. Naming the artwork after the card says the same words twice.

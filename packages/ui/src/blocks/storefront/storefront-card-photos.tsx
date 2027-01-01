@@ -7,6 +7,7 @@ import { useRef } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { scrollToSlide, useSnapIndex } from "@harness-monorepo/ui/hooks/use-snap-index"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
@@ -57,7 +58,7 @@ export function StorefrontCardPhotos({ urls, href, inRail = false }: StorefrontC
       >
         {urls.map((url, at) => (
           <a key={`${at}-${url}`} href={href} tabIndex={-1} className="block size-full shrink-0 snap-start">
-            <img src={url} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+            <Picture src={url} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
           </a>
         ))}
       </div>

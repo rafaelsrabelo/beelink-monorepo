@@ -1,6 +1,7 @@
 "use client"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import {
   Carousel,
   CarouselContent,
@@ -86,7 +87,9 @@ export function StorefrontHero({
   function one(item: StorefrontHeroItem) {
     const picture = (
       <>
-        <img
+        <Picture
+          // The words written over it keep their band; a picture alone leaves nothing.
+          fallback={item.title || item.subtitle ? <div className={cn(frame, "bg-shop-fill")} /> : null}
           src={item.imageUrl}
           alt=""
           // Decorative: the title is written over it and is the hero's whole accessible name. A

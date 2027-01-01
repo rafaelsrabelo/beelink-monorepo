@@ -7,6 +7,7 @@ import { useId, useRef, useState, type ReactNode } from "react"
 import { GripVerticalIcon, ImagePlusIcon, XIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Button } from "@harness-monorepo/ui/components/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@harness-monorepo/ui/components/field"
 import { cn } from "@harness-monorepo/ui/lib/utils"
@@ -99,7 +100,7 @@ export function ProductMediaField({
                   number, so a screen reader that cannot tell photo 2 from photo 3 cannot use them —
                   an empty alt would make the controls beside it unusable.
                 */}
-                <img
+                <Picture
                   src={url}
                   alt={format(text.photo, { number: String(index + 1) })}
                   className="border-border aspect-square w-full rounded-lg border object-cover"

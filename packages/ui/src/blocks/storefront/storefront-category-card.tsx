@@ -2,6 +2,9 @@
 import { defaultLocale, defaultMessages, format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 import type { StorefrontCategory } from "./storefront-categories"
@@ -69,11 +72,24 @@ export function StorefrontCategoryCard({
     return <StorefrontCategoryArt name={category.name} imageUrl={category.imageUrl} href={href} linkComponent={Link} />
   }
 
+  const initial = (
+    // Hidden for the same reason the photograph is: the letter is the name's first character
+    // drawn large, and hearing it before the name is hearing a typo.
+    <span
+      aria-hidden="true"
+      className="flex size-full items-center justify-center text-4xl font-semibold"
+      style={{ backgroundColor: "var(--shop-primary)", color: "var(--shop-on-primary)" }}
+    >
+      {initialOf(category.name)}
+    </span>
+  )
+
   return (
     <Link href={href} className="group flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-black/5">
       <div className="aspect-square w-full overflow-hidden rounded-lg bg-black/5">
         {category.imageUrl ? (
-          <img
+          <Picture
+            fallback={initial}
             src={category.imageUrl}
             // Decorative on purpose: the name sits right below, so naming the photograph after the
             // category makes a screen reader read the same name twice per card.
@@ -82,15 +98,7 @@ export function StorefrontCategoryCard({
             className="size-full object-cover transition-transform group-hover:scale-105"
           />
         ) : (
-          // Hidden for the same reason the photograph is: the letter is the name's first character
-          // drawn large, and hearing it before the name is hearing a typo.
-          <span
-            aria-hidden="true"
-            className="flex size-full items-center justify-center text-4xl font-semibold"
-            style={{ backgroundColor: "var(--shop-primary)", color: "var(--shop-on-primary)" }}
-          >
-            {initialOf(category.name)}
-          </span>
+          initial
         )}
       </div>
 

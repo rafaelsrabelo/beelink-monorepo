@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { EyeOffIcon, StarIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { productImageOf } from "@harness-monorepo/ui/lib/product-image"
 
 // Locales
@@ -62,7 +63,7 @@ export function StorefrontReviewCard({ id, name, href, imageUrl, meta, rating, c
     <article id={id} className="flex scroll-mt-24 gap-4 rounded-2xl border border-shop-line bg-shop-background p-4">
       <span className="size-[72px] shrink-0 overflow-hidden rounded-[10px] bg-shop-placeholder">
         {/* Decorative: the name beside it says what it is. */}
-        <img src={productImageOf(imageUrl)} alt="" loading="lazy" className="size-full object-cover" />
+        <Picture src={productImageOf(imageUrl)} alt="" loading="lazy" className="size-full object-cover" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {outcome}

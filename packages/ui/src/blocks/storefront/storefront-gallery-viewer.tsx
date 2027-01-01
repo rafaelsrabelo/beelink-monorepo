@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Dialog, DialogContent, DialogTitle } from "@harness-monorepo/ui/components/dialog"
 import { scrollToSlide, useSnapIndex } from "@harness-monorepo/ui/hooks/use-snap-index"
 
@@ -84,7 +85,7 @@ function ViewerStrip({ images, name, start, messages }: { images: readonly Store
       <div ref={strip} data-slot="viewer-strip" className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
         {images.map((image, at) => (
           <div key={image.id} className="flex size-full shrink-0 snap-center items-center justify-center p-4 shop-sm:p-12">
-            <img
+            <Picture
               src={image.url}
               alt={image.alt ?? name}
               loading={Math.abs(at - start) <= 1 ? "eager" : "lazy"}

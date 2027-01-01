@@ -2,6 +2,7 @@
 import { LockIcon, StoreIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { buttonVariants } from "@harness-monorepo/ui/components/button"
 import { Skeleton } from "@harness-monorepo/ui/components/skeleton"
 import { planMoney } from "@harness-monorepo/ui/lib/plan-figures"
@@ -51,6 +52,7 @@ export function SubscriptionLocked({ reason, endedOn, page, shop, otherPages, pl
   const text = messages.subscription.locked
   const names = messages.subscription.cycles.names
   const money = (cents: number) => planMoney(cents, locale)
+  const glyph = <StoreIcon aria-hidden="true" className="size-4 shrink-0" />
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-2 sm:py-6 lg:px-6">
@@ -58,7 +60,7 @@ export function SubscriptionLocked({ reason, endedOn, page, shop, otherPages, pl
         {page ? (
           // On the panel's own ground, where `muted-foreground` is under 4.5:1: the shell's muted is drawn for it.
           <p className="text-shell-muted flex min-w-0 items-center gap-2 text-sm">
-            {page.logoUrl ? <img src={page.logoUrl} alt="" className="size-6 shrink-0 rounded object-contain" /> : <StoreIcon aria-hidden="true" className="size-4 shrink-0" />}
+            {page.logoUrl ? <Picture fallback={glyph} src={page.logoUrl} alt="" className="size-6 shrink-0 rounded object-contain" /> : glyph}
             <span className="truncate">{page.name}</span>
           </p>
         ) : null}

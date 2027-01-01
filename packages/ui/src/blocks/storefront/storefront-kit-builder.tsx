@@ -7,6 +7,7 @@ import { useId } from "react"
 import { MinusIcon, PlusIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { productImageOf } from "@harness-monorepo/ui/lib/product-image"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
@@ -73,7 +74,7 @@ export function StorefrontKitBuilder({ size, parts, counts, onChange, messages =
             return (
               <li key={part.key} className={cn("flex items-center gap-3 rounded-xl border border-shop-line bg-shop-background p-2", count > 0 && "border-shop-primary", !part.available && "opacity-60")}>
                 <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-shop-placeholder">
-                  <img src={productImageOf(part.imageUrl)} alt="" className="size-full object-cover" />
+                  <Picture src={productImageOf(part.imageUrl)} alt="" className="size-full object-cover" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="line-clamp-2 text-sm font-medium">{part.name}</p>
