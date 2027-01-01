@@ -1,3 +1,6 @@
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 
@@ -15,7 +18,7 @@ export interface StorefrontCategoryArtProps {
  * name said twice.
  *
  * The name is the picture's `alt`, and so the link's name: a screen reader hears the category, and a
- * picture that fails to load leaves its name in the square instead of a hole. The opposite of the
+ * picture that fails to load leaves its name written in the square instead of a hole. The opposite of the
  * card with a name, whose photograph is decorative because the name sits under it.
  *
  * The frame is square whatever the file is, and the picture covers it: the recommended file is a
@@ -27,7 +30,8 @@ export function StorefrontCategoryArt({ name, imageUrl, href, linkComponent: Lin
       href={href}
       className="group block aspect-square w-full overflow-hidden rounded-xl bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shop-primary-ink"
     >
-      <img
+      <Picture
+        fallback={<span className="flex size-full items-center justify-center p-3 text-center text-sm font-semibold">{name}</span>}
         src={imageUrl}
         alt={name}
         loading="lazy"

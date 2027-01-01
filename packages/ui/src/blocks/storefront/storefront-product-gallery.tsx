@@ -4,6 +4,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { scrollToSlide, useSnapIndex } from "@harness-monorepo/ui/hooks/use-snap-index"
 import { PRODUCT_PLACEHOLDER_SRC } from "@harness-monorepo/ui/lib/product-image"
 
@@ -100,7 +101,7 @@ export function StorefrontProductGallery({ images, name, badge, corner, messages
                   onPointerLeave={unzoom}
                   className="relative size-full shrink-0 snap-center overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shop-primary-ink"
                 >
-                  <img
+                  <Picture
                     src={image.url}
                     alt={image.alt ?? name}
                     loading={at === 0 ? "eager" : "lazy"}

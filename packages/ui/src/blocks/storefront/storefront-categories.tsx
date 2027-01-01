@@ -3,6 +3,9 @@ import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 
@@ -158,7 +161,18 @@ export function StorefrontCategories({
                   }}
                 >
                   {category?.imageUrl ? (
-                    <img src={category.imageUrl} alt="" aria-hidden="true" className="size-full object-cover" />
+                    <Picture
+                      // The disc's own tint is drawn only without a picture, so a lost one brings its own.
+                      fallback={
+                        <span aria-hidden="true" className="flex size-full items-center justify-center bg-shop-fill">
+                          {initialOf(category.name)}
+                        </span>
+                      }
+                      src={category.imageUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="size-full object-cover"
+                    />
                   ) : (
                     <span aria-hidden="true">{category ? initialOf(category.name) : "•"}</span>
                   )}

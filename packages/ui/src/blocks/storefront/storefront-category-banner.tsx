@@ -1,3 +1,6 @@
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 export interface StorefrontCategoryBannerProps {
   imageUrl: string
 }
@@ -13,15 +16,16 @@ export interface StorefrontCategoryBannerProps {
  * every screen.
  *
  * The frame holds the proportion before the file arrives, so the title under it does not jump, and
- * the picture is asked for at once: it is the first thing on the page, above the fold.
+ * the picture is asked for at once: it is the first thing on the page, above the fold. A file that
+ * does not load leaves nothing, and the empty frame goes with it.
  *
  * Decorative: the page's `h1`, right under it, names the category, and an `alt` repeating it would
  * be the name read twice.
  */
 export function StorefrontCategoryBanner({ imageUrl }: StorefrontCategoryBannerProps) {
   return (
-    <div className="aspect-[4/1] w-full overflow-hidden rounded-2xl bg-shop-fill">
-      <img src={imageUrl} alt="" loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover" />
+    <div className="aspect-[4/1] w-full overflow-hidden rounded-2xl bg-shop-fill empty:hidden">
+      <Picture fallback={null} src={imageUrl} alt="" loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover" />
     </div>
   )
 }

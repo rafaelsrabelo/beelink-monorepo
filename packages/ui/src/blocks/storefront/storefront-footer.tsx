@@ -6,6 +6,9 @@ import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 import {
@@ -86,6 +89,8 @@ export function StorefrontFooter({
 }: StorefrontFooterProps) {
   const text = messages.storefront
 
+  const nameInText = <p className="text-base font-semibold">{name}</p>
+
   return (
     // `data-shop-footer`: where the cookie notice rests at the page's end (`globals.css`).
     <footer data-shop-footer="" className="w-full" style={{ backgroundColor: "var(--shop-footer)", color: "var(--shop-on-footer)" }}>
@@ -94,9 +99,9 @@ export function StorefrontFooter({
           {/* Same rule as the masthead: the logo replaces the name, and says it. */}
           <div className="flex items-center gap-2">
             {logoUrl ? (
-              <img src={logoUrl} alt={name} className="h-9 w-auto max-w-40 object-contain" />
+              <Picture fallback={nameInText} src={logoUrl} alt={name} className="h-9 w-auto max-w-40 object-contain" />
             ) : (
-              <p className="text-base font-semibold">{name}</p>
+              nameInText
             )}
           </div>
           {addressLine ? <p className="text-sm opacity-70">{addressLine}</p> : null}

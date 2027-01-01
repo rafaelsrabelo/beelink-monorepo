@@ -1,4 +1,5 @@
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Locales
@@ -45,7 +46,7 @@ export function StorefrontGalleryRail({ images, shown, onShow, onMore, max = 5, 
             at === shown ? "border-2 border-shop-primary-ink" : "border border-shop-frame",
           )}
         >
-          <img src={image.url} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          <Picture src={image.url} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         </button>
       ))}
       {rest > 0 ? (

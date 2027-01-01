@@ -2,6 +2,7 @@
 import { ImageIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Button } from "@harness-monorepo/ui/components/button"
 import { Input } from "@harness-monorepo/ui/components/input"
 import { ratePercentOf } from "@harness-monorepo/ui/lib/cashback"
@@ -30,15 +31,19 @@ export function CommissionRateRow({ row, onType, onSave, onReset, issue, busy = 
   const fieldId = `commission-rate-${row.id}`
   const fallback = ratePercentOf(row.fallbackRateBps, locale)
 
+  const glyph = (
+    <span className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md">
+      <ImageIcon className="size-4" />
+    </span>
+  )
+
   return (
     <li className="flex flex-wrap items-start gap-3 py-3">
       <div className="flex min-w-48 flex-1 items-center gap-3">
         {row.imageUrl === undefined ? null : row.imageUrl ? (
-          <img src={row.imageUrl} alt="" className="size-10 shrink-0 rounded-md object-cover" />
+          <Picture fallback={glyph} src={row.imageUrl} alt="" className="size-10 shrink-0 rounded-md object-cover" />
         ) : (
-          <span className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md">
-            <ImageIcon className="size-4" />
-          </span>
+          glyph
         )}
         <label htmlFor={fieldId} className="truncate font-medium">
           {row.name}

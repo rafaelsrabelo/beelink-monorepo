@@ -1,6 +1,9 @@
 // Libs
 import { CheckIcon } from "lucide-react"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Locales
 import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
@@ -25,7 +28,7 @@ export function AffiliatePagePreview({ view, messages = defaultMessages }: Affil
     <aside aria-label={text.preview} className="flex flex-col gap-2">
       <p className="text-sm font-medium">{text.preview}</p>
       <div className="bg-muted/60 flex flex-col gap-3 overflow-hidden rounded-xl border p-5">
-        {view.imageUrl ? <img src={view.imageUrl} alt="" className="aspect-video w-full rounded-lg object-cover" /> : null}
+        {view.imageUrl ? <Picture src={view.imageUrl} alt="" className="aspect-video w-full rounded-lg object-cover" /> : null}
         <span className="bg-background w-fit rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase">{view.badge}</span>
         <p className="text-xl leading-tight font-bold break-words">{view.title}</p>
         <p className="text-muted-foreground text-sm break-words">{view.subtitle}</p>

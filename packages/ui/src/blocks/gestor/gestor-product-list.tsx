@@ -4,6 +4,7 @@
 import { PackageIcon, SearchIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Button, buttonVariants } from "@harness-monorepo/ui/components/button"
 import { Input } from "@harness-monorepo/ui/components/input"
 import { Switch } from "@harness-monorepo/ui/components/switch"
@@ -52,6 +53,12 @@ export interface GestorProductListProps {
 export function GestorProductList({ rows, onToggle, search, onSearchChange, filter, onFilterChange, hasProducts, onShowMore, editHref, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorProductListProps) {
   const text = messages.gestor.products
 
+  const glyph = (
+    <span aria-hidden="true" className="bg-muted text-shell-muted flex size-12 shrink-0 items-center justify-center rounded-lg">
+      <PackageIcon className="size-5" />
+    </span>
+  )
+
   return (
     <div className="flex max-w-4xl flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -89,11 +96,9 @@ export function GestorProductList({ rows, onToggle, search, onSearchChange, filt
           {rows.map((row) => (
             <li key={row.id} className="flex items-center gap-3 px-4 py-2.5">
               {row.imageUrl ? (
-                <img src={row.imageUrl} alt="" loading="lazy" className={cn("size-12 shrink-0 rounded-lg object-cover", !row.active && "opacity-50 grayscale")} />
+                <Picture fallback={glyph} src={row.imageUrl} alt="" loading="lazy" className={cn("size-12 shrink-0 rounded-lg object-cover", !row.active && "opacity-50 grayscale")} />
               ) : (
-                <span aria-hidden="true" className="bg-muted text-shell-muted flex size-12 shrink-0 items-center justify-center rounded-lg">
-                  <PackageIcon className="size-5" />
-                </span>
+                glyph
               )}
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className={cn("font-medium break-words", row.active ? "text-foreground" : "text-shell-muted")}>{row.name}</span>

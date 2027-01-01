@@ -2,6 +2,9 @@
 import { defaultMessages, format } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import type { AffiliateInvitationView } from "@harness-monorepo/ui/lib/affiliates"
 import { AffiliateRateLines } from "./affiliate-rate-lines"
@@ -21,7 +24,7 @@ export function AffiliateInvitationSummary({ invitation, messages = defaultMessa
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        {invitation.storeLogoUrl ? <img src={invitation.storeLogoUrl} alt="" className="size-10 shrink-0 rounded-lg border object-cover" /> : null}
+        {invitation.storeLogoUrl ? <Picture fallback={null} src={invitation.storeLogoUrl} alt="" className="size-10 shrink-0 rounded-lg border object-cover" /> : null}
         <div className="flex min-w-0 flex-col">
           <p className="truncate font-semibold">{invitation.storeName}</p>
           <p className="text-muted-foreground truncate text-sm">{format(text.forEmail, { email: invitation.email })}</p>

@@ -4,6 +4,7 @@
 import { rowSelectionFeature, tableFeatures, useTable, type RowSelectionState } from "@tanstack/react-table"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Checkbox } from "@harness-monorepo/ui/components/checkbox"
 import { Input } from "@harness-monorepo/ui/components/input"
 import { Switch } from "@harness-monorepo/ui/components/switch"
@@ -130,7 +131,7 @@ export function VariationTable({
                 <TableCell className={cn("font-medium", !row.isActive && "text-muted-foreground")}>
                   <span className="flex items-center gap-2">
                     {photo ? (
-                      <img
+                      <Picture
                         src={photo.url}
                         alt={format(messages.catalog.media.photo, { number: String(photo.number) })}
                         className="border-border size-8 shrink-0 rounded border object-cover"

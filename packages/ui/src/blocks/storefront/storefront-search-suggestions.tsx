@@ -1,4 +1,5 @@
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { productImageOf } from "@harness-monorepo/ui/lib/product-image"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
@@ -105,7 +106,7 @@ export function StorefrontSearchSuggestions({
                 }}
                 className={cn("flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2.5 ps-4 text-sm", here && activeColumn === 0 && "bg-black/5")}
               >
-                <img src={productImageOf(suggestion.imageUrl)} alt="" aria-hidden="true" className="size-12 shrink-0 rounded-xl object-cover" />
+                <Picture src={productImageOf(suggestion.imageUrl)} alt="" aria-hidden="true" className="size-12 shrink-0 rounded-xl object-cover" />
                 <span className="min-w-0 flex-1 truncate font-semibold">{suggestion.label}</span>
                 {suggestion.price ? (
                   <span className="flex shrink-0 flex-col items-end leading-tight">

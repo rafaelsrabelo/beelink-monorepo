@@ -5,6 +5,7 @@ import { useId, type ReactNode } from "react"
 import { XIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Block
@@ -98,7 +99,7 @@ export function StorefrontPopupCard({ heading, body, detail = null, imageUrl = n
         )}
         {imageUrl ? (
           <div className="relative aspect-[3/2] bg-shop-fill @xl:aspect-auto @xl:min-h-[26rem]">
-            <img src={imageUrl} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
+            <Picture src={imageUrl} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
           </div>
         ) : null}
         <div className={cn("flex flex-col justify-center gap-4 p-6 pt-14 text-center @xl:p-10", imageUrl ? "@xl:pt-14" : "@xl:pt-16")}>

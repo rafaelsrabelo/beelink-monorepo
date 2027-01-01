@@ -6,6 +6,9 @@ import { defaultMessages } from "@harness-monorepo/ui/locales/index"
 import type { UiMessages } from "@harness-monorepo/ui/locales/messages"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import { AnchorLink, type LinkComponent } from "../auth/auth-link"
 import { BAND } from "./storefront-band"
@@ -124,6 +127,8 @@ export function StorefrontMasthead({
       />
     ) : null)
 
+  const nameInText = <span className="text-base font-semibold">{name}</span>
+
   return (
     /*
       ------------------------------------------------------------- 1 · header + 2 · the menu
@@ -157,9 +162,9 @@ export function StorefrontMasthead({
         {/* On a phone the icons sit at the far end of the logo's line; from `shop-md` the search's flex-1 does it. */}
         <Link href={homeHref} className={cn("flex shrink-0 items-center gap-2", search && "me-auto shop-md:me-0")}>
           {logoUrl ? (
-            <img src={logoUrl} alt={name} className="h-9 w-auto max-w-40 object-contain" />
+            <Picture fallback={nameInText} src={logoUrl} alt={name} className="h-9 w-auto max-w-40 object-contain" />
           ) : (
-            <span className="text-base font-semibold">{name}</span>
+            nameInText
           )}
         </Link>
 

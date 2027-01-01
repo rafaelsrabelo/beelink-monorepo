@@ -1,4 +1,5 @@
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Locales
@@ -39,7 +40,7 @@ export function StorefrontSplitBanner({
 
   return (
     <div className={cn("grid items-center gap-6", SIDE_BY_SIDE[span], className)}>
-      <img
+      <Picture
         src={item.imageUrl}
         alt=""
         // Decorative: the title beside it is the banner's words.

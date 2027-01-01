@@ -4,6 +4,7 @@
 import { PencilIcon, Trash2Icon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Badge } from "@harness-monorepo/ui/components/badge"
 import { Button } from "@harness-monorepo/ui/components/button"
 
@@ -83,7 +84,7 @@ export function CategoryList({
       <div className="flex items-center gap-3 py-2">
         <span className="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg text-sm font-semibold">
           {category.imageUrl ? (
-            <img src={category.imageUrl} alt="" aria-hidden="true" className="size-full object-cover" />
+            <Picture fallback={<span aria-hidden="true">{initialOf(category.name)}</span>} src={category.imageUrl} alt="" aria-hidden="true" className="size-full object-cover" />
           ) : (
             <span aria-hidden="true">{initialOf(category.name)}</span>
           )}

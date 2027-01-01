@@ -16,6 +16,9 @@ import {
   TypeIcon,
 } from "lucide-react"
 
+// UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
+
 // Block
 import type { ComponentKind } from "./design-types"
 
@@ -46,12 +49,14 @@ const KIND_ICON: Record<ComponentKind, typeof LayoutGridIcon> = {
 export function RowThumbnail({ kind, imageUrl }: { kind: ComponentKind; imageUrl?: string | null }) {
   const KindIcon = KIND_ICON[kind]
 
+  const glyph = <KindIcon aria-hidden="true" className="size-4" />
+
   return (
     <span className="bg-muted text-muted-foreground flex h-9 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md">
       {imageUrl ? (
-        <img src={imageUrl} alt="" aria-hidden="true" className="size-full object-cover" />
+        <Picture fallback={glyph} src={imageUrl} alt="" aria-hidden="true" className="size-full object-cover" />
       ) : (
-        <KindIcon aria-hidden="true" className="size-4" />
+        glyph
       )}
     </span>
   )

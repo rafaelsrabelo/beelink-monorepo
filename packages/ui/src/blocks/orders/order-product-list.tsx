@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef } from "react"
 import type { RefObject } from "react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { Badge } from "@harness-monorepo/ui/components/badge"
 import { Button } from "@harness-monorepo/ui/components/button"
 import { Skeleton } from "@harness-monorepo/ui/components/skeleton"
@@ -79,7 +80,7 @@ export function OrderProductList({ products, onChoose, reading = null, inOrder =
                 reading === product.id && "opacity-60",
               )}
             >
-              <img src={productImageOf(product.imageUrl)} alt="" loading="lazy" className="size-10 shrink-0 rounded-md object-cover" />
+              <Picture src={productImageOf(product.imageUrl)} alt="" loading="lazy" className="size-10 shrink-0 rounded-md object-cover" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="line-clamp-2 text-sm font-medium">{product.name}</span>
                 <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs tabular-nums">

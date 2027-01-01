@@ -1,4 +1,5 @@
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Block
@@ -27,7 +28,9 @@ export interface StorefrontCoverProps {
  */
 export function StorefrontCover({ banner, tall = false, linkComponent: Link = AnchorLink }: StorefrontCoverProps) {
   const picture = (
-    <img
+    <Picture
+      // A band of nothing says nothing: a banner whose file is lost leaves the page, as one never given.
+      fallback={null}
       src={banner.imageUrl}
       alt={banner.alt ?? ""}
       aria-hidden={banner.alt ? undefined : "true"}

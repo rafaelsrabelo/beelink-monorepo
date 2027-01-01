@@ -1,6 +1,7 @@
 "use client"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { ToggleGroup, ToggleGroupItem } from "@harness-monorepo/ui/components/toggle-group"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 import type { ChoiceOption } from "@harness-monorepo/ui/lib/variant-choice"
@@ -117,7 +118,7 @@ export function StorefrontVariantOption({ option, states, prices, photos, chosen
                   // The shopkeeper's swatch: data applied at runtime, like a shop's own colours.
                   style={!photo && value.colorHex ? { backgroundColor: value.colorHex } : undefined}
                 >
-                  {photo ? <img src={photo} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", out && "opacity-50")} /> : null}
+                  {photo ? <Picture src={photo} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", out && "opacity-50")} /> : null}
                 </span>
               ) : null}
               <span className={cn(layout === "cards" ? "text-[13px]" : "text-[14px]", "[overflow-wrap:anywhere]", isChosen ? "font-bold" : "font-semibold", out && "line-through")}>{value.name}</span>

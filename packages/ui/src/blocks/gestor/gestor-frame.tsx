@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { ClipboardListIcon, LayoutDashboardIcon, MessageSquareIcon, MonitorDownIcon, PackageIcon, SettingsIcon, TicketPercentIcon, type LucideIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Locales
@@ -64,16 +65,20 @@ export function initialsOf(name: string): string {
 export function GestorFrame({ shopName, shopIconUrl = null, today, status, nav, current, backHref, appHref = null, soundOn, soundHeld = false, onSoundChange, onTestSound, children, linkComponent: Link = AnchorLink, messages = defaultMessages }: GestorFrameProps) {
   const text = messages.gestor
 
+  const initials = (
+    <span aria-hidden="true" className="bg-header text-header-foreground flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold">
+      {initialsOf(shopName)}
+    </span>
+  )
+
   return (
     <div className="bg-shell text-shell-text flex min-h-svh flex-col lg:h-svh lg:overflow-hidden">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 lg:min-h-16 lg:flex-nowrap lg:py-2">
         <div className="flex min-w-0 flex-1 items-center gap-3 lg:max-w-64">
           {shopIconUrl ? (
-            <img src={shopIconUrl} alt="" className="bg-shell-surface size-11 shrink-0 rounded-full object-contain" />
+            <Picture fallback={initials} src={shopIconUrl} alt="" className="bg-shell-surface size-11 shrink-0 rounded-full object-contain" />
           ) : (
-            <span aria-hidden="true" className="bg-header text-header-foreground flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold">
-              {initialsOf(shopName)}
-            </span>
+            initials
           )}
           <span className="flex min-w-0 flex-col">
             <span className="text-foreground truncate font-semibold">{shopName}</span>

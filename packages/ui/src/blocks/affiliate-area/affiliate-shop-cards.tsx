@@ -2,6 +2,7 @@
 import { ChevronRightIcon, StoreIcon } from "lucide-react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import { cn } from "@harness-monorepo/ui/lib/utils"
 
 // Locales
@@ -22,6 +23,12 @@ export interface AffiliateShopCardsProps {
 /** The shops an account sells for (IMPULSEIA-108), each with its standing and what it owes. */
 export function AffiliateShopCards({ shops, linkComponent: Link = AnchorLink, messages = defaultMessages }: AffiliateShopCardsProps) {
   const text = messages.affiliateArea.shops
+
+  const glyph = (
+    <span className="bg-muted grid size-10 shrink-0 place-items-center rounded-md">
+      <StoreIcon aria-hidden="true" className="text-muted-foreground size-5" />
+    </span>
+  )
 
   return (
     <section aria-labelledby="affiliate-shops-title" className="flex flex-col gap-4">
@@ -48,11 +55,9 @@ export function AffiliateShopCards({ shops, linkComponent: Link = AnchorLink, me
                 className="bg-shell-surface border-shell-border hover:bg-muted/40 focus-visible:ring-ring flex items-center gap-3 rounded-xl border p-4 shadow-xs outline-none focus-visible:ring-2"
               >
                 {shop.logoUrl ? (
-                  <img src={shop.logoUrl} alt="" className="size-10 shrink-0 rounded-md object-cover" />
+                  <Picture fallback={glyph} src={shop.logoUrl} alt="" className="size-10 shrink-0 rounded-md object-cover" />
                 ) : (
-                  <span className="bg-muted grid size-10 shrink-0 place-items-center rounded-md">
-                    <StoreIcon aria-hidden="true" className="text-muted-foreground size-5" />
-                  </span>
+                  glyph
                 )}
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-center gap-2">

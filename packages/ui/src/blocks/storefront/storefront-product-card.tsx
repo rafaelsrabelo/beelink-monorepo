@@ -2,6 +2,7 @@
 import type { ReactNode } from "react"
 
 // UI
+import { Picture } from "@harness-monorepo/ui/components/picture"
 import type { StorefrontInstallmentTerms } from "@harness-monorepo/ui/lib/installments"
 import { optionCountOf } from "@harness-monorepo/ui/lib/option-count"
 import { cn } from "@harness-monorepo/ui/lib/utils"
@@ -105,7 +106,7 @@ export function StorefrontProductCard({
       <Link href={href} className="relative flex h-full flex-col gap-1.5 text-shop-on-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shop-primary-ink">
         <span className={cn("block overflow-hidden rounded-[12px] bg-shop-placeholder", COMPACT_PHOTO)}>
           {/* Decorative, as on the full card: the name right under it says what it is. */}
-          <img src={productImageOf(product.imageUrl)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          <Picture src={productImageOf(product.imageUrl)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         </span>
         <span className="line-clamp-2 text-[14px] leading-[1.35] text-shop-primary-ink">{product.name}</span>
         {showPrice ? (
@@ -135,7 +136,7 @@ export function StorefrontProductCard({
         {product.imageUrls && product.imageUrls.length > 1 ? (
           <StorefrontCardPhotos urls={product.imageUrls} href={href} inRail={inRail} />
         ) : (
-          <img
+          <Picture
             src={productImageOf(product.imageUrl)}
             // Decorative on purpose: the title sits right below, so naming the photograph after
             // the product makes a screen reader read the same name twice per card.
