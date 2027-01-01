@@ -554,19 +554,23 @@ test.describe("the courier's form, the two legal texts", () => {
   })
 
   /**
-   * What this page owes is to leave the click alone, and a tab opens only when it did. Whether that
-   * tab then gets anywhere is the browser's: CI's headless one opened it and, more than once, never
-   * finished loading it in twenty seconds. Where the link leads is its `href`.
+   * What this page owes is to leave the click alone, so that is what is read: the event, once every
+   * handler of the page has had it. The tab itself is the browser's, and CI's headless one, more than
+   * once, did not announce it in thirty seconds. Where the link leads is its `href`.
    */
-  test("leave a click with a modifier key to the browser: a new tab, and no dialog", async ({ page, context, baseURL }) => {
+  test("leave a click with a modifier key to the browser: no dialog, and the page stays", async ({ page, baseURL }) => {
     await openLanding(page)
     const terms = form(page).getByRole("link", { name: "termos de uso" })
     await expect(terms).toHaveAttribute("href", "/termos")
 
-    const opened = context.waitForEvent("page")
+    const taken = await page.evaluateHandle(() => {
+      const clicks: boolean[] = []
+      window.addEventListener("click", (event) => clicks.push(event.defaultPrevented))
+      return clicks
+    })
     await terms.click({ modifiers: ["ControlOrMeta"] })
 
-    await opened
+    await expect.poll(() => taken.jsonValue()).toEqual([false])
     await expect(page.getByRole("dialog")).toHaveCount(0)
     expect(page.url()).toBe(`${baseURL}/`)
   })
