@@ -5130,6 +5130,7 @@ export const en: UiMessages = {
       canceledUntil: "Cancelled: access until {date}",
       canceled: "Subscription cancelled",
       locked: "Page locked",
+      coupon: "Have a coupon? Use it here",
     },
     unavailable: "Subscribing is unavailable at the moment. Try again later.",
     failed: "This page's subscription could not be read.",

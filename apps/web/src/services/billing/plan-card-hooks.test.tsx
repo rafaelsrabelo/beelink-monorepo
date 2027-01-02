@@ -142,7 +142,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
     expect(result.current).toEqual({ view: null, href: SUBSCRIBE })
 
     answer(Response.json(CATALOG))
-    await waitFor(() => expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "TRIALING", daysLeft: 7 }, urgent: false }))
+    await waitFor(() => expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "TRIALING", daysLeft: 7 }, urgent: false, coupon: true }))
     expect(result.current?.href).toBe(SUBSCRIBE)
     expect(asked()).toEqual(["/api/billing/plans"])
   })
@@ -152,7 +152,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
     const { result } = mount()
 
     await answered("loja", on(trialing({ status: "ACTIVE", plan: BEELINK, cycle: "MONTHLY", priceCents: 5990, currentPeriodEndsAt: "2026-11-13T03:00:00.000Z" })))
-    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "ACTIVE", renewsOn: "12/11/2026" }, urgent: false })
+    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "ACTIVE", renewsOn: "12/11/2026" }, urgent: false, coupon: false })
     expect(asked()).toEqual([])
   })
 
@@ -161,7 +161,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
     const { result } = mount()
 
     await answered("loja", on(trialing()))
-    await waitFor(() => expect(result.current?.view).toEqual({ plan: null, standing: { status: "TRIALING", daysLeft: 7 }, urgent: false }))
+    await waitFor(() => expect(result.current?.view).toEqual({ plan: null, standing: { status: "TRIALING", daysLeft: 7 }, urgent: false, coupon: true }))
   })
 
   it("warns of a locked page at once, asking no account", async () => {
@@ -169,7 +169,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
     const { result } = mount()
 
     await answered("loja", on(trialing({ status: "TRIAL_EXPIRED", trialDaysLeft: 0, plan: BEELINK, lock: "TRIAL_EXPIRED" })))
-    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "LOCKED" }, urgent: true })
+    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "LOCKED" }, urgent: true, coupon: true })
     expect(asked()).toEqual([])
   })
 
@@ -180,7 +180,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
 
     await answered("loja", on(trialing({ trialDaysLeft: 1, plan: BEELINK })))
     await waitFor(() => expect(asked()).toEqual(["/api/billing/account"]))
-    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "TRIALING", daysLeft: 1 }, urgent: false })
+    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "TRIALING", daysLeft: 1 }, urgent: false, coupon: true })
 
     answer(Response.json(ACCOUNT))
     await waitFor(() => expect(result.current?.view?.urgent).toBe(true))
@@ -192,7 +192,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
 
     await answered("loja", on(trialing({ trialDaysLeft: 0, plan: BEELINK })))
     await waitFor(() => expect(client.getQueryState(billingKeys.account())?.status).toBe("error"))
-    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "TRIALING", daysLeft: 0 }, urgent: false })
+    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "TRIALING", daysLeft: 0 }, urgent: false, coupon: true })
   })
 
   it("moves with the entry the Assinar screen, the coupon and the check write", async () => {
@@ -203,7 +203,7 @@ describe("usePlanCard — the card (BEELINK-220)", () => {
     expect(result.current?.view?.standing).toEqual({ status: "LOCKED" })
 
     await answered("loja", on(trialing({ status: "ACTIVE", plan: BEELINK, cycle: "MONTHLY", priceCents: 5990, currentPeriodEndsAt: "2026-11-13T03:00:00.000Z" })))
-    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "ACTIVE", renewsOn: "12/11/2026" }, urgent: false })
+    expect(result.current?.view).toEqual({ plan: "Beelink", standing: { status: "ACTIVE", renewsOn: "12/11/2026" }, urgent: false, coupon: false })
   })
 })
 

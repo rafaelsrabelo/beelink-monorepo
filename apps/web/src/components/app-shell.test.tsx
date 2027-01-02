@@ -239,7 +239,7 @@ describe("AppShell — the plan's card (BEELINK-220)", () => {
     const fetched = servePanel({ billingEnforced: true, subscription: trialing() })
     renderPanel()
 
-    const card = await screen.findByRole("link", { name: "Plano Beelink, Teste grátis: 4 dias restantes" }, { timeout: 5_000 })
+    const card = await screen.findByRole("link", { name: "Plano Beelink, Teste grátis: 4 dias restantes, Tem um cupom? Use aqui" }, { timeout: 5_000 })
     expect(card).toHaveAttribute("href", "/admin/loja/subscribe")
     expect(card.compareDocumentPosition(screen.getByRole("link", { name: "Configurações da loja" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(card).not.toHaveClass("bg-warning")
@@ -250,7 +250,7 @@ describe("AppShell — the plan's card (BEELINK-220)", () => {
     servePanel({ billingEnforced: true, subscription: trialing({ status: "TRIAL_EXPIRED", trialDaysLeft: 0, lock: "TRIAL_EXPIRED" }) })
     renderPanel()
 
-    const card = await screen.findByRole("link", { name: "Plano Beelink, Página travada" }, { timeout: 5_000 })
+    const card = await screen.findByRole("link", { name: "Plano Beelink, Página travada, Tem um cupom? Use aqui" }, { timeout: 5_000 })
     expect(card).toHaveClass("bg-warning")
     expect(await screen.findByRole("heading", { level: 1, name: "Seu teste grátis acabou" })).toBeInTheDocument()
   })
@@ -270,7 +270,7 @@ describe("AppShell — the plan's card (BEELINK-220)", () => {
   it("leaves the card behind on leaving the page for the dashboard", async () => {
     const fetched = servePanel({ billingEnforced: true, subscription: trialing() })
     const { container, navigated } = renderPanel()
-    await screen.findByRole("link", { name: "Plano Beelink, Teste grátis: 4 dias restantes" }, { timeout: 5_000 })
+    await screen.findByRole("link", { name: "Plano Beelink, Teste grátis: 4 dias restantes, Tem um cupom? Use aqui" }, { timeout: 5_000 })
 
     mocks.pathname = "/dashboard"
     navigated()

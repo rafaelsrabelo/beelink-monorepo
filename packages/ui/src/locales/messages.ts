@@ -5695,6 +5695,8 @@ export interface UiMessages {
       canceledUntil: string
       canceled: string
       locked: string
+      /** Under the standing, for a page that may still use a coupon of bee-link's. */
+      coupon: string
     }
     /** The plan is not on sale, or this deployment cannot charge. */
     unavailable: string

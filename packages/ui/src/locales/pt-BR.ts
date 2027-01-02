@@ -5131,6 +5131,7 @@ export const ptBR: UiMessages = {
       canceledUntil: "Cancelado: acesso até {date}",
       canceled: "Assinatura cancelada",
       locked: "Página travada",
+      coupon: "Tem um cupom? Use aqui",
     },
     unavailable: "A assinatura está indisponível no momento. Tente de novo mais tarde.",
     failed: "Não foi possível ler a assinatura desta página.",

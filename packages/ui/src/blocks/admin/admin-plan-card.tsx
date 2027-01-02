@@ -68,7 +68,7 @@ const ICONS: Record<SubscriptionCardStanding["status"], LucideIcon> = {
  * and `title` gives a pointer user them back. Nothing is announced when the standing moves — a payment, a
  * coupon, the lock — as a count is not: a menu that speaks by itself is one people mute.
  *
- * Its name is the two lines said as one, with a pause between them: `aria-label`, built from the very
+ * Its name is its lines said as one, with a pause between them: `aria-label`, built from the very
  * words drawn. A comma hidden between the lines would be a block of its own to Chrome, which puts a
  * space before it ("Plano Beelink , Teste grátis…"), and no comma runs the lines together.
  *
@@ -81,7 +81,7 @@ export function AdminPlanCard({ view, href, current = false, collapsed = false, 
   const text = messages.subscription
   const title = view.plan ? format(text.title, { plan: view.plan }) : text.untitled
   const sentence = cardSentenceOf(view.standing, text.card)
-  const name = `${title}, ${sentence}`
+  const name = [title, sentence, ...(view.coupon ? [text.card.coupon] : [])].join(", ")
   const Icon = ICONS[view.standing.status]
   const quiet = collapsed && !view.urgent
 
@@ -116,6 +116,7 @@ export function AdminPlanCard({ view, href, current = false, collapsed = false, 
           <ChevronRightIcon aria-hidden="true" className="ml-auto size-4 shrink-0 opacity-70" />
         </span>
         <span className={cn("text-xs", !view.urgent && "text-shell-muted")}>{sentence}</span>
+        {view.coupon ? <span className="mt-0.5 text-xs font-medium underline underline-offset-2">{text.card.coupon}</span> : null}
       </span>
     </Link>
   )

@@ -12,8 +12,9 @@ export { COMMAND_EXIT, type CommandOutput } from './billing-command.js';
 /*
   bee-link's own coupons from a terminal (BEELINK-224) — made, listed and switched off by Beelink, while
   no screen does it. Run in the API's container, where its variables are: `src/scripts/platform-coupon.ts`
-  opens the database and hands it here. No code is ever written in the repository, which is public: a
-  coupon exists only once somebody types it into this command.
+  opens the database and hands it here. No secret code is ever written in the repository: it
+  exists only once somebody types it into this command. A campaign's code, printed on bee-link's own
+  posts, may come by a migration instead, as JANEIRO27 did.
 */
 
 /** All the command touches. */
