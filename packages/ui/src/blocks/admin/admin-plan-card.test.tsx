@@ -54,6 +54,14 @@ describe("AdminPlanCard (BEELINK-220)", () => {
     expect(screen.getByRole("link", { name: `Plano Beelink, ${sentence}` })).toBeInTheDocument()
   })
 
+  it("says a coupon is used there, drawn and in its name, only for a page that may use one", () => {
+    const { rerender } = renderCard({ view: view({ status: "TRIALING", daysLeft: 4 }, { coupon: true }) })
+    expect(screen.getByRole("link", { name: "Plano Beelink, Teste grátis: 4 dias restantes, Tem um cupom? Use aqui" })).toHaveTextContent(/Tem um cupom\? Use aqui$/)
+
+    rerender(<AdminPlanCard view={view({ status: "ACTIVE", renewsOn: "12/11/2026" })} href={SUBSCRIBE} />)
+    expect(screen.queryByText("Tem um cupom? Use aqui")).toBeNull()
+  })
+
   it("names the page's subscription where no plan's name is known", () => {
     renderCard({ view: view({ status: "LOCKED" }, { plan: null }) })
 

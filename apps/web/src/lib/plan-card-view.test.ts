@@ -64,51 +64,55 @@ describe("the plan's card (BEELINK-220) — where there is none", () => {
 
 describe("the plan's card (BEELINK-220) — where the page stands", () => {
   it("counts a trial's days as the API does, and warns of its last two and its last", () => {
-    expect(card(trialing())).toEqual({ standing: { status: "TRIALING", daysLeft: 7 }, plan: null, warning: null })
+    expect(card(trialing())).toEqual({ standing: { status: "TRIALING", daysLeft: 7 }, plan: null, warning: null, coupon: true })
     expect(card(trialing({ trialDaysLeft: 3 }))?.warning).toBeNull()
     for (const daysLeft of [2, 1, 0]) {
-      expect(card(trialing({ trialDaysLeft: daysLeft }))).toEqual({ standing: { status: "TRIALING", daysLeft }, plan: null, warning: "strip" })
+      expect(card(trialing({ trialDaysLeft: daysLeft }))).toEqual({ standing: { status: "TRIALING", daysLeft }, plan: null, warning: "strip", coupon: true })
     }
   })
 
   it("tells a free time before the status, by its last day, with last days of its own", () => {
-    expect(card(free(29))).toEqual({ standing: { status: "FREE", lastDay: "13/11/2026", daysLeft: 29 }, plan: null, warning: null })
+    expect(card(free(29))).toEqual({ standing: { status: "FREE", lastDay: "13/11/2026", daysLeft: 29 }, plan: null, warning: null, coupon: true })
     expect(card(free(2))?.warning).toBe("strip")
     // A coupon used in the trial: the trial's last days do not warn a page that does not lock with it.
     expect(card(free(29, { trialDaysLeft: 0 }))?.warning).toBeNull()
   })
 
   it("tells a page of 13/10 past its trial and inside its free month as free, never as locked", () => {
-    expect(card(free(29, { status: "TRIAL_EXPIRED", trialDaysLeft: 0 }))).toEqual({ standing: { status: "FREE", lastDay: "13/11/2026", daysLeft: 29 }, plan: null, warning: null })
+    expect(card(free(29, { status: "TRIAL_EXPIRED", trialDaysLeft: 0 }))).toEqual({ standing: { status: "FREE", lastDay: "13/11/2026", daysLeft: 29 }, plan: null, warning: null, coupon: true })
   })
 
   it("says a locked page is locked, whatever the reason, and always warns of it", () => {
-    const locked = { standing: { status: "LOCKED" }, plan: null, warning: "lock" }
+    const locked = { standing: { status: "LOCKED" }, plan: null, warning: "lock", coupon: true }
     expect(card(trialing({ status: "TRIAL_EXPIRED", trialDaysLeft: 0, lock: "TRIAL_EXPIRED" }))).toEqual(locked)
     expect(card(free(0, { status: "TRIAL_EXPIRED", trialDaysLeft: 0, freePeriodDaysLeft: null, lock: "TRIAL_EXPIRED" }))).toEqual(locked)
-    expect(card({ ...pastDue, status: "SUSPENDED", lock: "SUSPENDED" })).toEqual({ ...locked, plan: "Beelink" })
-    expect(card({ ...pastDue, status: "CANCELED", graceEndsAt: null, lock: "CANCELED" })).toEqual({ ...locked, plan: "Beelink" })
+    expect(card({ ...pastDue, status: "SUSPENDED", lock: "SUSPENDED" })).toEqual({ ...locked, plan: "Beelink", coupon: false })
+    expect(card({ ...pastDue, status: "CANCELED", graceEndsAt: null, lock: "CANCELED" })).toEqual({ ...locked, plan: "Beelink", coupon: false })
+  })
+
+  it("offers no coupon to a page that used its own", () => {
+    expect(card(free(29, { couponRedeemedAt: "2026-10-16T12:00:00.000Z" }))?.coupon).toBe(false)
   })
 
   it("tells a paid page the day it renews — its last day paid for — and the plan it chose", () => {
-    expect(card(paid)).toEqual({ standing: { status: "ACTIVE", renewsOn: "12/11/2026" }, plan: "Beelink", warning: null })
+    expect(card(paid)).toEqual({ standing: { status: "ACTIVE", renewsOn: "12/11/2026" }, plan: "Beelink", warning: null, coupon: false })
     expect(card({ ...paid, currentPeriodEndsAt: null })?.standing).toEqual({ status: "ACTIVE", renewsOn: null })
   })
 
   it("says a renewal unpaid is overdue, and warns of it through the grace", () => {
-    expect(card(pastDue)).toEqual({ standing: { status: "PAST_DUE" }, plan: "Beelink", warning: "strip" })
+    expect(card(pastDue)).toEqual({ standing: { status: "PAST_DUE" }, plan: "Beelink", warning: "strip", coupon: false })
   })
 
   it("tells a cancelled page until when it is used, and warns of nothing", () => {
     const cancelled = { ...paid, status: "CANCELED" as const }
-    expect(card(cancelled)).toEqual({ standing: { status: "CANCELED", until: "12/11/2026" }, plan: "Beelink", warning: null })
+    expect(card(cancelled)).toEqual({ standing: { status: "CANCELED", until: "12/11/2026" }, plan: "Beelink", warning: null, coupon: false })
   })
 
   // Billing on and no Asaas key of bee-link's: the API locks nothing and says no lock. The card tells
   // the standing, and its warning waits on the account's read, which says it cannot lock.
   it("tells what stands where nothing locks, warning of nothing that cannot come", () => {
-    expect(card(trialing({ status: "TRIAL_EXPIRED", trialDaysLeft: 0 }))).toEqual({ standing: { status: "TRIAL_EXPIRED" }, plan: null, warning: null })
-    expect(card({ ...pastDue, status: "SUSPENDED" })).toEqual({ standing: { status: "PAST_DUE" }, plan: "Beelink", warning: null })
-    expect(card({ ...pastDue, status: "CANCELED", graceEndsAt: null })).toEqual({ standing: { status: "CANCELED", until: null }, plan: "Beelink", warning: null })
+    expect(card(trialing({ status: "TRIAL_EXPIRED", trialDaysLeft: 0 }))).toEqual({ standing: { status: "TRIAL_EXPIRED" }, plan: null, warning: null, coupon: true })
+    expect(card({ ...pastDue, status: "SUSPENDED" })).toEqual({ standing: { status: "PAST_DUE" }, plan: "Beelink", warning: null, coupon: false })
+    expect(card({ ...pastDue, status: "CANCELED", graceEndsAt: null })).toEqual({ standing: { status: "CANCELED", until: null }, plan: "Beelink", warning: null, coupon: false })
   })
 })

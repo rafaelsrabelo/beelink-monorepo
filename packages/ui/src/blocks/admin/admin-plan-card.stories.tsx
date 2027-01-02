@@ -33,6 +33,9 @@ type Story = StoryObj<typeof meta>
 /** Em teste, com dias de sobra: o card é neutro, como o resto do menu. */
 export const EmTeste: Story = {}
 
+/** Nunca assinou nem usou cupom: o card diz onde se usa um. */
+export const ComCupom: Story = { args: { view: { ...view({ status: "TRIALING", daysLeft: 4 }), coupon: true } } }
+
 /** Os 2 últimos dias do teste: o aviso mais forte, nas cores de aviso (só onde a página pode travar). */
 export const TesteEmDoisDias: Story = { args: { view: view({ status: "TRIALING", daysLeft: 2 }, true) } }
 

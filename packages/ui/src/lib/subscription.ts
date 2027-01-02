@@ -87,6 +87,8 @@ export interface SubscriptionCardView {
   standing: SubscriptionCardStanding
   /** Said in the warning's colours: the last days of a trial or a free time, a renewal unpaid, a locked page — only ever where the page can lock. */
   urgent: boolean
+  /** The page never paid and used no coupon of bee-link's: the card says one is used on the screen it leads to. */
+  coupon?: boolean
 }
 
 /** Who the page's plan is charged to: the document arrives masked, never whole. */

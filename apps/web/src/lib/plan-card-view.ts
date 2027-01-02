@@ -16,11 +16,13 @@ import { subscribeViewOf } from "./subscribe-view"
  *   pages lock; `strip` is what the strip over the panel warns of — the last days of a trial or a free
  *   time, a renewal unpaid inside its grace — and is said only where the page can lock, which the
  *   account's billing read tells, as it tells the strip.
+ * - `coupon`: the Assinar screen offers a coupon of bee-link's to this page.
  */
 export interface PlanCardReading {
   standing: SubscriptionCardStanding
   plan: string | null
   warning: "lock" | "strip" | null
+  coupon: boolean
 }
 
 /** The Assinar screen's reading, in the card's fewer words: a renewal unpaid is overdue whether or not its grace ran out. */
@@ -54,6 +56,7 @@ export function planCardOf(answer: StoreSubscriptionAnswer, now: Date, locale: s
   if (view.kind === "leave" || answer.subscription === null) return null
 
   const plan = answer.subscription.plan?.name ?? null
-  if (pageLockOf(answer, locale) !== null) return { standing: { status: "LOCKED" }, plan, warning: "lock" }
-  return { standing: cardStandingOf(view.standing), plan, warning: pageStripOf(answer, locale) !== null ? "strip" : null }
+  const coupon = view.kind === "choose" && view.coupon
+  if (pageLockOf(answer, locale) !== null) return { standing: { status: "LOCKED" }, plan, warning: "lock", coupon }
+  return { standing: cardStandingOf(view.standing), plan, warning: pageStripOf(answer, locale) !== null ? "strip" : null, coupon }
 }

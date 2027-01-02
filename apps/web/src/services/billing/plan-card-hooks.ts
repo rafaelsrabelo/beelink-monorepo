@@ -57,5 +57,5 @@ export function usePlanCard(slug: string | null, locale: string): PlanCard | nul
   if (named === null && catalog.isPending) return { view: null, href }
   const urgent = reading.warning === "lock" || (reading.warning === "strip" && account.data !== undefined)
 
-  return { view: { plan: named, standing: reading.standing, urgent }, href }
+  return { view: { plan: named, standing: reading.standing, urgent, coupon: reading.coupon }, href }
 }

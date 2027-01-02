@@ -215,7 +215,8 @@ model BillingEvent {
 /// A coupon of bee-link's own (BEELINK-224): a code that gives a page one free month — never a discount
 /// — once in the page's life, while it is on, in date and under its limit. Nothing is made at Asaas for
 /// it. Made, listed and switched off by a command run in the API's container
-/// (`dist/scripts/platform-coupon.js`), so no code is ever written in this repository, which is public.
+/// (`dist/scripts/platform-coupon.js`), so no secret code is ever written in this repository. A campaign's
+/// code, printed on bee-link's own posts, may come by a migration instead, as JANEIRO27 did.
 /// Not a shop's `Coupon`, which takes money off an order.
 model PlatformCoupon {
   id   String @id @default(uuid(7)) @db.Uuid
